@@ -74,6 +74,7 @@ export function island({ r = 14, top = 0x2c5e58, soil = 0x5b3f4f, rock = 0x332a5
   const prof = [], R = r, b = 0.5;
   prof.push(new THREE.Vector2(0, h)); for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI / 2; prof.push(new THREE.Vector2(R - b + Math.sin(a) * b, h - b + Math.cos(a) * b)); }
   prof.push(new THREE.Vector2(R, 0.2)); prof.push(new THREE.Vector2(R - 0.3, 0));
+  prof.reverse(); // 车削轮廓须自下而上，法线才朝外/朝上（否则从上方看顶面被背面剔除，透出云海）
   const topM = mesh(new THREE.LatheGeometry(prof, 72), mat(top, { rough: 0.85, clearcoat: 0.05 }), false); g.add(topM);
   if (tiles) { // 地砖网格：广场感
     const tt = canvasTex(1024, 1024, (x, w) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, w); x.strokeStyle = 'rgba(255,255,255,0.10)'; x.lineWidth = 3; for (let i = 0; i <= 16; i++) { x.beginPath(); x.moveTo(i * w / 16, 0); x.lineTo(i * w / 16, w); x.moveTo(0, i * w / 16); x.lineTo(w, i * w / 16); x.stroke(); } });

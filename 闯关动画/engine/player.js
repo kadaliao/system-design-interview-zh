@@ -92,5 +92,12 @@ window.collectCues = () => {
 };
 // 合成两层画布 → JPEG（比整页截图快）
 const comp = document.createElement('canvas'); comp.width = U.W; comp.height = U.H; const cx2 = comp.getContext('2d');
-window.grab = (n, q = 0.93) => { window.renderFrame(n); cx2.drawImage(document.getElementById('gl'), 0, 0); cx2.drawImage(hud.hc, 0, 0); return comp.toDataURL('image/jpeg', q).slice(23); };
+// 渲染完整性：WebGL 上下文丢失或相机出现 NaN 时直接报错，不让坏帧悄悄进成片
+let glLost = false; document.getElementById('gl').addEventListener('webglcontextlost', () => { glLost = true; });
+const sane = () => {
+  if (glLost || world.renderer.getContext().isContextLost()) throw new Error('WebGL context lost');
+  const c = world.camera; c.updateMatrixWorld();
+  if (![...c.matrixWorld.elements, ...c.projectionMatrix.elements].every(Number.isFinite)) throw new Error('camera matrix has NaN/Infinity');
+};
+window.grab = (n, q = 0.93) => { window.renderFrame(n); sane(); cx2.drawImage(document.getElementById('gl'), 0, 0); cx2.drawImage(hud.hc, 0, 0); return comp.toDataURL('image/jpeg', q).slice(23); };
 window.__ready = true;
