@@ -54,12 +54,16 @@ window.renderFrame = (n) => {
   // 3D 锚点名牌（按深度由远到近）
   const vis = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; }, pv = new kit.THREE.Vector3(), plates = [];
   for (const L of kit.LABELS) { if (L.a <= 0.01 || !vis(L.g)) continue; L.g.getWorldPosition(pv); pv.project(world.camera); if (pv.z > 1 || pv.z < -1) continue; plates.push([pv.z, L, (pv.x + 1) / 2 * U.W, (1 - pv.y) / 2 * U.H]); }
-  plates.sort((a, b) => b[0] - a[0]); X.save(); X.globalAlpha = fade; for (const [, L, sx, sy] of plates) hud.nameplate(L, sx, sy); X.restore();
+  plates.sort((a, b) => b[0] - a[0]);
   const st = hudState(t, si);
   const showChrome = !first && !(last && b?.def.clear);
   const ca = first ? 0 : last && b?.def.clear ? 1 - U.P(lt, 0, 0.5) : U.eOut(U.P(t, TL.scenes[1].start, TL.scenes[1].start + 0.8));
+  hud.avoid.tl = null;
   if (ca > 0) { hud.topLeft(meta, st, ca); hud.topRight(st, ca); }
-  if (!first && b?.def.stage) hud.stageBanner(si, b.def.stage, lt);
+  X.save(); X.globalAlpha = fade; for (const [, L, sx, sy] of plates) hud.nameplate(L, sx, sy); X.restore();
+  // 场景开头就有首领横幅时，横幅本身就是标题，不再叠一条场景标题
+  const bossOpen = EV.some((e) => e.type === 'boss' && e.T >= sc.start && e.T < sc.start + 3);
+  if (!first && b?.def.stage && !bossOpen) hud.stageBanner(si, b.def.stage, lt);
   if (first) hud.titleCard(lt, sc.dur, meta);
   if (b?.def.hud) { X.save(); b.def.hud(b.state, lt, sc.dur, hud, b.K); X.restore(); }
   for (const e of EV) {

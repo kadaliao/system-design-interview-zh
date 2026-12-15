@@ -160,6 +160,11 @@ def sfx(name, k=0):
     if name == 'deny':
         L = 0.11; n = int(L * SR); p = lp(sq(98, L) + sq(103, L), 900) * env(n, 0.003, 0.02, 0.8, 0.03) * 0.16
         x = np.zeros(int(0.3 * SR)); add(x, p, 0); add(x, p, 0.14); return st(x)
+    if name == 'warn':  # 两声下行的警示音
+        y = np.zeros(int(0.9 * SR))
+        for i, (f0, f1) in enumerate(((880, 660), (740, 520))):
+            L = 0.18; n = int(L * SR); add(y, lp(sweep(f0, f1, L), 3000) * env(n, 0.004, 0.04, 0.7, 0.08) * 0.16, i * 0.22)
+        return st(y)
     if name == 'pop': L = 0.1; n = int(L * SR); return st(sweep(700, 300, L) * expdec(n, 0.03) * 0.2 + hp(noise(L), 3000) * expdec(n, 0.004) * 0.05)
     if name == 'tick':
         L = 0.12; n = int(L * SR); return st(sine(1250, L) * expdec(n, 0.025) * 0.22 + bp(noise(L), 1500, 4000) * expdec(n, 0.006) * 0.1, 0.25)

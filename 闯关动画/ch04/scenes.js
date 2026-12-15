@@ -209,7 +209,7 @@ export const scenes = {
       const gt = place(K.root, gate({ w: 3.6, h: 3.6 }), 4, Y, 0.6); gt.g.rotation.y = Math.PI / 2;
       const tw = place(K.root, tower({ h: 7.5, w: 3.4, d: 3.4, color: 0x3b3f82, seed: 41 }), 10, Y, -3);
       const cnt = place(K.root, label('令牌 0 / 5', { size: 0.8, color: '#ffe7b0', border: PAL.amber, font: SANS }), -3.5, Y - 0.2, 2.2);
-      const lr = place(K.root, label('按固定速率补充', { size: 0.6, color: '#ffe7b0', bg: 'rgba(40,30,8,0.8)' }), -6.4, Y + 6.2, 0);
+      const lr = place(K.root, label('按固定速率补充', { size: 0.6, color: '#ffe7b0', bg: 'rgba(40,30,8,0.8)' }), 0.4, Y + 6.2, 0);
       const full = place(K.root, label('满了！多的不攒', { size: 0.7, color: '#ffd1d6', bg: 'rgba(80,10,24,0.88)', border: PAL.red }), -0.4, Y + 4.6, 0);
       // 令牌事件表（+1 落入 / -1 取走 / 0 溢出）
       const tR = K.say('桶里按固定速率'), tD = K.say('每个请求拿走'), tBu = K.say('一次冲来七个'), tCap = K.say('容量管能突发多少');
@@ -661,7 +661,7 @@ export const scenes = {
     build(K) {
       const c = city(K.root, { gateOn: false, far: false, seed: 5 });
       const g1 = place(K.root, gate({ w: 4.2, h: 4.2, color: PAL.indigo }), -5.5, Y, 8.5), g2 = place(K.root, gate({ w: 4.2, h: 4.2, color: PAL.indigo }), 5.5, Y, 8.5);
-      const gl = [place(K.root, label('网关 A', { size: 0.7, color: '#e0e1ff', border: PAL.indigo }), -5.5, Y + 6.4, 8.5), place(K.root, label('网关 B', { size: 0.7, color: '#e0e1ff', border: PAL.indigo }), 5.5, Y + 6.4, 8.5)];
+      const gl = [place(K.root, label('网关 A', { size: 0.7, color: '#e0e1ff', border: PAL.indigo }), -5.5, Y - 0.2, 11.2), place(K.root, label('网关 B', { size: 0.7, color: '#e0e1ff', border: PAL.indigo }), 5.5, Y - 0.2, 11.2)];
       const rd = place(K.root, silo({ r: 1.5, h: 3.2, color: PAL.pink }), 0, Y, 2.5);
       const rl = place(K.root, label('Redis · 剩 1 个名额', { size: 0.75, color: '#ffe0f4', border: PAL.pink }), 0, Y + 4.8, 2.5);
       const b1 = place(K.root, bit({ color: C.req, scale: 1.2 })), b2 = place(K.root, bit({ color: C.req, scale: 1.2 }));

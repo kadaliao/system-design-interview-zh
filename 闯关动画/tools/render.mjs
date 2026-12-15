@@ -33,7 +33,7 @@ if (!a.includes('--encode-only')) {
 }
 const args = ['-v', 'error', '-y', '-framerate', String(FPS), '-start_number', String(f0), '-i', `${dir}/%05d.jpg`];
 if (existsSync(`${B}/audio/mix.wav`)) args.push('-ss', String(from), '-t', String(to - from), '-i', `${B}/audio/mix.wav`, '-c:a', 'aac', '-b:a', '192k');
-args.push('-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20',
+args.push('-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
   '-profile:v', 'high', '-r', String(FPS), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-shortest', '-movflags', '+faststart', out);
 execFileSync('ffmpeg', args, { stdio: 'inherit' }); console.log('video:', out);
 // 整片编码成功后删掉中间帧（每章约 2 GB）

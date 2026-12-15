@@ -63,6 +63,7 @@ export function topLeft(meta, st, a) {
   txt(meta.title, 52 + measure(lv, 24, 800, DISP, 3) + 60, 80, { size: 30, weight: 700 });
   // 任务清单
   const objs = meta.objectives || [];
+  avoid.tl = [Math.max(52 + tw, ...objs.map((o) => 110 + measure(o, 26, 600))) + 16, objs.length ? 176 + (objs.length - 1) * 44 + 22 : 110];
   if (objs.length) {
     txt(tr('mission'), 56, 140, { size: 19, weight: 800, f: DISP, color: COL.amber, ls: 4 });
     objs.forEach((o, i) => {
@@ -244,7 +245,7 @@ export function titleCard(lt, d, meta) {
   const sl = eOut(P(lt, 0.5, 1.3));
   txt(lv, 120 - (1 - sl) * 60, 360, { size: 34, weight: 800, f: DISP, color: COL.cyan, ls: 14, glow: 16 });
   txt(meta.title, 116 - (1 - eOut(P(lt, 0.7, 1.5))) * 80, 480, { size: 120, weight: 800, glow: 30, glowC: 'rgba(139,141,252,0.7)' });
-  txt(meta.en.toUpperCase(), 122, 536, { size: 28, weight: 700, f: DISP, color: COL.mute, ls: 8, a: eOut(P(lt, 1.1, 1.8)) });
+  txt(LANG === 'zh' ? meta.en.toUpperCase() : 'SYSTEM DESIGN INTERVIEW', 122, 536, { size: 28, weight: 700, f: DISP, color: COL.mute, ls: 8, a: eOut(P(lt, 1.1, 1.8)) });
   if (meta.quest) {
     const qa = eOut(P(lt, 1.6, 2.3));
     x.fillStyle = COL.amber; x.globalAlpha = a * qa; cham(120, 580, measure(meta.quest, 34, 700) + 60, 60, 12); x.fill(); x.globalAlpha = a;
@@ -284,13 +285,20 @@ export function levelClear(lt, d, meta, st) {
 }
 
 // ───────── 3D 锚点名牌 ─────────
+/** 名牌避让区（由 topLeft 每帧更新：任务清单的右下角） */
+export const avoid = { tl: null };
 export function nameplate(L, sx, sy) {
   const a = L.a; if (a <= 0.01) return;
   const s = 0.6 + 0.4 * eBack(a);
-  x.save(); x.globalAlpha = Math.min(1, a * 1.2); x.translate(sx, sy); x.scale(s, s);
   const isMono = L.font.includes('Mono') || L.font.includes('Menlo');
   font(L.px, L.weight, isMono ? MONO : SANS); const w = x.measureText(L.text).width;
-  const ph = L.bg ? L.px * 0.42 : 0, pw = L.bg ? L.px * 0.55 : 0, h = L.px * 1.25 + ph;
+  const ph = L.bg ? L.px * 0.42 : 0, pw = L.bg ? L.px * 0.55 : 0, h = L.px * 1.25 + ph, hw = w / 2 + pw + 6, hh = h / 2 + 6;
+  // 避让常驻 HUD：左上任务区、右上 XP 区、底部对话框
+  if (avoid.tl && sy - hh < avoid.tl[1] && sx - hw < avoid.tl[0]) { if (avoid.tl[0] + hw - sx < avoid.tl[1] + hh - sy) sx = avoid.tl[0] + hw; else sy = avoid.tl[1] + hh; }
+  if (sy - hh < 175 && sx + hw > 1620) sx = 1620 - hw;
+  if (sy + hh > 905) sy = 905 - hh;
+  x.save(); x.globalAlpha = Math.min(1, a * 1.2); x.translate(sx, sy); x.scale(s, s);
+  font(L.px, L.weight, isMono ? MONO : SANS);
   if (L.bg) {
     cham(-w / 2 - pw, -h / 2, w + pw * 2, h, Math.min(12, h * 0.28)); x.fillStyle = L.bg; x.fill();
     if (L.border) { x.lineWidth = 2.2; x.strokeStyle = L.border; x.shadowColor = L.border; x.shadowBlur = 12; x.stroke(); x.shadowBlur = 0; }
