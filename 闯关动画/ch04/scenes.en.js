@@ -614,7 +614,7 @@ export const scenes = {
       const peds = names.map((n, i) => {
         const a = (-0.95 + i * 0.475), x = Math.sin(a) * 9, z = -Math.cos(a) * 9 + 4;
         const g = new THREE.Group(); place(K.root, g, x, Y, z); g.rotation.y = -a;
-        g.add(mesh(new THREE.CylinderGeometry(1.7, 1.95, 1.1, 6), mat(0x2b2a5a, { rough: 0.35, clearcoat: 0.8 }))).position.y = 0.55;
+        { const m = mesh(new THREE.CylinderGeometry(1.7, 1.95, 1.1, 6), mat(0x2b2a5a, { rough: 0.35, clearcoat: 0.8 })); m.position.y = 0.55; g.add(m); }
         const rg = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.06, 8, 6), glowMat(cols[i], 2)); rg.rotation.x = Math.PI / 2; rg.position.y = 1.12; g.add(rg);
         const beamM = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 7, 32, 1, true), glowMat(cols[i], 0.5, { opacity: 0.16, additive: true, side: THREE.DoubleSide })); beamM.position.y = 4.6; g.add(beamM);
         const icon = new THREE.Group(); icon.position.y = 1.3; g.add(icon); buildIcon(icon, i, cols[i]);
@@ -762,7 +762,7 @@ export const scenes = {
 /** 时间窗口平台：带发光边框的厚板，userData.glow(k) 控制亮度 */
 function slab(w, d, color) {
   const g = new THREE.Group();
-  g.add(mesh(new RoundedBoxGeometry(w, 0.5, d, 3, 0.15), mat(0x23244a, { rough: 0.5, clearcoat: 0.6 }))).position.y = 0.25;
+  { const m = mesh(new RoundedBoxGeometry(w, 0.5, d, 3, 0.15), mat(0x23244a, { rough: 0.5, clearcoat: 0.6 })); m.position.y = 0.25; g.add(m); }
   const em = glowMat(color, 1.6);
   for (const [sx, sz, lw, ld] of [[0, d / 2, w, 0.08], [0, -d / 2, w, 0.08], [w / 2, 0, 0.08, d], [-w / 2, 0, 0.08, d]]) { const e = new THREE.Mesh(new THREE.BoxGeometry(lw, 0.08, ld), em); e.position.set(sx, 0.52, sz); g.add(e); }
   const top = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.3, d - 0.3), glowMat(color, 0.35, { opacity: 0.25, additive: true })); top.rotation.x = -Math.PI / 2; top.position.y = 0.51; g.add(top);
