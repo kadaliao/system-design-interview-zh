@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { takeLang, chapterPaths } from './paths.mjs';
+import { acquireSync } from './lock.mjs';
 const [ch, ...a] = process.argv.slice(2), lang = takeLang(a), PA = chapterPaths(ch, lang);
 const S = `${homedir()}/.agents/skills/tts/scripts/tts.py`;
 const script = JSON.parse(readFileSync(PA.script, 'utf8'));
@@ -13,8 +14,9 @@ for (const s of script) {
   const f = `${PA.build}/audio/vo-${s.id}.wav`, sig = `${PA.voice}|${PA.style}|${s.text}`, txt = f.replace('.wav', '.txt');
   if (a.includes('--force') || !existsSync(f) || !existsSync(txt) || readFileSync(txt, 'utf8') !== sig) {
     for (let k = 0; ; k++) {
-      try { execFileSync('python3', [S, s.text, '--voice', PA.voice, '--style', PA.style, '-o', f], { stdio: ['ignore', 'ignore', 'pipe'] }); break; }
-      catch (e) { const msg = String(e.stderr || e.message).slice(0, 200); console.error(`retry ${s.id} (${k + 1}): ${msg}`); if (k >= 5) throw e; sleep(4000 * (k + 1)); }
+      const rel = acquireSync('tts', 1, 180); // 账户只允许 1 个请求在途：全机串行
+      try { execFileSync('python3', [S, s.text, '--voice', PA.voice, '--style', PA.style, '-o', f], { stdio: ['ignore', 'ignore', 'pipe'] }); rel(); break; }
+      catch (e) { rel(); const msg = String(e.stderr || e.message).slice(0, 200); console.error(`retry ${s.id} (${k + 1}): ${msg}`); if (k >= 7) throw e; sleep(5000 * (k + 1)); }
     }
     // 去掉首尾静音，统一 48k 单声道
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', f, '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse', '-ar', '48000', '-ac', '1', f + '.tmp.wav']);

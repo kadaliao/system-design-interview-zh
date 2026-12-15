@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { serve } from './serve.mjs';
 import { buildTimeline, FPS } from '../engine/timeline.js';
 import { takeLang, chapterPaths, metaOf, openPlayer } from './paths.mjs';
+import { acquire } from './lock.mjs';
 const [ch, ...a] = process.argv.slice(2), opt = (k, d) => (a.includes(k) ? a[a.indexOf(k) + 1] : d);
 const lang = takeLang(a), PA = chapterPaths(ch, lang), B = PA.build; mkdirSync(B, { recursive: true }); mkdirSync(PA.out, { recursive: true });
 const TL = buildTimeline(JSON.parse(readFileSync(PA.script, 'utf8')), JSON.parse(readFileSync(PA.durations, 'utf8')));
@@ -14,14 +15,9 @@ const title = metaOf(PA.scenes, readFileSync).title || ch;
 const out = `${PA.out}/${partial ? `preview-${from}-${to}` : `${ch}-${title}`}.mp4`;
 const dir = `${B}/frames`; mkdirSync(dir, { recursive: true });
 const f0 = Math.round(from * FPS), f1 = Math.round(to * FPS);
-const LOCK = '/Volumes/Data-External/MacCache/tmp/sd-quest-render.lock';
 if (!a.includes('--encode-only')) {
   if (!partial) for (const f of readdirSync(dir)) if (f.endsWith('.jpg')) unlinkSync(`${dir}/${f}`);
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  mkdirSync('/Volumes/Data-External/MacCache/tmp', { recursive: true });
-  for (;;) { try { mkdirSync(LOCK); break; } catch { await sleep(3000); } }
-  const release = () => rmSync(LOCK, { recursive: true, force: true });
-  process.on('exit', release); process.on('SIGINT', () => process.exit(1)); process.on('SIGTERM', () => process.exit(1));
+  console.log('waiting for render slot…'); const release = await acquire('render', 1, 3600); console.log('rendering');
   try {
     const srv = await serve(), { br, pages } = await openPlayer(chromium, srv.address().port, ch, lang, workers), t0 = Date.now(); let done = 0;
     await Promise.all(pages.map(async (pg, k) => {
@@ -40,3 +36,5 @@ if (existsSync(`${B}/audio/mix.wav`)) args.push('-ss', String(from), '-t', Strin
 args.push('-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20',
   '-profile:v', 'high', '-r', String(FPS), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-shortest', '-movflags', '+faststart', out);
 execFileSync('ffmpeg', args, { stdio: 'inherit' }); console.log('video:', out);
+// 整片编码成功后删掉中间帧（每章约 2 GB）
+if (!partial && !a.includes('--keep-frames')) for (const f of readdirSync(dir)) if (f.endsWith('.jpg')) unlinkSync(`${dir}/${f}`);

@@ -86,3 +86,11 @@ scenes.token.cues = (K, s) => [[s.t0, 'pass', 0.5]];  // 音效节拍：[场景�
 - [ ] 数字、术语、结论和原文一致，示意数据有标注。
 - [ ] `make.mjs` 没有 `[pageerror]`、`[scene missing]`、`[say missing]`；成片时长正常，有音轨。
 - [ ] 抽 4 帧看成片；用 `~/.agents/skills/tts/scripts/listen.py` 听验一段（旁白清楚、配乐不盖过人声、没有杂音）。
+
+## 并行制作须知（多个 agent 同时做不同章节）
+
+- 工具已加全局锁：配音请求全机串行（OpenRouter 只允许 1 个在途），取帧最多 2 个浏览器，渲染同时 1 个。等锁是正常的，不要绕过，也不要 kill 别人的进程、删 `/Volumes/Data-External/MacCache/tmp/sd-quest-*.lock`。
+- 只改自己的 `chNN/`。不改 `engine/`、`tools/`、`GUIDE.md`、别的章节；不 git commit。发现引擎缺陷或需要新的共用能力，写进最终报告，在自己的 scenes.js 里先绕过。
+- `ch04/scenes.js` 里的 `city()`、`slab()`、`winFrame()`、`crystal()`、`crate()`、`packet()` 是本章私有的辅助函数，需要就复制到自己的文件里改。
+- 每章的关卡名（`quest`）、首领、三颗星都要贴合本章内容，不要照搬第 4 章；场景构图也要为本章的机制重新设计（环、分片、队列、地图、时间轴……），别把每章都做成“城门 + 塔楼”。
+- 静帧检查在前，整片渲染只在最后跑一次（排队时间长）；渲染完成后会自动删除中间帧。
