@@ -59,10 +59,11 @@ window.renderFrame = (n) => {
   const showChrome = !first && !(last && b?.def.clear);
   const ca = first ? 0 : last && b?.def.clear ? 1 - U.P(lt, 0, 0.5) : U.eOut(U.P(t, TL.scenes[1].start, TL.scenes[1].start + 0.8));
   hud.avoid.tl = null;
+  const bossOpen = EV.some((e) => e.type === 'boss' && e.T >= sc.start && e.T < sc.start + 3);
+  hud.avoid.banner = !first && b?.def.stage && !bossOpen ? hud.bannerRect(b.def.stage, lt) : null;
   if (ca > 0) { hud.topLeft(meta, st, ca); hud.topRight(st, ca); }
   X.save(); X.globalAlpha = fade; for (const [, L, sx, sy] of plates) hud.nameplate(L, sx, sy); X.restore();
   // 场景开头就有首领横幅时，横幅本身就是标题，不再叠一条场景标题
-  const bossOpen = EV.some((e) => e.type === 'boss' && e.T >= sc.start && e.T < sc.start + 3);
   if (!first && b?.def.stage && !bossOpen) hud.stageBanner(si, b.def.stage, lt);
   if (first) hud.titleCard(lt, sc.dur, meta);
   if (b?.def.hud) { X.save(); b.def.hud(b.state, lt, sc.dur, hud, b.K); X.restore(); }

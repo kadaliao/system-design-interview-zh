@@ -286,7 +286,12 @@ export function levelClear(lt, d, meta, st) {
 
 // ───────── 3D 锚点名牌 ─────────
 /** 名牌避让区（由 topLeft 每帧更新：任务清单的右下角） */
-export const avoid = { tl: null };
+export const avoid = { tl: null, banner: null };
+/** 场景标题横幅占的矩形与不透明度（名牌与之重叠时淡出） */
+export function bannerRect(title, lt) {
+  const a = pulse(lt, 0.15, 2.6, 0.35); if (a <= 0.003) return null;
+  const w = Math.max(measure(title, 40, 800) + 120, 360); return { x0: W / 2 - w / 2, x1: W / 2 + w / 2, y0: 110, y1: 226, a };
+}
 export function nameplate(L, sx, sy) {
   const a = L.a; if (a <= 0.01) return;
   const s = 0.6 + 0.4 * eBack(a);
@@ -297,7 +302,9 @@ export function nameplate(L, sx, sy) {
   if (avoid.tl && sy - hh < avoid.tl[1] && sx - hw < avoid.tl[0]) { if (avoid.tl[0] + hw - sx < avoid.tl[1] + hh - sy) sx = avoid.tl[0] + hw; else sy = avoid.tl[1] + hh; }
   if (sy - hh < 175 && sx + hw > 1620) sx = 1620 - hw;
   if (sy + hh > 905) sy = 905 - hh;
-  x.save(); x.globalAlpha = Math.min(1, a * 1.2); x.translate(sx, sy); x.scale(s, s);
+  let ba = 1; const B = avoid.banner;
+  if (B && sx + hw > B.x0 && sx - hw < B.x1 && sy + hh > B.y0 && sy - hh < B.y1) ba = 1 - B.a;
+  x.save(); x.globalAlpha = Math.min(1, a * 1.2) * ba; x.translate(sx, sy); x.scale(s, s);
   font(L.px, L.weight, isMono ? MONO : SANS);
   if (L.bg) {
     cham(-w / 2 - pw, -h / 2, w + pw * 2, h, Math.min(12, h * 0.28)); x.fillStyle = L.bg; x.fill();
