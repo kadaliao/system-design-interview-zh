@@ -35,6 +35,10 @@ const args = ['-v', 'error', '-y', '-framerate', String(FPS), '-start_number', S
 if (existsSync(`${B}/audio/mix.wav`)) args.push('-ss', String(from), '-t', String(to - from), '-i', `${B}/audio/mix.wav`, '-c:a', 'aac', '-b:a', '192k');
 args.push('-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
   '-profile:v', 'high', '-r', String(FPS), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-shortest', '-movflags', '+faststart', out);
-execFileSync('ffmpeg', args, { stdio: 'inherit' }); console.log('video:', out);
+{ // 编码限 2 路并行（8 核机器上同时跑太多 x264 会拖慢渲染）
+  console.log('waiting for encode slot…'); const rel = await acquire('encode', 2, 3600);
+  try { execFileSync('ffmpeg', args, { stdio: 'inherit' }); } finally { rel(); }
+}
+console.log('video:', out);
 // 整片编码成功后删掉中间帧（每章约 2 GB）
 if (!partial && !a.includes('--keep-frames')) for (const f of readdirSync(dir)) if (f.endsWith('.jpg')) unlinkSync(`${dir}/${f}`);
