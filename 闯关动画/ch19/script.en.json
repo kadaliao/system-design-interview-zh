@@ -1,0 +1,50 @@
+[
+ {
+  "id": "title",
+  "text": "Level nineteen: the distributed message queue. Tonight, you run the message station. Your mission: lose nothing, and scramble nothing."
+ },
+ {
+  "id": "why",
+  "text": "Here's the station. A producer drops messages into the queue and walks away, without waiting for consumers. Each side scales on its own, and one side failing doesn't stop the other. This level is harder: messages must stay in order, be kept for two weeks, and be readable again and again."
+ },
+ {
+  "id": "topic",
+  "text": "First mission: partitions. Messages are grouped by topic. A big topic is split into partitions, spread across different brokers. Every message carries a key. Hash the key, take the remainder by the partition count, and that picks the partition. The same key always takes the same track. So ordering holds only inside a partition."
+ },
+ {
+  "id": "log",
+  "text": "Each partition is an append-only log. New messages always go at the end, and get an increasing offset. Topic, partition, and offset find any message. The log is cut into segments. Old segments are read-only; only the newest one is writable. Retention is two weeks, and expired segments are dropped whole, never one by one."
+ },
+ {
+  "id": "offsets",
+  "text": "Reading a message doesn't delete it. Each consumer group keeps its own offset, marking the next message to read. The orders group is at six, the analytics group at nine, and they never interfere. Want a replay? Just move the offset back. There's one log; each group just owns its position."
+ },
+ {
+  "id": "group",
+  "text": "Second mission: consumer groups. In one group, each partition goes to just one consumer at a time, so its order stays intact. Three partitions, three consumers, one each. A fourth one shows up, finds nothing to claim, and sits idle. So active consumers never exceed partitions. Want more parallelism? Add partitions."
+ },
+ {
+  "id": "rebalance",
+  "text": "When members come and go, the group rebalances. Members send heartbeats to the same group coordinator. When B joins, the coordinator's heartbeat reply tells everyone to rejoin. A leader is chosen, and computes the assignment. When B's heartbeat stops, its partitions go back to A. In a handoff, the old owner must stop first."
+ },
+ {
+  "id": "replicate",
+  "text": "Third mission: never lose a message. Each partition has several replicas; one is the leader. Producers write to the leader, and followers pull from it. The committed offset is thirteen, and the leader just wrote two more. Replicas two and three caught up, so they stay in the ISR, the in-sync replicas. Replica four lags too far, and is removed for now. A message is committed once every ISR replica has it."
+ },
+ {
+  "id": "acks",
+  "text": "Boss incoming: the leader crashes! With ACK zero, the producer fires and forgets. Fastest, but a lost message goes unnoticed. With ACK one, the leader confirms right away. But if it crashes before replicating, that message is gone. Strike back: with ACK all, the leader waits for every in-sync replica, then confirms. Slowest, but the new leader still has the message."
+ },
+ {
+  "id": "semantics",
+  "text": "Next boss: consumer crash. What matters is which comes first, processing or committing the offset. Commit first, then crash before processing, and nobody ever processes that message. That's at-most-once. Process first, then crash before committing, and it's read again after restart. That's at-least-once, with possible duplicates."
+ },
+ {
+  "id": "exact",
+  "text": "Strike back: choose at-least-once, so nothing is missed, and make the business logic idempotent. Deduplicate by event ID, and skip repeats. Exactly-once is the friendliest for users, and the most expensive. Reordering commits alone can't get you there. Writing to an external database also needs transactions or idempotency."
+ },
+ {
+  "id": "end",
+  "text": "Level clear! Your three stars: Partitions, for throughput and in-partition order. Offsets, so each group remembers its place and can replay. The ISR, trading latency for durability. See you next level."
+ }
+]

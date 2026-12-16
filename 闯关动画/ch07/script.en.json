@@ -1,0 +1,50 @@
+[
+ {
+  "id": "title",
+  "text": "Level seven: the unique ID generator. Your mission: thousands of machines hand out numbers, and no two may ever collide."
+ },
+ {
+  "id": "need",
+  "text": "The rules: unique IDs, roughly sortable by time, sixty-four bits, over ten thousand per second. And unique, consecutive, and ordered are different things. Ten, twelve, fifteen: increasing, but not consecutive. Ten, ten, eleven: a collision. We don't need consecutive."
+ },
+ {
+  "id": "multi",
+  "text": "Option one: multi-master auto-increment. A issues one, three, five. B issues two, four, six. Same step, no collisions. But A is already at a hundred and one while B is still at twenty. Bigger doesn't mean later. Add a third database and change the step to three? B's next number is twenty-three. A issued that long ago. Collision!"
+ },
+ {
+  "id": "uuid",
+  "text": "Option two: UUID. Every server makes its own, no coordination needed, so it scales easily. But it's one hundred twenty-eight bits. It simply won't fit a sixty-four bit slot. Random UUIDs don't sort by time, either. And UUID version seven, though time-ordered, is still one hundred twenty-eight bits. Still doesn't fit."
+ },
+ {
+  "id": "ticket",
+  "text": "Option three: a ticket server, one take-a-number machine for the whole city. Everyone comes here. It's simple, and the IDs are numeric. But it's a single point of failure. When the machine breaks, nobody gets a number. Add more machines, and you're back to syncing and conflicts."
+ },
+ {
+  "id": "bits",
+  "text": "Option four, the star of this level: Snowflake. It splits sixty-four bits into fields. One sign bit, always zero. Forty-one bits of millisecond timestamp. Five bits of datacenter. Five bits of machine. Twelve bits of sequence. Time sits in the highest bits, so bigger means later, and IDs sort roughly by time."
+ },
+ {
+  "id": "compose",
+  "text": "Why no duplicates? Different datacenter, different DC field. Different machine, different machine field. New millisecond, new time. Same millisecond, the sequence tells them apart. Any field differs, the ID differs."
+ },
+ {
+  "id": "twin",
+  "text": "Boss incoming: the cloned machine ID. Two instances cloned from one image, both set to datacenter three, machine seven. In the same millisecond, both issue. Time, datacenter, machine, sequence: exactly the same ID. Strike back: a registry or lease hands out machine IDs exclusively."
+ },
+ {
+  "id": "seq",
+  "text": "One machine again. Three requests arrive in one millisecond: sequence zero, one, two. Next millisecond, the sequence resets. Twelve bits top out at four thousand ninety-five. Run out? Never wrap back to zero. Wait for the next millisecond, or reject clearly."
+ },
+ {
+  "id": "clock",
+  "text": "Final boss: clock rollback. A time sync pushes the clock back two milliseconds. Keep issuing, and you get duplicate IDs. The fix: compare with the last issue time. A small rollback? Wait until it catches up. A big one? Refuse to issue and alert. NTP reduces drift, but can't stop rollback."
+ },
+ {
+  "id": "budget",
+  "text": "Quick math. One machine, four thousand ninety-six IDs per millisecond: about four point one million per second in theory, far above ten thousand. Forty-one bits of milliseconds last about sixty-nine point seven years. Sixty-four bits is a fixed budget: moving bits between fields is a trade-off. Every gain costs something."
+ },
+ {
+  "id": "end",
+  "text": "Level clear! Three stars. Time, for order. Machine, to tell issuers apart. Sequence, so one millisecond never repeats. See you next level."
+ }
+]

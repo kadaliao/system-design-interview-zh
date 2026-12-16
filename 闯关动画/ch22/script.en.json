@@ -1,0 +1,46 @@
+[
+ {
+  "id": "title",
+  "text": "Level twenty-two: the hotel reservation system. Tonight, you run the inventory desk. One mission: never sell the last room twice."
+ },
+ {
+  "id": "model",
+  "text": "First, what are we actually selling? Guests book a room type, not a specific room. So inventory is stored by hotel, room type, and date. One row per day, with a total and a reserved count. Five thousand hotels, twenty room types each, two years ahead: about seventy-three million rows. One database can hold that."
+ },
+ {
+  "id": "multi",
+  "text": "Mission one: a three-night stay changes three inventory rows. In the book's example, the nights have eighty, eighty-two, and eighty-six reserved, against a limit of one hundred and ten. All good. But if the middle night is already full, the whole booking must roll back. No keeping just the first and last nights. Check, deduct, and write the order in one transaction."
+ },
+ {
+  "id": "race",
+  "text": "Watch out, boss incoming: the race for the last room. The limit is one hundred and ten, and one hundred and nine are reserved. Two guests book at once. Both transactions read one hundred and nine, both think one room is left, and both add one. Now it's one hundred and eleven. Oversold. Nothing guarded the gap between check and update."
+ },
+ {
+  "id": "pess",
+  "text": "Weapon one: pessimistic locking. The first transaction runs SELECT FOR UPDATE and holds the row until it commits. Everyone else waits in line. When the second one finally gets the lock, the count is already one hundred and ten. Adding one breaks the limit, so it's rejected. The cost: locking many rows can deadlock, and long transactions keep everyone waiting."
+ },
+ {
+  "id": "opt",
+  "text": "Weapon two: optimistic locking. Everyone reads without a lock, and each row carries a version number. The update only applies if the version is still the one I read. The first guest succeeds, and the version goes up by one. The second guest's condition fails: zero rows affected, so it rolls back and reads again. Cheap when conflicts are rare. With about three bookings per second, the book picks this one."
+ },
+ {
+  "id": "constr",
+  "text": "Weapon three: a database constraint. Hand the rule to the database, and any update that crosses the line is rejected. It's simple and works well under low contention, but under high contention lots of updates fail. One catch: with ten percent overbooking allowed, the constraint must guard the sellable limit of one hundred and ten, not the one hundred physical rooms."
+ },
+ {
+  "id": "idem",
+  "text": "Second boss: the double submit. One guest clicks twice, and disabling the button won't stop retries. The fix is idempotency. When the order form is filled in, generate a globally unique reservation ID, and send it with every submit. A unique constraint blocks the second submit, and the original order comes back. No room is deducted twice. Idempotency limits how many times one action runs. Inventory control limits how many people can buy."
+ },
+ {
+  "id": "shard",
+  "text": "Now scale traffic up a thousand times, and the database becomes the bottleneck. Every query carries a hotel ID, so shard by a hash of it. In the book's example, thirty thousand requests per second over sixteen shards is about eighteen hundred and seventy-five per shard. A single MySQL cluster can handle that."
+ },
+ {
+  "id": "cache",
+  "text": "Add a Redis cache for the rooms left, per hotel, room type, and day. Database changes reach it asynchronously through CDC, so the cache can lag for a moment. You see one room left, but when you submit, it's sold out, and the database rejects you. The cache only displays. The database decides who gets the room."
+ },
+ {
+  "id": "end",
+  "text": "Level clear! Take your three stars. Inventory row: one row per day. Concurrency control: guard the limit. Idempotency key: a repeat counts once. See you on the next level."
+ }
+]
