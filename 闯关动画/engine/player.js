@@ -49,9 +49,9 @@ function hudBox(si) {
     const sw = SM.width, sh = SM.height; let x0 = sw, y0 = sh, x1 = -1, y1 = -1;
     const prev = hud.useCtx(smx);
     for (let lt = 0; lt < sc.dur; lt += 0.25) {
-      world.fx.reset(); b.def.update?.(b.state, lt, sc.dur, b.K, sc.start + lt);
       smx.setTransform(1, 0, 0, 1, 0, 0); smx.clearRect(0, 0, sw, sh); smx.globalAlpha = 1; smx.setTransform(0.25, 0, 0, 0.25, 0, 0);
-      smx.save(); b.def.hud(b.state, lt, sc.dur, hud, b.K); smx.restore();
+      // 采样只为求范围：某个时刻 update/hud 抛错就跳过这一刻（真正渲染到这一帧时照常报错）
+      try { world.fx.reset(); b.def.update?.(b.state, lt, sc.dur, b.K, sc.start + lt); smx.save(); b.def.hud(b.state, lt, sc.dur, hud, b.K); } catch (e) { console.warn('[portrait sample]', sc.id, lt, e.message); } finally { smx.restore(); }
       const d = smx.getImageData(0, 0, sw, sh).data;
       for (let yy = 0; yy < sh; yy++) for (let xx = 0, o = yy * sw * 4 + 3; xx < sw; xx++, o += 4) if (d[o] > 40) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
     }
