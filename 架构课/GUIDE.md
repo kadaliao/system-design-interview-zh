@@ -1,5 +1,7 @@
 # 架构课 · 制作规范
 
+样片是 `ch12/`（幂等与重试，用户已认可讲法和观感）：**先看它的成片、`script.json` 和 `scenes.js`，再动手**。
+
 本系列沿用 `../闯关动画/GUIDE.md` 的全部规范（世界观、角色、HUD、版面、纯函数、`K.say`、质检清单、并行须知、英文版、竖屏版、已知的坑）。**先读那份，再读这份**。这里只写不同之处。
 
 ## 定位：讲架构，不讲面试
@@ -34,6 +36,21 @@
 4. 旧场景的构图是为原来那一关设计的，拼到一起时统一岛屿、配色和镜头节奏，别让一课看起来像几章的剪辑。
 
 旧场景里没有的，按 `闯关动画/GUIDE.md` 的写法新做。
+
+### 公共道具库 `lib/props.js`
+
+从第 12 课抽出来的、各课都可能用到的道具和小工具，直接导入：
+
+```js
+import { worker, belt, phone, slab, chip, packet, orb, txBox, gauge, kiosk, vault, keyProp, fogBank, coinStack, orderBox, bracket,
+  tag, restyle, ST, camK, route, arc, mix, inn, fadeOut } from '../lib/props.js';
+```
+
+- 道具：`worker()` 机器人、`belt(len)` 队列传送带、`phone()` 手机（通知横幅）、`slab()` 发光平台、`chip(text)` 带字的记录卡、`packet()`（`at([x,y,z])`）/`orb()`（`at(Vector3)`）数据包、`txBox()` 事务框、`gauge()` 库存量规、`kiosk()` 终端、`vault()` 金库、`keyProp()` 钥匙、`fogBank()` 雾、`coinStack()` 硬币堆、`orderBox()` 订单箱、`bracket()` 地面括号。用法看 `ch12/scenes.js`。
+- 小工具：`tag(root, 文字, 样式, size, x, y, z)` 按 `ST` 样式（info/name/ok/bad/warn/ext）放标签，`restyle()` 换样式；`camK(lt, [[t, pos, tgt], …])` 镜头关键帧；`route()` / `arc()` 多段跳跃；`inn()` / `fadeOut()` 淡入淡出。
+- **这个文件不要改**：多课共用，改了会让已出片的课变样。要改造就复制到自己的 `scenes.js` 里，换个名字。
+- 从多个旧章节复制私有辅助函数时，同名函数（各章都有自己的 `packet`、`slab`……）参数可能不同，要改名，别互相覆盖。
+- 某个新道具你觉得值得进公共库，写进最终报告，由主会话统一收进来。
 
 ## 文件与命令
 
