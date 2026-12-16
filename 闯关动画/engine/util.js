@@ -1,5 +1,9 @@
 // 闯关动画 · 纯函数工具。所有动画都必须是「场景内时间 lt」的纯函数：同一 lt 永远画出同一帧。
 export const W = 1920, H = 1080, FPS = 30;
+// W×H 是场景作者用的「设计坐标」（横屏 1920×1080）。竖屏版（?fmt=9x16）输出 1080×1920：
+// 3D 用同一机位重投影，HUD 外框重新排版，场景自己的信息卡整体搬到下方信息区（见 player.js）。
+export const PORTRAIT = typeof location !== 'undefined' && new URLSearchParams(location.search).get('fmt') === '9x16';
+export const OW = PORTRAIT ? 1080 : W, OH = PORTRAIT ? 1920 : H;
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const lerp = (a, b, t) => a + (b - a) * t;
 /** P(t,a,b)：t 在 [a,b] 内从 0 走到 1 */

@@ -1,8 +1,15 @@
 // 闯关动画 · HUD（2D 覆盖层）：关卡标签、任务清单、经验值、阶段横幅、对话框字幕、成就、BOSS 警报、通关结算。
-import { W, H, clamp, lerp, P, eOut, eIn, eBack, eIO, pulse, rnd, countUp } from './util.js';
+import { W, H, OW, OH, PORTRAIT, clamp, lerp, P, eOut, eIn, eBack, eIO, pulse, rnd, countUp } from './util.js';
 
 export const hc = document.getElementById('hud');
-export const x = hc.getContext('2d');
+export let x = hc.getContext('2d');
+/** 临时换一块画布绘制（竖屏版把场景信息卡先画到设计坐标画布上再搬运），返回原来的上下文 */
+export function useCtx(c) { const p = x; x = c; return p; }
+/** 竖屏排版：顶部常驻区下沿、场景横幅 / 首领横幅 / 成就提示的位置、信息区、对话框（单位：输出像素） */
+export const PL = { top: 40, chromeBottom: 330, bannerY: 342, bossY: 410, toastY: 470, zone: { x0: 40, y0: 1000, x1: 1040, y1: 1545 }, dlgY: 1572, dlgH: 186 };
+const TOP = PORTRAIT ? PL.top : 0;
+/** 字号自适应：超出 maxW 时按比例缩小 */
+export function fit(s, size, maxW, weight = 700, f = SANS, ls = 0) { const w = measure(s, size, weight, f, ls); return w > maxW ? Math.floor(size * maxW / w) : size; }
 export let LANG = 'zh';
 export let SANS = '"PingFang SC","Hiragino Sans GB","Helvetica Neue",sans-serif';
 export const DISP = '"Avenir Next Condensed","Avenir Next","PingFang SC",sans-serif';
@@ -54,7 +61,7 @@ function check(cx, cy, s, color, p = 1) {
 /** 左上：关卡标签 + 任务清单。st.objDone[i] = 完成时刻（全局秒）或 Infinity */
 export function topLeft(meta, st, a) {
   if (a <= 0.003) return;
-  x.save(); x.globalAlpha = a;
+  x.save(); x.globalAlpha = a; x.translate(0, TOP);
   const lv = `${tr('lv')} ${String(meta.no).padStart(2, '0')}`;
   const tw = measure(meta.title, 30, 700) + measure(lv, 24, 800, DISP, 3) + 96;
   panel(52, 40, tw, 58, { c: 12, accent: COL.cyan, glow: 10 });
@@ -83,13 +90,14 @@ export function topLeft(meta, st, a) {
 export function topRight(st, a) {
   if (a <= 0.003) return;
   x.save(); x.globalAlpha = a;
-  const xpS = String(st.xp).padStart(4, '0');
+  const xpS = String(st.xp).padStart(4, '0'), R = OW - 1920;
+  x.translate(R, TOP);
   panel(1640, 40, 228, 58, { c: 12, accent: COL.amber, glow: 10 });
   txt(tr('xp'), 1662, 80, { size: 22, weight: 800, f: DISP, color: COL.amber, ls: 3 });
   txt(xpS, 1848, 82, { size: 34, weight: 700, f: MONO, align: 'right', color: COL.ink, glow: st.xpFlash * 22, glowC: COL.amber });
   if (st.xpGain && st.xpFlash > 0) txt(`+${st.xpGain}`, 1848, 130 - st.xpFlash * 10, { size: 28, weight: 800, f: DISP, align: 'right', color: COL.amber, a: st.xpFlash, glow: 12 });
-  // 阶段节点
-  const n = st.n, x1 = 1868, gap = Math.min(34, 520 / n), y = 150;
+  // 阶段节点（竖屏左侧是任务清单，节点收窄）
+  const n = st.n, x1 = 1868, gap = Math.min(PORTRAIT ? 26 : 34, (PORTRAIT ? 300 : 520) / n), y = 150;
   for (let i = 0; i < n; i++) {
     const px = x1 - (n - 1 - i) * gap, on = i === st.si, past = i < st.si;
     if (i < n - 1) { x.fillStyle = past ? 'rgba(62,232,255,0.6)' : 'rgba(255,255,255,0.14)'; x.fillRect(px + 5, y - 1, gap - 10, 2); }
@@ -105,7 +113,8 @@ export function topRight(st, a) {
 export function stageBanner(num, title, lt) {
   const a = pulse(lt, 0.15, 2.6, 0.35); if (a <= 0.003) return;
   const s = `${tr('stage')} ${String(num).padStart(2, '0')}`;
-  const w = Math.max(measure(title, 40, 800) + 120, 360), cx = W / 2, y = 120;
+  const tsz = PORTRAIT ? fit(title, 40, OW - 200, 800) : 40;
+  const w = Math.min(Math.max(measure(title, tsz, 800) + 120, 360), OW), cx = OW / 2, y = PORTRAIT ? PL.bannerY : 120;
   x.save(); x.globalAlpha = a;
   const wipe = eOut(P(lt, 0.15, 0.7));
   x.beginPath(); x.rect(cx - (w / 2) * wipe, y - 10, w * wipe, 120); x.clip();
@@ -114,7 +123,7 @@ export function stageBanner(num, title, lt) {
   const g2 = x.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0); g2.addColorStop(0, 'rgba(62,232,255,0)'); g2.addColorStop(0.5, 'rgba(62,232,255,0.95)'); g2.addColorStop(1, 'rgba(62,232,255,0)');
   x.fillStyle = g2; x.fillRect(cx - w / 2, y, w, 2); x.fillRect(cx - w / 2, y + 94, w, 2);
   txt(s, cx, y + 32, { size: 18, weight: 800, f: DISP, color: COL.cyan, align: 'center', ls: 8 });
-  txt(title, cx, y + 78, { size: 40, weight: 800, align: 'center', glow: 16, glowC: 'rgba(62,232,255,0.6)' });
+  txt(title, cx, y + 78, { size: tsz, weight: 800, align: 'center', glow: 16, glowC: 'rgba(62,232,255,0.6)' });
   x.restore();
 }
 
@@ -152,6 +161,7 @@ export function dialog(sc, lt) {
   let t0 = v0, idx = ch.length - 1, c0 = v0, c1 = v1;
   for (let i = 0; i < ch.length; i++) { const t1 = t0 + (wts[i] / tot) * sc.voiceDur; if (lt < t1) { idx = i; c0 = t0; c1 = t1; break; } t0 = t1; }
   const s = ch[idx];
+  if (PORTRAIT) return dialogPortrait(s, lt, a, c0, c1, v0, v1);
   const bw = 1440, bh = 118, bx = (W - bw) / 2, by = 924;
   x.save(); x.globalAlpha = a; x.translate(0, (1 - a) * 24);
   panel(bx, by, bw, bh, { c: 18, accent: COL.cyan, fill: 'rgba(10,10,34,0.8)', glow: 18 });
@@ -172,13 +182,43 @@ export function dialog(sc, lt) {
   x.restore();
 }
 
+/** 竖屏对话框：宽 1000，最多两行，固定高度 */
+function wrap2(s, size, maxW) {
+  if (measure(s, size, 600) <= maxW) return [s];
+  const toks = LANG === 'zh' ? [...s] : s.split(/(\s+)/), tot = measure(s, size, 600);
+  let best = null;
+  for (let k = 1; k < toks.length; k++) {
+    const a = toks.slice(0, k).join('').trimEnd(), b = toks.slice(k).join('').trimStart();
+    if (!a || !b || (LANG === 'zh' && /^[，。：、；！？,.;:!?）」』]/.test(b))) continue;
+    const d = Math.abs(measure(a, size, 600) - tot / 2); if (!best || d < best[0]) best = [d, a, b];
+  }
+  return best ? [best[1], best[2]] : [s];
+}
+function dialogPortrait(s, lt, a, c0, c1, v0, v1) {
+  const bw = OW - 80, bh = PL.dlgH, bx = 40, by = PL.dlgY, maxW = bw - 180;
+  x.save(); x.globalAlpha = a; x.translate(0, (1 - a) * 24);
+  panel(bx, by, bw, bh, { c: 18, accent: COL.cyan, fill: 'rgba(10,10,34,0.82)', glow: 18 });
+  const nm = tr('nav'), nw = measure(nm, 22, 800, DISP, 4) + 36;
+  x.fillStyle = COL.cyan; cham(bx + 28, by - 20, nw, 36, 8); x.fill();
+  txt(nm, bx + 46, by + 6, { size: 22, weight: 800, f: DISP, color: '#08091f', ls: 4 });
+  avatar(bx + 70, by + bh / 2 + 8, 38, lt, lt > v0 && lt < v1);
+  let size = LANG === 'zh' ? 46 : 42, lines = wrap2(s, size, maxW);
+  const widest = Math.max(...lines.map((l) => measure(l, size, 600))); if (widest > maxW) { size = Math.floor(size * maxW / widest); lines = wrap2(s, size, maxW); }
+  const rev = clamp((lt - c0) / Math.max(0.35, (c1 - c0) * 0.45)), tot = lines.reduce((m, l) => m + l.length, 0);
+  let left = Math.ceil(tot * rev); const lh = size * 1.36, y0 = by + bh / 2 + 4 - (lines.length - 1) * lh / 2 + size * 0.36;
+  lines.forEach((l, i) => { const n = Math.min(l.length, Math.max(0, left)); left -= l.length; if (n > 0) txt(l.slice(0, n), bx + 140, y0 + i * lh, { size, weight: 600 }); });
+  if (rev >= 1) { const bob = Math.sin(lt * 6) * 4; x.fillStyle = COL.cyan; x.beginPath(); x.moveTo(bx + bw - 44, by + bh - 34 + bob); x.lineTo(bx + bw - 28, by + bh - 34 + bob); x.lineTo(bx + bw - 36, by + bh - 24 + bob); x.closePath(); x.fill(); }
+  x.restore();
+}
+
 // ───────── 事件：成就 / BOSS / 警告 ─────────
 /** 右侧滑入的成就提示，持续 dur 秒 */
 export function toast(text, lt, t0, { kind = 'achieve', dur = 3.2, xp = 0 } = {}) {
   const k = lt - t0; if (k < 0 || k > dur) return;
   const a = pulse(k, 0, dur, 0.35), col = kind === 'warn' ? COL.red : COL.amber;
   const head = kind === 'warn' ? tr('warn') : tr('achieve');
-  const w = Math.max(measure(text, 30, 700) + 150, 380), bx = W - 52 - w * eOut(P(k, 0, 0.45)) - (1 - a) * 40, by = 200;
+  const tsz = PORTRAIT ? fit(text, 30, OW - 104 - 150, 700) : 30;
+  const w = Math.max(measure(text, tsz, 700) + 150, 380), bx = OW - 52 - w * eOut(P(k, 0, 0.45)) - (1 - a) * 40, by = PORTRAIT ? PL.toastY : 200;
   x.save(); x.globalAlpha = a;
   panel(bx, by, w, 96, { c: 14, accent: col, glow: 20 });
   x.save(); x.translate(bx + 52, by + 48); x.rotate(k * 0.8);
@@ -186,7 +226,7 @@ export function toast(text, lt, t0, { kind = 'achieve', dur = 3.2, xp = 0 } = {}
   x.restore();
   if (kind !== 'warn') star(bx + 52, by + 48, 26, col, 1);
   txt(head, bx + 96, by + 38, { size: 18, weight: 800, f: DISP, color: col, ls: 4 });
-  txt(text, bx + 96, by + 76, { size: 30, weight: 700 });
+  txt(text, bx + 96, by + 76, { size: tsz, weight: 700 });
   if (xp) txt(`+${xp} XP`, bx + w - 22, by + 38, { size: 20, weight: 800, f: DISP, align: 'right', color: COL.amber });
   x.restore();
 }
@@ -194,7 +234,7 @@ export function toast(text, lt, t0, { kind = 'achieve', dur = 3.2, xp = 0 } = {}
 export function bossBanner(name, lt, t0, { dur = 3.4, color = COL.red, head = null } = {}) {
   const k = lt - t0; if (k < 0 || k > dur) return;
   const a = pulse(k, 0, dur, 0.3), open = eOut(P(k, 0, 0.5)) * (1 - eIn(P(k, dur - 0.4, dur)));
-  const cy = 300, hh = 150 * open;
+  const cy = PORTRAIT ? PL.bossY : 300, hh = 150 * open, W = OW;
   x.save(); x.globalAlpha = a;
   x.fillStyle = 'rgba(30,4,14,0.82)'; x.fillRect(0, cy - hh / 2, W, hh);
   x.beginPath(); x.rect(0, cy - hh / 2, W, hh); x.clip();
@@ -205,7 +245,7 @@ export function bossBanner(name, lt, t0, { dur = 3.4, color = COL.red, head = nu
   }
   const fl = 0.75 + 0.25 * Math.sin(k * 14);
   txt(head || tr('boss'), W / 2, cy - 14, { size: 24, weight: 800, f: DISP, align: 'center', color, ls: 12, a: fl });
-  txt(name, W / 2, cy + 44, { size: 58, weight: 800, align: 'center', glow: 24, glowC: color });
+  txt(name, W / 2, cy + 44, { size: PORTRAIT ? fit(name, 58, W - 80, 800) : 58, weight: 800, align: 'center', glow: 24, glowC: color });
   x.restore();
 }
 
@@ -238,6 +278,7 @@ export function statBar(px, py, w, labelS, v, { color = COL.cyan, a = 1, size = 
 export function titleCard(lt, d, meta) {
   const a = Math.min(eOut(P(lt, 0.4, 1.2)), 1 - eIn(P(lt, d - 0.8, d - 0.1)));
   if (a <= 0.003) return;
+  if (PORTRAIT) return titleCardPortrait(lt, d, meta, a);
   x.save(); x.globalAlpha = a;
   const g = x.createLinearGradient(0, 0, 900, 0); g.addColorStop(0, 'rgba(6,6,24,0.78)'); g.addColorStop(1, 'rgba(6,6,24,0)');
   x.fillStyle = g; x.fillRect(0, 250, 1100, 500);
@@ -255,10 +296,56 @@ export function titleCard(lt, d, meta) {
   if (ms > 0) txt(tr('start'), W / 2, 820, { size: 54, weight: 800, f: DISP, align: 'center', color: COL.amber, ls: 18 * ms, a: ms, glow: 30 });
   x.restore();
 }
+function titleCardPortrait(lt, d, meta, a) {
+  x.save(); x.globalAlpha = a;
+  const y0 = 1040, g = x.createLinearGradient(0, y0 - 120, 0, y0 + 560); g.addColorStop(0, 'rgba(6,6,24,0)'); g.addColorStop(0.25, 'rgba(6,6,24,0.72)'); g.addColorStop(0.8, 'rgba(6,6,24,0.72)'); g.addColorStop(1, 'rgba(6,6,24,0)');
+  x.fillStyle = g; x.fillRect(0, y0 - 120, OW, 680);
+  const lv = `${tr('lv')} ${String(meta.no).padStart(2, '0')}`, sl = eOut(P(lt, 0.5, 1.3));
+  txt(lv, 74 - (1 - sl) * 60, y0 + 40, { size: 34, weight: 800, f: DISP, color: COL.cyan, ls: 14, glow: 16 });
+  const tsz = fit(meta.title, 120, OW - 140, 800);
+  txt(meta.title, 70 - (1 - eOut(P(lt, 0.7, 1.5))) * 80, y0 + 60 + tsz, { size: tsz, weight: 800, glow: 30, glowC: 'rgba(139,141,252,0.7)' });
+  const sub = LANG === 'zh' ? meta.en.toUpperCase() : 'SYSTEM DESIGN INTERVIEW';
+  txt(sub, 76, y0 + 120 + tsz, { size: fit(sub, 28, OW - 150, 700, DISP, 8), weight: 700, f: DISP, color: COL.mute, ls: 8, a: eOut(P(lt, 1.1, 1.8)) });
+  if (meta.quest) {
+    const qa = eOut(P(lt, 1.6, 2.3)), qs = fit(meta.quest, 34, OW - 200, 700), qy = y0 + 170 + tsz;
+    x.fillStyle = COL.amber; x.globalAlpha = a * qa; cham(74, qy, measure(meta.quest, qs, 700) + 60, 60, 12); x.fill(); x.globalAlpha = a;
+    txt(meta.quest, 104, qy + 42, { size: qs, weight: 700, color: '#1a1206', a: qa });
+  }
+  const ms = eOut(P(lt, d - 2.6, d - 2.0)) * (1 - eIn(P(lt, d - 0.9, d - 0.3)));
+  if (ms > 0) txt(tr('start'), OW / 2, 1640, { size: 54, weight: 800, f: DISP, align: 'center', color: COL.amber, ls: 18 * ms, a: ms, glow: 30 });
+  x.restore();
+}
+function levelClearPortrait(lt, d, meta, st, a) {
+  x.save(); x.globalAlpha = a;
+  x.fillStyle = 'rgba(6,6,24,0.45)'; x.fillRect(0, 0, OW, OH);
+  const s = eBack(P(lt, 0.4, 1.1)), cl = tr('clear'), clF = LANG === 'zh' ? SANS : DISP;
+  x.save(); x.translate(OW / 2, 560); x.scale(s, s);
+  txt(cl, 0, 0, { size: fit(cl, 96, OW - 120, 800, clF, LANG === 'zh' ? 16 : 10), weight: 800, f: clF, align: 'center', color: COL.amber, ls: LANG === 'zh' ? 16 : 10, glow: 40 });
+  x.restore();
+  const sub = `${tr('lv')} ${String(meta.no).padStart(2, '0')} · ${meta.title}`;
+  txt(sub, OW / 2, 632, { size: fit(sub, 30, OW - 120, 700), weight: 700, align: 'center', color: COL.mute, a: eOut(P(lt, 0.9, 1.4)), ls: 2 });
+  const stars = meta.stars || [];
+  stars.forEach((sObj, i) => {
+    const t0 = sObj.at ?? (1.4 + i * 0.9), k = P(lt, t0, t0 + 0.5), cx = OW / 2 + (i - 1) * 330, cy = 840;
+    star(cx, cy - 8, 60, null, 1, 'rgba(255,255,255,0.25)');
+    if (k > 0) {
+      const sc = eBack(k); x.save(); x.translate(cx, cy - 8); x.scale(sc, sc); x.rotate((1 - k) * 1.5); star(0, 0, 60, COL.amber, 1); x.restore();
+      if (k < 1) { x.save(); x.globalAlpha = (1 - k) * a; x.strokeStyle = COL.amber; x.lineWidth = 4; x.beginPath(); x.arc(cx, cy - 8, 60 + k * 80, 0, 7); x.stroke(); x.restore(); }
+    }
+    const ca = eOut(P(lt, t0 + 0.2, t0 + 0.8));
+    panel(cx - 152, cy + 84, 304, 160, { c: 16, accent: COL.amber, a: ca, glow: 16 });
+    txt(sObj.word, cx, cy + 156, { size: fit(sObj.word, 44, 276, 800), weight: 800, align: 'center', a: ca, glow: 14, glowC: COL.amber });
+    txt(sObj.sub, cx, cy + 208, { size: fit(sObj.sub, 25, 276, 600), weight: 600, align: 'center', color: COL.mute, a: ca });
+  });
+  const xa = eOut(P(lt, (stars[2]?.at ?? 3.2) + 0.9, (stars[2]?.at ?? 3.2) + 1.5));
+  txt(`${tr('xp')}  ${String(st.xp).padStart(4, '0')}`, OW / 2, 1240, { size: 44, weight: 700, f: MONO, align: 'center', color: COL.amber, a: xa, glow: 18 });
+  x.restore();
+}
 /** 通关结算：stars = [{word, sub}]×3 */
 export function levelClear(lt, d, meta, st) {
   const a = Math.min(eOut(P(lt, 0.3, 0.9)), 1 - eIn(P(lt, d - 1.0, d - 0.2)));
   if (a <= 0.003) return;
+  if (PORTRAIT) return levelClearPortrait(lt, d, meta, st, a);
   x.save(); x.globalAlpha = a;
   x.fillStyle = 'rgba(6,6,24,0.45)'; x.fillRect(0, 0, W, H);
   const s = eBack(P(lt, 0.4, 1.1));
@@ -290,18 +377,21 @@ export const avoid = { tl: null, banner: null };
 /** 场景标题横幅占的矩形与不透明度（名牌与之重叠时淡出） */
 export function bannerRect(title, lt) {
   const a = pulse(lt, 0.15, 2.6, 0.35); if (a <= 0.003) return null;
+  if (PORTRAIT) { const w = Math.min(Math.max(measure(title, fit(title, 40, OW - 200, 800), 800) + 120, 360), OW); return { x0: OW / 2 - w / 2, x1: OW / 2 + w / 2, y0: PL.bannerY - 10, y1: PL.bannerY + 106, a }; }
   const w = Math.max(measure(title, 40, 800) + 120, 360); return { x0: W / 2 - w / 2, x1: W / 2 + w / 2, y0: 110, y1: 226, a };
 }
 export function nameplate(L, sx, sy) {
   const a = L.a; if (a <= 0.01) return;
-  const s = 0.6 + 0.4 * eBack(a);
+  const s = (0.6 + 0.4 * eBack(a)) * (PORTRAIT ? 1.2 : 1);
   const isMono = L.font.includes('Mono') || L.font.includes('Menlo');
   font(L.px, L.weight, isMono ? MONO : SANS); const w = x.measureText(L.text).width;
-  const ph = L.bg ? L.px * 0.42 : 0, pw = L.bg ? L.px * 0.55 : 0, h = L.px * 1.25 + ph, hw = w / 2 + pw + 6, hh = h / 2 + 6;
-  // 避让常驻 HUD：左上任务区、右上 XP 区、底部对话框
-  if (avoid.tl && sy - hh < avoid.tl[1] && sx - hw < avoid.tl[0]) { if (avoid.tl[0] + hw - sx < avoid.tl[1] + hh - sy) sx = avoid.tl[0] + hw; else sy = avoid.tl[1] + hh; }
-  if (sy - hh < 175 && sx + hw > 1620) sx = 1620 - hw;
-  if (sy + hh > 905) sy = 905 - hh;
+  const ph = L.bg ? L.px * 0.42 : 0, pw = L.bg ? L.px * 0.55 : 0, h = L.px * 1.25 + ph, K = PORTRAIT ? 1.2 : 1, hw = (w / 2 + pw + 6) * K, hh = (h / 2 + 6) * K;
+  // 避让常驻 HUD：左上任务区、右上 XP 区、底部对话框（竖屏：顶部整条常驻区、底部对话框）
+  if (PORTRAIT) { if (sy - hh < PL.chromeBottom) sy = PL.chromeBottom + hh; if (sy + hh > PL.dlgY - 12) sy = PL.dlgY - 12 - hh; }
+  else if (avoid.tl && sy - hh < avoid.tl[1] && sx - hw < avoid.tl[0]) { if (avoid.tl[0] + hw - sx < avoid.tl[1] + hh - sy) sx = avoid.tl[0] + hw; else sy = avoid.tl[1] + hh; }
+  if (!PORTRAIT && sy - hh < 175 && sx + hw > 1620) sx = 1620 - hw;
+  if (!PORTRAIT && sy + hh > 905) sy = 905 - hh;
+  if (PORTRAIT) sx = clamp(sx, hw + 8, OW - hw - 8);
   let ba = 1; const B = avoid.banner;
   if (B && sx + hw > B.x0 && sx - hw < B.x1 && sy + hh > B.y0 && sy - hh < B.y1) ba = 1 - B.a;
   x.save(); x.globalAlpha = Math.min(1, a * 1.2) * ba; x.translate(sx, sy); x.scale(s, s);

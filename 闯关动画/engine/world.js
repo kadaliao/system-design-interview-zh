@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { W, H, rnd, noise1, clamp } from './util.js';
+import { W, H, OW, OH, PORTRAIT, rnd, noise1, clamp } from './util.js';
 
 export const PAL = {
   cyan: 0x3ee8ff, indigo: 0x8b8dfc, pink: 0xff6ec7, amber: 0xffc04d, lime: 0x9dff6a, red: 0xff4d5e,
@@ -15,7 +15,7 @@ export const PAL = {
 
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+  renderer.setPixelRatio(1); renderer.setSize(OW, OH, false);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -27,7 +27,7 @@ export function createWorld(canvas) {
   const FOG = new THREE.Color(0x1a1840);
   scene.fog = new THREE.FogExp2(FOG, 0.0042);
 
-  const camera = new THREE.PerspectiveCamera(32, W / H, 0.5, 2000);
+  const camera = new THREE.PerspectiveCamera(32, OW / OH, 0.5, 2000);
 
   // ── 灯光：月光主光（投影）+ 天光 + 冷色轮廓光 + 暖色补光 ──
   const hemi = new THREE.HemisphereLight(0x7d86e0, 0x24123a, 0.85); scene.add(hemi);
@@ -88,10 +88,10 @@ export function createWorld(canvas) {
   clouds2.position.y = -70; clouds2.scale.setScalar(1.3); scene.add(clouds2);
 
   // ── 后期 ──
-  const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
-  const composer = new EffectComposer(renderer, rt); composer.setPixelRatio(1); composer.setSize(W, H);
+  const rt = new THREE.WebGLRenderTarget(OW, OH, { type: THREE.HalfFloatType, samples: 4 });
+  const composer = new EffectComposer(renderer, rt); composer.setPixelRatio(1); composer.setSize(OW, OH);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.5, 0.5, 0.92); composer.addPass(bloom);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(OW, OH), 0.5, 0.5, 0.92); composer.addPass(bloom);
   const tiltShader = {
     uniforms: { tDiffuse: { value: null }, uDelta: { value: new THREE.Vector2() }, uFocus: { value: 0.5 }, uBand: { value: 0.16 }, uAmt: { value: 3.2 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -100,7 +100,7 @@ export function createWorld(canvas) {
         for(int i=-7;i<=7;i++){ float fi=float(i); float w=exp(-fi*fi/24.); c+=texture2D(tDiffuse, vUv+uDelta*fi*r)*w; tw+=w; } gl_FragColor=c/tw; }`,
   };
   const tiltH = new ShaderPass(tiltShader), tiltV = new ShaderPass(tiltShader);
-  tiltH.uniforms.uDelta.value.set(2.6 / W, 0); tiltV.uniforms.uDelta.value.set(0, 2.6 / H);
+  tiltH.uniforms.uDelta.value.set(2.6 / OW, 0); tiltV.uniforms.uDelta.value.set(0, 2.6 / OH);
   composer.addPass(tiltH); composer.addPass(tiltV);
   composer.addPass(new OutputPass());
   const grade = new ShaderPass({
@@ -112,7 +112,7 @@ export function createWorld(canvas) {
         vec2 off = d*r2*0.010; vec3 c; c.r = texture2D(tDiffuse, vUv+off).r; c.g = texture2D(tDiffuse, vUv).g; c.b = texture2D(tDiffuse, vUv-off).b;
         float l = dot(c, vec3(0.299,0.587,0.114)); c = mix(vec3(l), c, uSat);
         c *= 1.0 - uVig*smoothstep(0.08, 0.62, r2*1.6);
-        c += (h(vUv*vec2(1920.,1080.)+uFrame*1.37)-0.5)*0.016;
+        c += (h(vUv*vec2(${OW}.,${OH}.)+uFrame*1.37)-0.5)*0.016;
         c = mix(c, uFlash.rgb, uFlash.a);
         gl_FragColor = vec4(c*uFade, 1.); }`,
   });
@@ -131,8 +131,11 @@ export function createWorld(canvas) {
     shake(a) { camState.shake = a; },
     drift(a) { camState.drift = a; },
   };
+  // 竖屏：横屏构图（设计画面）整幅放进竖屏里宽 view.w、中心 (view.cx, view.cy) 的矩形，上下露出更多天空与近景
+  const view = { w: 1300, cx: 540, cy: 640 };
+  const dofRaw = { focus: 0.5, band: 0.16, amt: 3.2 };
   const fx = {
-    dof(focus = 0.5, band = 0.16, amt = 3.2) { for (const p of [tiltH, tiltV]) { p.uniforms.uFocus.value = focus; p.uniforms.uBand.value = band; p.uniforms.uAmt.value = amt; } },
+    dof(focus = 0.5, band = 0.16, amt = 3.2) { dofRaw.focus = focus; dofRaw.band = band; dofRaw.amt = amt; },
     bloom(strength = 0.5, radius = 0.5, threshold = 0.92) { bloom.strength = strength; bloom.radius = radius; bloom.threshold = threshold; },
     flash(r, g, b, a) { grade.uniforms.uFlash.value.set(r, g, b, clamp(a)); },
     exposure(e = 1.05) { renderer.toneMappingExposure = e; },
@@ -153,10 +156,20 @@ export function createWorld(canvas) {
     camera.lookAt(camState.tgt);
     if (camState.roll) camera.rotateZ(camState.roll * Math.PI / 180);
     camera.fov = camState.fov; camera.updateProjectionMatrix();
+    let { focus, band, amt } = dofRaw;
+    if (PORTRAIT) {
+      // 每像素对应的视线斜率按设计画面算（设计画面宽 view.w 像素 ↔ 横屏水平视场），再扩到整个竖屏
+      const s = Math.tan(camState.fov * Math.PI / 360) * (W / H) / (view.w / 2), n = camera.near, hR = view.w * H / W;
+      camera.projectionMatrix.makePerspective(-view.cx * s * n, (OW - view.cx) * s * n, view.cy * s * n, -(OH - view.cy) * s * n, n, camera.far);
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+      // 移轴景深：设计画面里的对焦带换算到竖屏 uv（uv.y 自下而上）
+      focus = 1 - (view.cy + (0.5 - focus) * hR) / OH; band = band * hR / OH; amt = amt * OH / hR;
+    }
+    for (const p of [tiltH, tiltV]) { p.uniforms.uFocus.value = focus; p.uniforms.uBand.value = band; p.uniforms.uAmt.value = amt; }
     // 投影跟着镜头目标走，保证主体总在阴影范围内
     moon.target.position.copy(camState.tgt); moon.position.copy(camState.tgt).add(new THREE.Vector3(-40, 70, 35));
     grade.uniforms.uFrame.value = frame % 997; grade.uniforms.uFade.value = fade;
     composer.render();
   }
-  return { THREE, renderer, scene, camera, cam, fx, render, lights: { hemi, moon, rim, warm }, PAL };
+  return { THREE, renderer, scene, camera, cam, fx, render, view, lights: { hemi, moon, rim, warm }, PAL };
 }
