@@ -286,7 +286,7 @@ export function titleCard(lt, d, meta) {
   const sl = eOut(P(lt, 0.5, 1.3));
   txt(lv, 120 - (1 - sl) * 60, 360, { size: 34, weight: 800, f: DISP, color: COL.cyan, ls: 14, glow: 16 });
   txt(meta.title, 116 - (1 - eOut(P(lt, 0.7, 1.5))) * 80, 480, { size: 120, weight: 800, glow: 30, glowC: 'rgba(139,141,252,0.7)' });
-  txt(LANG === 'zh' ? meta.en.toUpperCase() : 'SYSTEM DESIGN INTERVIEW', 122, 536, { size: 28, weight: 700, f: DISP, color: COL.mute, ls: 8, a: eOut(P(lt, 1.1, 1.8)) });
+  txt(LANG === 'zh' ? meta.en.toUpperCase() : (meta.series || 'SYSTEM DESIGN INTERVIEW'), 122, 536, { size: 28, weight: 700, f: DISP, color: COL.mute, ls: 8, a: eOut(P(lt, 1.1, 1.8)) });
   if (meta.quest) {
     const qa = eOut(P(lt, 1.6, 2.3));
     x.fillStyle = COL.amber; x.globalAlpha = a * qa; cham(120, 580, measure(meta.quest, 34, 700) + 60, 60, 12); x.fill(); x.globalAlpha = a;
@@ -304,7 +304,7 @@ function titleCardPortrait(lt, d, meta, a) {
   txt(lv, 74 - (1 - sl) * 60, y0 + 40, { size: 34, weight: 800, f: DISP, color: COL.cyan, ls: 14, glow: 16 });
   const tsz = fit(meta.title, 120, OW - 140, 800);
   txt(meta.title, 70 - (1 - eOut(P(lt, 0.7, 1.5))) * 80, y0 + 60 + tsz, { size: tsz, weight: 800, glow: 30, glowC: 'rgba(139,141,252,0.7)' });
-  const sub = LANG === 'zh' ? meta.en.toUpperCase() : 'SYSTEM DESIGN INTERVIEW';
+  const sub = LANG === 'zh' ? meta.en.toUpperCase() : (meta.series || 'SYSTEM DESIGN INTERVIEW');
   txt(sub, 76, y0 + 120 + tsz, { size: fit(sub, 28, OW - 150, 700, DISP, 8), weight: 700, f: DISP, color: COL.mute, ls: 8, a: eOut(P(lt, 1.1, 1.8)) });
   if (meta.quest) {
     const qa = eOut(P(lt, 1.6, 2.3)), qs = fit(meta.quest, 34, OW - 200, 700), qy = y0 + 170 + tsz;

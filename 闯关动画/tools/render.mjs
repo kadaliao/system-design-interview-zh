@@ -5,14 +5,14 @@ import { mkdirSync, writeFileSync, readdirSync, unlinkSync, existsSync, readFile
 import { execFileSync } from 'node:child_process';
 import { serve } from './serve.mjs';
 import { buildTimeline, FPS } from '../engine/timeline.js';
-import { takeLang, takeFmt, chapterPaths, metaOf, openPlayer } from './paths.mjs';
+import { takeLang, takeFmt, chapterPaths, metaOf, openPlayer, chName } from './paths.mjs';
 import { acquire } from './lock.mjs';
 const [ch, ...a] = process.argv.slice(2), opt = (k, d) => (a.includes(k) ? a[a.indexOf(k) + 1] : d);
 const lang = takeLang(a), fmt = takeFmt(a), PA = chapterPaths(ch, lang, fmt), B = PA.build; mkdirSync(B, { recursive: true }); mkdirSync(PA.out, { recursive: true });
 const TL = buildTimeline(JSON.parse(readFileSync(PA.script, 'utf8')), JSON.parse(readFileSync(PA.durations, 'utf8')));
 const from = +opt('--from', 0), to = Math.min(TL.total, +opt('--to', TL.total)), workers = +opt('--workers', 2), partial = from > 0 || to < TL.total;
-const title = metaOf(PA.scenes, readFileSync).title || ch;
-const out = `${PA.out}/${partial ? `preview-${from}-${to}` : `${ch}-${title}`}.mp4`;
+const title = metaOf(PA.scenes, readFileSync).title || chName(ch);
+const out = `${PA.out}/${partial ? `preview-${from}-${to}` : `${chName(ch)}-${title}`}.mp4`;
 const dir = `${B}/frames${fmt ? `-${fmt}` : ''}`; mkdirSync(dir, { recursive: true });
 const f0 = Math.round(from * FPS), f1 = Math.round(to * FPS);
 if (!a.includes('--encode-only')) {

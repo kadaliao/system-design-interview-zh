@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>闯关动画</title>
 <style>html,body{margin:0;background:#05061a;overflow:hidden}canvas{display:block;position:absolute;left:0;top:0;width:1920px;height:1080px}</style>
-<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
 </head><body><canvas id="gl" width="1920" height="1080"></canvas><canvas id="hud" width="1920" height="1080"></canvas>
 <script>if (new URLSearchParams(location.search).get('fmt') === '9x16') for (const c of document.querySelectorAll('canvas')) { c.width = 1080; c.height = 1920; c.style.width = '1080px'; c.style.height = '1920px'; }</script>
 <script type="module" src="player.js"></script></body></html>
