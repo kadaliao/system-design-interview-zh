@@ -35,7 +35,7 @@ chNN/out/chNN-标题.mp4   成片（build/、out/ 不进 git）
 
 1. 读章节 `../NN. 章名/Readme.md`（含批注）和 `../29. 自测题详解/` 里的 `QNN-*` 题。选**一条最适合用动画讲透的主线**，再想清楚：这一关的任务是什么、首领是哪个坑、玩家最后拿到哪三颗星。
 2. 写 `script.json`：10–12 个场景，总长 3–4 分钟（上限 4.5 分钟）。口吻是游戏领航员在对「你」说话（「第一个任务……」「小心，首领来了……」「关卡完成！」），但**事实、术语、数字以原文为准**，不编造。自己举的示意数字在画面上标「示意」。每个场景 60–160 字，口语，不写符号（%、→、≥ 念成文字）。
-3. 合成旁白、看时长：`node tools/tts.mjs chNN && node tools/dump.mjs chNN`（串行调用 OpenRouter，改了文本只重合成变化的段）。
+3. 合成旁白、看时长：`node tools/tts.mjs chNN && node tools/dump.mjs chNN`（默认走 aihubmix 的 Gemini 3.8 Flash TTS，最多 3 路并行；`TTS_PROVIDER=openrouter` 切回 OpenRouter 并串行。改了文本只重合成变化的段）。
 4. 写 `scenes.js`，用静帧迭代：`node tools/peek.mjs chNN why:3,9 token:-2`（场景:场景内秒，负数从结尾倒数），然后用 Read **看图**。
 5. 出片：`node tools/make.mjs chNN`（旁白 → 时间轴 → 音效事件 → 配乐混音 → GPU 逐帧渲染，约 4–6 分钟）。渲染有全局锁，同时只跑一个，会自动排队；不要 kill 别人的渲染。
 6. 抽帧复查成片，写最终报告（成片路径/时长、场景列表、示意与简化之处、发现的问题）。
@@ -89,7 +89,7 @@ scenes.token.cues = (K, s) => [[s.t0, 'pass', 0.5]];  // 音效节拍：[场景�
 
 ## 并行制作须知（多个 agent 同时做不同章节）
 
-- 工具已加全局锁：配音请求全机串行（OpenRouter 只允许 1 个在途），取帧最多 2 个浏览器，渲染同时 1 个。等锁是正常的，不要绕过，也不要 kill 别人的进程、删 `/Volumes/Data-External/MacCache/tmp/sd-quest-*.lock`。
+- 工具已加全局锁：配音请求全机最多 3 路（aihubmix；走 OpenRouter 时串行），取帧最多 2 个浏览器，渲染同时 1 个。等锁是正常的，不要绕过，也不要 kill 别人的进程、删 `/Volumes/Data-External/MacCache/tmp/sd-quest-*.lock`。
 - 只改自己的 `chNN/`。不改 `engine/`、`tools/`、`GUIDE.md`、别的章节；不 git commit。发现引擎缺陷或需要新的共用能力，写进最终报告，在自己的 scenes.js 里先绕过。
 - `ch04/scenes.js` 里的 `city()`、`slab()`、`winFrame()`、`crystal()`、`crate()`、`packet()` 是本章私有的辅助函数，需要就复制到自己的文件里改。
 - 每章的关卡名（`quest`）、首领、三颗星都要贴合本章内容，不要照搬第 4 章；场景构图也要为本章的机制重新设计（环、分片、队列、地图、时间轴……），别把每章都做成“城门 + 塔楼”。
