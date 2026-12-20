@@ -7,23 +7,23 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { tag, camK, inn, fadeOut } from '../lib/props.js';
 
 export const meta = {
-  no: 2, title: '用数字思考', en: 'Thinking in Numbers', series: 'SYSTEM ARCHITECTURE', quest: '草稿纸上算出一座城',
+  no: 2, title: '用数字思考', en: 'Thinking in Numbers', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '草稿纸上算出一座城',
   objectives: ['背熟三张速算表', '估出 QPS、存储和机器数', '让数字决定架构'],
   stars: [{ word: '先算再定', sub: '数字决定架构怎么搭' }, { word: '假设写下来', sub: '单位带上，只改一个参数' }, { word: '按峰值备容量', sub: '平均值会骗人' }],
   events: [
-    { type: 'achieve', text: '速算表：二的幂', at: ['power', '千万亿', 0.4] },
-    { type: 'achieve', text: '速算表：延迟数字', at: ['latency', '结论', 0] },
-    { type: 'achieve', text: '速算表：几个九', at: ['nines', '每多一个九', 0] },
+    { type: 'point', text: '速算表：二的幂', at: ['power', '千万亿', 0.4] },
+    { type: 'point', text: '速算表：延迟数字', at: ['latency', '结论', 0] },
+    { type: 'point', text: '速算表：几个九', at: ['nines', '每多一个九', 0] },
     { type: 'objective', idx: 0, at: ['nines', 'vEnd', 0.3] },
-    { type: 'boss', text: '首领：串联陷阱', at: ['series', 0.5] },
-    { type: 'defeat', text: '串联陷阱', at: ['series', '关键环节加冗余', 0.2] },
-    { type: 'boss', text: '首领：平均值陷阱', at: ['peak', 0.5] },
-    { type: 'defeat', text: '平均值陷阱', at: ['peak', '就要二十个实例', 0.2] },
+    { type: 'problem', text: '串联陷阱', at: ['series', 0.5] },
+    { type: 'solved', text: '关键环节冗余，次要依赖降级', at: ['series', '关键环节加冗余', 0.2] },
+    { type: 'problem', text: '平均值陷阱', at: ['peak', 0.5] },
+    { type: 'solved', text: '按峰值算，再留余量', at: ['peak', '就要二十个实例', 0.2] },
     { type: 'objective', idx: 1, at: ['peak', 'vEnd', 0.2] },
-    { type: 'achieve', text: '决策：横向扩展', at: ['decide', '横向扩展的理由', 0] },
-    { type: 'achieve', text: '决策：对象存储 + CDN', at: ['decide', '用 CDN 分发', 0.2] },
+    { type: 'point', text: '决策：横向扩展', at: ['decide', '横向扩展的理由', 0] },
+    { type: 'point', text: '决策：对象存储 + CDN', at: ['decide', '用 CDN 分发', 0.2] },
     { type: 'objective', idx: 2, at: ['decide', 'vEnd', 0.2] },
-    { type: 'achieve', text: '技能：只改一个参数', at: ['knob', '不是八倍', 0] },
+    { type: 'point', text: '只改一个参数', at: ['knob', '不是八倍', 0] },
   ],
 };
 
@@ -419,7 +419,7 @@ export const scenes = {
 
   // ───────── 首领：串联陷阱 ─────────
   series: {
-    mood: 'boss', stage: '首领 · 串联陷阱',
+    mood: 'action', stage: '误区 · 串联',
     build(K) {
       const XS = [-8.5, 0, 8.5];
       XS.forEach((x, i) => place(K.root, island({ r: 3.8, seed: 70 + i, deco: false, top: [0x2c5e58, 0x3b4f72, 0x4a3f6e][i] }), x, 0, 0));
@@ -507,7 +507,7 @@ export const scenes = {
 
   // ───────── 任务二：一个类推特应用的 QPS ─────────
   qps: {
-    mood: 'action', stage: '任务二 · 估算 QPS',
+    mood: 'action', stage: '动手算 · 估算 QPS',
     build(K) {
       place(K.root, island({ r: 16, seed: 31, tiles: true }), 0, 0, 0);
       const crowdPad = place(K.root, slab(7.4, 5.4, PAL.cyan, 0.3), -11.5, Y, 0);
@@ -569,7 +569,7 @@ export const scenes = {
 
   // ───────── 任务二：存储 ─────────
   storage: {
-    mood: 'action', stage: '任务二 · 五年存储',
+    mood: 'action', stage: '动手算 · 五年存储',
     build(K) {
       place(K.root, island({ r: 17, seed: 41, tiles: true }), 0, 0, 0);
       const belt = mesh(new RoundedBoxGeometry(12, 0.4, 1.8, 3, 0.15), mat(0x24264d, { rough: 0.5, clearcoat: 0.6 })); belt.position.set(-9, Y + 0.2, 7); K.root.add(belt);
@@ -627,7 +627,7 @@ export const scenes = {
 
   // ───────── 首领：平均值陷阱 ─────────
   peak: {
-    mood: 'boss', stage: '首领 · 平均值陷阱',
+    mood: 'action', stage: '误区 · 平均值',
     build(K) {
       place(K.root, island({ r: 15, seed: 51, top: 0x4a2f4e }), 0, 0, 0);
       // 一天 24 小时的流量（示意）：平均 = 1，峰值 = 2
@@ -812,7 +812,7 @@ export const scenes = {
 
   // ───────── 写下假设，只改一个参数 ─────────
   knob: {
-    mood: 'calm', stage: '收尾技能 · 写下假设，只改参数',
+    mood: 'calm', stage: '好习惯 · 写下假设，只改参数',
     build(K) {
       place(K.root, island({ r: 15, seed: 61, tiles: true }), 0, 0, 0);
       const SX = [-10, -7, -4], max = [3, 12, 6];
@@ -868,10 +868,9 @@ export const scenes = {
     build(K) {
       const c = city(K.root, { seed: 2 });
       const pp = place(K.root, paper(['假设：DAU 1.5 亿，2 条/天', '单位：条/秒 · TB/天', '峰值：× 2 → 7,000/秒', '机器：20 → 26 台']), 0, 0, 0); // 结算画面不显示
-      const fw = Array.from({ length: 9 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       const bits = crowd(K.root, 16);
       K.meta.stars[0].at = K.say('先算再定', -0.3); K.meta.stars[1].at = K.say('假设写下来', -0.3); K.meta.stars[2].at = K.say('容量按峰值备', -0.3);
-      return { c, pp, fw, bits };
+      return { c, pp, bits };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -879,10 +878,8 @@ export const scenes = {
       K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9);
       for (const tw of s.c.towers) tw.blink(lt);
       s.pp.alpha(0);
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.15; const a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 8; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
       s.bits.forEach((b, i) => { const a = (i / 16) * 6.28 + lt * 0.4; b.at(Math.cos(a) * 6.5, Y + hop((lt * 1.8 + i * 0.13) % 1) * 0.6, Math.sin(a) * 6.5 + 4).face(a + Math.PI).tint([PAL.lime, PAL.cyan, PAL.amber][i % 3]).show(1); });
     },
-    cues: (K) => Array.from({ length: 9 }, (_, i) => [0.6 + i * 1.15, 'firework']),
   },
 };
 

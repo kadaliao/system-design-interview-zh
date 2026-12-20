@@ -7,21 +7,21 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, camK, orb, chip } from '../lib/props.js';
 
 export const meta = {
-  no: 1, title: '从一台服务器到一座城', en: 'From One Server to a City', series: 'SYSTEM ARCHITECTURE', quest: '坏一台也不停',
+  no: 1, title: '从一台服务器到一座城', en: 'From One Server to a City', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '坏一台也不停',
   objectives: ['分层：把数据库搬出去', '横向扩展，Web 层无状态', '每层冗余，认清边界'],
   stars: [{ word: '哪层瓶颈扩哪层', sub: '先观测，再分层扩容' }, { word: 'Web 层无状态', sub: '会话进共享存储' }, { word: '每一层都冗余', sub: '单点会转移，坏一台也不停' }],
   events: [
     { type: 'objective', idx: 0, at: ['single', '就能各自扩容', 0.4] },
-    { type: 'boss', text: '首领：单点故障', at: ['vertical', '小心，首领来了', -0.1] },
-    { type: 'achieve', text: '装备：服务器池 + 负载均衡', at: ['horizontal', '由它把请求分给', 0.4] },
-    { type: 'achieve', text: '装备：健康检查', at: ['failover', '一直做健康检查', 0.2] },
-    { type: 'defeat', text: '单点故障', at: ['failover', '流量改送二号和三号', 0.4] },
-    { type: 'achieve', text: '装备：共享会话存储', at: ['stateless', '搬进共享存储', 0.6] },
+    { type: 'problem', text: '单点故障', at: ['vertical', '这就叫单点故障', -0.1] },
+    { type: 'point', text: '服务器池 + 负载均衡', at: ['horizontal', '由它把请求分给', 0.4] },
+    { type: 'point', text: '健康检查', at: ['failover', '一直做健康检查', 0.2] },
+    { type: 'solved', text: '坏一台，流量改送另外两台', at: ['failover', '流量改送二号和三号', 0.4] },
+    { type: 'point', text: '共享会话存储', at: ['stateless', '搬进共享存储', 0.6] },
     { type: 'objective', idx: 1, at: ['stateless', 'vEnd', 0.2] },
     { type: 'warn', text: '单点会转移', at: ['layers', '单点会转移', -0.2] },
-    { type: 'achieve', text: '装备：每层冗余', at: ['layers', '数据库靠复制留副本', 0.4] },
+    { type: 'point', text: '每层冗余', at: ['layers', '数据库靠复制留副本', 0.4] },
     { type: 'warn', text: '又一个单点', at: ['naive', '它一挂', 0.4] },
-    { type: 'achieve', text: '通知系统：拆掉单点', at: ['split', '别的照常发', 0.2] },
+    { type: 'point', text: '通知系统：拆掉单点', at: ['split', '别的照常发', 0.2] },
     { type: 'objective', idx: 2, at: ['limits', 'vEnd', 0.2] },
   ],
 };
@@ -308,7 +308,7 @@ export const scenes = {
 
   // ───────── 朴素做法：纵向扩展 → 首领：单点故障（ch01 scale 前半） ─────────
   vertical: {
-    mood: 'boss', stage: '朴素做法 · 纵向扩展',
+    mood: 'action', stage: '朴素做法 · 纵向扩展',
     build(K) {
       place(K.root, island({ r: 13, seed: 8, tiles: true }), 0, 0, 0);
       const big = place(K.root, tower({ w: 3.8, d: 3.8, h: 6, color: TWC[0], seed: 21 }), 0, Y, -1.5);
@@ -324,7 +324,7 @@ export const scenes = {
       const oneR = place(K.root, ring(3.6, { color: PAL.red, w: 0.16, k: 2.2 }), 0, Y + 0.05, -1.5);
       const spark = place(K.root, burst({ color: PAL.red, n: 34, spread: 4, up: 4, seed: 9 }), 0, Y + 5, -1.5);
       const down = tg(K.root, '✕ 整座城停了', TAG.red, 0.85);
-      const T = { v: K.say('纵向扩展'), code: K.say('代码一行不用改', -0.3), cap: K.say('可它有硬件上限', -0.3), cost: K.say('越往上越贵', -0.3), one: K.say('它还是只有一台', -0.3), boss: K.say('小心，首领来了', -0.2), fall: K.say('这台机器一倒', 0.1) };
+      const T = { v: K.say('纵向扩展'), code: K.say('代码一行不用改', -0.3), cap: K.say('可它有硬件上限', -0.3), cost: K.say('越往上越贵', -0.3), one: K.say('它还是只有一台', -0.3), boss: K.say('这就叫单点故障', -0.2), fall: K.say('这台机器一倒', 0.1) };
       const early = crowd(K.root, 28);
       const eSpec = early.map((_, i) => ({ t0: 0.2 + i * 0.85, x: (rnd(i * 3) - 0.5) * 2.4 }));
       return { big, ceil, lceil, chips, code, cost, one, oneR, spark, down, early, eSpec, T };
@@ -686,7 +686,7 @@ export const scenes = {
     hud(s, lt, d, H) {
       const T = s.T, a = Math.min(inn(lt, T.all), fadeOut(lt, d));
       const ln = (t, s1, s2) => [lt > t ? s2 : s1, lt > t ? H.COL.lime : H.COL.red];
-      H.card(1340, 610, 520, { tag: 'EVERY LAYER · 每一层', title: lt > T.next ? '只剩一份 = 下一个首领' : '每层至少两份', lines: [ln(T.lb2 + 0.3, '入口：负载均衡器 ×1', '入口：负载均衡器 ×2'), ['Web：服务器池 ✓', H.COL.lime], ln(T.ses + 0.6, '会话存储 ×1', '会话存储 ×3'), ln(T.db + 0.6, '数据库 ×1', '数据库：主 + 副本')], color: H.COL.lime, a, size: 24 });
+      H.card(1340, 610, 520, { tag: 'EVERY LAYER · 每一层', title: lt > T.next ? '只剩一份 = 下一个单点' : '每层至少两份', lines: [ln(T.lb2 + 0.3, '入口：负载均衡器 ×1', '入口：负载均衡器 ×2'), ['Web：服务器池 ✓', H.COL.lime], ln(T.ses + 0.6, '会话存储 ×1', '会话存储 ×3'), ln(T.db + 0.6, '数据库 ×1', '数据库：主 + 副本')], color: H.COL.lime, a, size: 24 });
     },
   },
 
@@ -862,10 +862,9 @@ export const scenes = {
       place(K.root, silo({ r: 1.4, h: 3.2, color: PAL.indigo }), 10, Y, 4); place(K.root, silo({ r: 1.4, h: 3.2, color: PAL.indigo }), 12, Y, 0);
       [[-24, -2, -14], [22, -3, -16], [0, -4, -28], [26, -1, 6]].forEach(([x, y, z], i) => { place(K.root, island({ r: 6, seed: 60 + i }), x, y, z); for (let k = 0; k < 2; k++) place(K.root, tower({ w: 2.4, d: 2.4, h: 4 + rnd(i * 3 + k) * 3, color: TWC[(i + k) % 5], seed: 120 + i * 2 + k }), x + (k - 0.5) * 3.4, y + Y, z); });
       const links = [[[0, Y + 4, -4], [-24, Y + 2, -14]], [[0, Y + 4, -4], [22, Y + 1, -16]], [[0, Y + 4, -4], [0, Y, -28]], [[0, Y + 4, -4], [26, Y + 3, 6]]].map(([a, b]) => { const bm = beam([a, [(a[0] + b[0]) / 2, Y + 9, (a[2] + b[2]) / 2], b], { color: PAL.cyan, r: 0.07, k: 1.4 }); K.root.add(bm.g); return bm; });
-      const fw = Array.from({ length: 9 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       const bits = crowd(K.root, 16);
       K.meta.stars[0].at = K.say('哪层是瓶颈', -0.3); K.meta.stars[1].at = K.say('Web 层无状态', -0.3); K.meta.stars[2].at = K.say('每一层都冗余', -0.3);
-      return { tws, links, fw, bits };
+      return { tws, links, bits };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -873,10 +872,8 @@ export const scenes = {
       K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9);
       s.tws.forEach((t, i) => { t.blink(lt + i); t.load(1); });
       s.links.forEach((l) => l.flow(lt).draw(1));
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.15; const a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 8; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
       s.bits.forEach((b, i) => { const a = (i / 16) * 6.28 + lt * 0.4; b.at(Math.cos(a) * 11, Y + hop((((lt * 1.8 + i * 0.13) % 1) + 1) % 1) * 0.6, Math.sin(a) * 11 + 1).face(a + Math.PI).tint([PAL.lime, PAL.cyan, PAL.amber][i % 3]).show(1); });
     },
-    cues: () => Array.from({ length: 9 }, (_, i) => [0.6 + i * 1.15, 'firework']),
   },
 };
 

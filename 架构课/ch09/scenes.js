@@ -7,20 +7,20 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, tag, restyle, arc, mix, camK, slab, packet } from '../lib/props.js';
 
 export const meta = {
-  no: 9, title: '存储引擎与持久性', en: 'Storage Engines & Durability', series: 'SYSTEM ARCHITECTURE', quest: '断电也丢不了',
+  no: 9, title: '存储引擎与持久性', en: 'Storage Engines & Durability', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '断电也丢不了',
   objectives: ['先落盘，再说写成功', '写得快，也要读得到', '坏盘、断机架，都不丢'],
   stars: [{ word: '先落盘再确认', sub: '断电后重放日志' }, { word: '没有白得的便宜', sub: '写和读、空间和计算' }, { word: '副本分散放', sub: '跨机架、跨机房' }],
   events: [
     { type: 'warn', text: '写成功 ≠ 存住了', at: ['ack', '就这么没了', 0.2] },
     { type: 'warn', text: '改到一半断电', at: ['inplace', '旧值没了', 0.2] },
-    { type: 'achieve', text: '装备：只追加日志', at: ['log', '数据就回来了', 0.2] },
+    { type: 'point', text: '只追加日志', at: ['log', '数据就回来了', 0.2] },
     { type: 'objective', idx: 0, at: ['log', 'vEnd', 0.1] },
-    { type: 'achieve', text: '装备：LSM 树', at: ['write', '这套结构叫', 0.2] },
-    { type: 'achieve', text: '装备：布隆过滤器', at: ['read', '好在每个文件', 0.4] },
+    { type: 'point', text: 'LSM 树', at: ['write', '这套结构叫', 0.2] },
+    { type: 'point', text: '布隆过滤器', at: ['read', '好在每个文件', 0.4] },
     { type: 'objective', idx: 1, at: ['cost', 'vEnd', 0.1] },
-    { type: 'achieve', text: '装备：纠删码 8+4', at: ['ec', '这就是八加四', 0.2] },
-    { type: 'boss', text: '首领：机架断电', at: ['rack', 0.5] },
-    { type: 'defeat', text: '机架断电', at: ['rack', '最多带走四块', 0.9] },
+    { type: 'point', text: '纠删码 8+4', at: ['ec', '这就是八加四', 0.2] },
+    { type: 'problem', text: '机架断电', at: ['rack', 0.5] },
+    { type: 'solved', text: '十二块分散到不同机架', at: ['rack', '最多带走四块', 0.9] },
     { type: 'objective', idx: 2, at: ['compare', 'vEnd', 0.2] },
   ],
 };
@@ -179,7 +179,7 @@ export const scenes = {
       const ok = place(R, packet(C.ok, 0.6));
       const fx = place(R, burst({ color: PAL.red, n: 26, spread: 2.4, up: 2.4 })), fx2 = place(R, burst({ color: GREY, n: 18, size: 0.12, spread: 1.6, up: 1.6, seed: 5 }));
       const L = { user: tag(R, '', 'ok', 0.68, -9.4, Y + 3.0, 1), mem: tag(R, '内存', 'name', 0.6, -1.4, Y + 0.4, 2.9), disk: tag(R, '磁盘', 'name', 0.6, 6, Y + 0.2, 3.0), only: tag(R, '只在内存里', 'warn', 0.64, -1.4, Y + 3.8, 0), box: tag(R, '订单', 'info', 0.54), bad: tag(R, '✕ 磁盘坏了', 'bad', 0.64, 6, Y + 3.6, 0), one: tag(R, '① 落盘：防断电', 'ok', 0.64, 10.2, Y + 1.6, 0.4), two: tag(R, '② 多存几份：防坏盘', 'ok', 0.64, 10.2, Y + 1.6, -5.2) };
-      const T = { w: K.say('你写入一条订单', -0.2), ok: K.say('回你一句', 0.1), mem: K.say('也许还只在内存里', -0.2), cut: K.say('断电就清空', 0.25), gone: K.say('就这么没了', -0.1), dk: K.say('就算进了磁盘', -0.3), bad: K.say('磁盘也会坏', 0.1), two: K.say('所以写成功要过两关', -0.2), f: K.say('先落盘', -0.3), cp: K.say('再多存几份', -0.2) };
+      const T = { w: K.say('你写入一条订单', -0.2), ok: K.say('回你一句', 0.1), mem: K.say('也许还只在内存里', -0.2), cut: K.say('断电就清空', 0.25), gone: K.say('就这么没了', -0.1), dk: K.say('就算进了磁盘', -0.3), bad: K.say('磁盘也会坏', 0.1), two: K.say('所以写成功要解决两件事', -0.2), f: K.say('先落盘', -0.3), cp: K.say('再多存几份', -0.2) };
       return { u, mem, dk, DP, box, box2, cps, ok, fx, fx2, L, T };
     },
     update(s, lt, d, K) {
@@ -280,7 +280,7 @@ export const scenes = {
 
   // ───────── 只追加日志：快、可重放（ch19 log 的思路，布景重做） ─────────
   log: {
-    mood: 'action', stage: '装备 · 只追加日志',
+    mood: 'action', stage: '做法 · 只追加日志',
     build(K) {
       const R = K.root;
       place(R, island({ r: 14, seed: 41, tiles: true }), 0, 0, 0);
@@ -342,7 +342,7 @@ export const scenes = {
 
   // ───────── LSM 写路径（ch06 lsm 的机制，布景重做） ─────────
   write: {
-    mood: 'action', stage: '装备 · LSM 的写路径',
+    mood: 'action', stage: '做法 · LSM 的写路径',
     build(K) {
       const R = K.root;
       place(R, island({ r: 15, seed: 31, tiles: true }), 0, 0, 0);
@@ -556,7 +556,7 @@ export const scenes = {
 
   // ───────── 第二关：三副本与纠删码（ch24 ec，前面加三副本） ─────────
   ec: {
-    mood: 'action', stage: '第二关 · 盘坏了怎么办',
+    mood: 'action', stage: '第二件事 · 盘坏了怎么办',
     build(K) {
       const R0 = K.root;
       place(R0, island({ r: 6.5, seed: 71, tiles: true, deco: false }), 0, 0, 0);
@@ -606,7 +606,7 @@ export const scenes = {
 
   // ───────── 首领：机架断电（ch24 rack） ─────────
   rack: {
-    mood: 'boss', stage: '首领 · 机架断电',
+    mood: 'action', stage: '问题 · 机架断电',
     build(K) {
       const R = K.root, A = new THREE.Group(); R.add(A);
       place(A, island({ r: 10, seed: 81, tiles: true }), 0, 0, 0);
@@ -624,7 +624,7 @@ export const scenes = {
       const boltB = Array.from({ length: 4 }, (_, i) => place(R, bolt(18, 20 + i))), fxB = Array.from({ length: 4 }, () => place(R, burst({ color: PAL.red, n: 14, size: 0.12, spread: 1.4, up: 2 })));
       const reps = [0, 1, 2].map(() => place(B, crate({ color: VIOLET, w: 1.5, h: 1.1, d: 1.5 })));
       const cnt = tag(R, '', 'info', 0.9);
-      const T = { hit: K.say('一次断电就带走五块', 0), seven: K.say('只剩七块', -0.1), no: K.say('无法恢复', -0.1), sp: K.say('反击', 0), win: K.say('让一次故障最多', 0), rep: K.say('三副本也一样', 0) };
+      const T = { hit: K.say('一次断电就带走五块', 0), seven: K.say('只剩七块', -0.1), no: K.say('无法恢复', -0.1), sp: K.say('解决办法', 0), win: K.say('让一次故障最多', 0), rep: K.say('三副本也一样', 0) };
       return { A, racksA, slotsA, chA, rlA, boltA, fxA, B, dcs, chB, ORDER, boltB, fxB, reps, cnt, T };
     },
     update(s, lt, d, K) {
@@ -708,18 +708,15 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const A = archipelago(K.root, 25);
-      const fw = Array.from({ length: 9 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       K.meta.stars[0].at = K.say('先落盘再确认', -0.3); K.meta.stars[1].at = K.say('没有白得的便宜', -0.3); K.meta.stars[2].at = K.say('副本分散放', -0.3);
-      return { A, fw };
+      return { A };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d)), a = lerp(0.2, 0.7, p);
       K.cam.set([Math.sin(a) * 52, lerp(22, 30, p), Math.cos(a) * 52], [0, lerp(2, 5, p), 0], 34);
       K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9);
       animArch(s.A, lt);
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.3, aa = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 8; f.at(Math.cos(aa) * r, 16 + rnd(i + 2) * 8, Math.sin(aa) * r - 6).play(P(lt, t0, t0 + 1.8)); });
     },
-    cues: () => Array.from({ length: 9 }, (_, i) => [0.6 + i * 1.3, 'firework']),
   },
 };
 

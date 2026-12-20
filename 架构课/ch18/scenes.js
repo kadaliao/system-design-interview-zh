@@ -6,22 +6,22 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, tag, restyle, arc, mix, camK, packet } from '../lib/props.js';
 
 export const meta = {
-  no: 18, title: '实时连接', en: 'Real-time Connections', series: 'SYSTEM ARCHITECTURE', quest: '让服务器先开口',
+  no: 18, title: '实时连接', en: 'Real-time Connections', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '让服务器先开口',
   objectives: ['让服务器能主动推', '管好有状态的连接层', '断线也不丢消息'],
   stars: [{ word: '够用就轮询', sub: '又频繁又要快，才上长连接' }, { word: '连接也是状态', sub: '要登记，下线先排空' }, { word: '先存再推', sub: '断线后按游标补拉' }],
   events: [
     { type: 'warn', text: '没人问，服务器就不能答', at: ['ask', '它就递不出来', 0.2] },
-    { type: 'achieve', text: '装备：WebSocket', at: ['ws', '服务器直接推过来', 0.3] },
+    { type: 'point', text: 'WebSocket', at: ['ws', '服务器直接推过来', 0.3] },
     { type: 'objective', idx: 0, at: ['ws', 'vEnd', 0.2] },
-    { type: 'achieve', text: '装备：服务发现', at: ['state', '推荐你连哪一台', 0.2] },
-    { type: 'achieve', text: '技能：排空连接', at: ['drain', '正确做法是先排空', 0.1] },
-    { type: 'achieve', text: '装备：发布订阅', at: ['cross', '每一台都能收到', 0.6] },
+    { type: 'point', text: '服务发现', at: ['state', '推荐你连哪一台', 0.2] },
+    { type: 'point', text: '排空连接', at: ['drain', '正确做法是先排空', 0.1] },
+    { type: 'point', text: '发布订阅', at: ['cross', '每一台都能收到', 0.6] },
     { type: 'objective', idx: 1, at: ['cross', 'vEnd', 0.2] },
-    { type: 'boss', text: '首领：断线', at: ['lost', '首领来了', -0.2] },
-    { type: 'achieve', text: '装备：同步游标', at: ['sync', '每台设备记着一个游标', 0.4] },
-    { type: 'defeat', text: '断线', at: ['sync', '补给它', 0.9] },
+    { type: 'problem', text: '断线', at: ['lost', '再看断线', -0.2] },
+    { type: 'point', text: '同步游标', at: ['sync', '每台设备记着一个游标', 0.4] },
+    { type: 'solved', text: '按游标补拉', at: ['sync', '补给它', 0.9] },
     { type: 'objective', idx: 2, at: ['sync', 'vEnd', 0.2] },
-    { type: 'achieve', text: '装备：频道分片', at: ['shard', '决定每个频道归哪台', 0.9] },
+    { type: 'point', text: '频道分片', at: ['shard', '决定每个频道归哪台', 0.9] },
   ],
 };
 
@@ -318,7 +318,7 @@ export const scenes = {
 
   // ───────── 装备：WebSocket（ch12 ws，改成一条线双向走） ─────────
   ws: {
-    mood: 'action', stage: '装备 · WebSocket',
+    mood: 'action', stage: '做法 · WebSocket',
     build(K) {
       const w = twoIsles(K.root, { withBridge: false });
       const cb = beam([[-14.2, Y + 2.6, -0.1], [-1.5, Y + 5.4, 0.8], [11.6, Y + 4.0, -1.4]], { color: PAL.cyan, r: 0.1, k: 0.8 }); K.root.add(cb.g);
@@ -508,7 +508,7 @@ export const scenes = {
 
   // ───────── 首领：断线（新做） ─────────
   lost: {
-    mood: 'boss', stage: '首领 · 断线',
+    mood: 'action', stage: '问题 · 断线',
     build(K) {
       const R = K.root, w = fleet(R), cb = DEV.map((_, i) => (i === 3 ? cable(R, 3, 1, PAL.cyan, true) : cable(R, i, OWN[i])));
       const CUT = 0.56, el = place(R, elevator(), DEV[3][0], Y - 0.6, DEV[3][1] - 0.1), sig = tag(R, '电梯里 · 没信号', 'bad', 0.62, DEV[3][0], Y + 5.4, DEV[3][1]);
@@ -552,7 +552,7 @@ export const scenes = {
 
   // ───────── 反击：先存再推，按游标补拉（ch12 sync） ─────────
   sync: {
-    mood: 'boss', stage: '反击 · 先存，再推',
+    mood: 'action', stage: '解法 · 先存，再推',
     build(K) {
       const R = K.root;
       place(R, island({ r: 8.5, seed: 61, top: USR }), 0, 0, 8); place(R, island({ r: 13, seed: 62, tiles: true }), 0, -0.6, -9);
@@ -711,16 +711,13 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const a = archipelago(K.root, 12);
-      const fw = Array.from({ length: 8 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       K.meta.stars[0].at = K.say('轮询够用', -0.3); K.meta.stars[1].at = K.say('连接也是状态', -0.3); K.meta.stars[2].at = K.say('先存再推', -0.3);
-      return { a, fw };
+      return { a };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
       K.cam.set([lerp(34, 44, p), lerp(20, 28, p), lerp(40, 48, p)], [0, lerp(3, 5, p), 0], 34);
       K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9); s.a.tick(lt);
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.2, a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 8; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
     },
-    cues: () => Array.from({ length: 8 }, (_, i) => [0.6 + i * 1.2, 'firework']),
   },
 };

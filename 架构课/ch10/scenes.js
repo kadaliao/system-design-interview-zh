@@ -6,21 +6,21 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { tag, restyle, ST, camK, inn, fadeOut, belt, coinStack } from '../lib/props.js';
 
 export const meta = {
-  no: 10, title: '唯一 ID 与顺序', en: 'Unique IDs & Ordering', series: 'SYSTEM ARCHITECTURE', quest: '号码不撞，先后不乱',
+  no: 10, title: '唯一 ID 与顺序', en: 'Unique IDs & Ordering', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '号码不撞，先后不乱',
   objectives: ['让号码永不撞车', '守住倒退的时钟', '选对顺序的强度'],
   stars: [{ word: '先问要哪种', sub: '唯一、有序、连续是三回事' }, { word: '时钟靠不住', sub: '跨机器只算大致有序' }, { word: '顺序有价', sub: '局部够用，就别要全局' }],
   events: [
-    { type: 'achieve', text: '看穿：改步长会撞号', at: ['multi', '撞号！', 0.5] },
-    { type: 'achieve', text: '看穿：两头都有代价', at: ['poles', '所有人都拿不到号', 0.2] },
-    { type: 'achieve', text: '装备：雪花 ID', at: ['bits', '时间在高位', 0.2] },
+    { type: 'point', text: '改步长会撞号', at: ['multi', '撞号！', 0.5] },
+    { type: 'point', text: '两头都有代价', at: ['poles', '所有人都拿不到号', 0.2] },
+    { type: 'point', text: '雪花 ID', at: ['bits', '时间在高位', 0.2] },
     { type: 'objective', idx: 0, at: ['bits', 'vEnd', 0.2] },
-    { type: 'boss', text: '首领：时钟回拨', at: ['clock', '首领就来了', -0.2] },
-    { type: 'defeat', text: '时钟回拨', at: ['clock', '就拒绝发号并报警', 1.2] },
+    { type: 'problem', text: '时钟回拨', at: ['clock', '也带来一个问题', -0.2] },
+    { type: 'solved', text: '小回拨等待，大回拨拒发', at: ['clock', '就拒绝发号并报警', 1.2] },
     { type: 'objective', idx: 1, at: ['clock', 'vEnd', 0.2] },
     { type: 'warn', text: '大致有序 ≠ 全局先后', at: ['skew', '只是大致有序', 0] },
-    { type: 'achieve', text: '装备：会话内序号', at: ['local', '不再比较两台机器', 0] },
-    { type: 'boss', text: '首领：乱序', at: ['chaos', '首领来了', -0.2] },
-    { type: 'defeat', text: '乱序', at: ['single', '结果都一样', 0] },
+    { type: 'point', text: '会话内序号', at: ['local', '不再比较两台机器', 0] },
+    { type: 'problem', text: '乱序', at: ['chaos', '这时最怕乱序', -0.2] },
+    { type: 'solved', text: '入口统一编号', at: ['single', '结果都一样', 0] },
     { type: 'warn', text: '排序器是新的单点', at: ['single', '它一停', 0.1] },
     { type: 'objective', idx: 2, at: ['price', 'vEnd', 0.1] },
   ],
@@ -473,7 +473,7 @@ export const scenes = {
 
   // ───────── 首领：时钟回拨 ─────────
   clock: {
-    mood: 'boss', stage: '首领 · 时钟回拨',
+    mood: 'action', stage: '问题 · 时钟回拨',
     build(K) {
       place(K.root, island({ r: 15, seed: 33, top: BOSS_TOP }), 0, 0, 0);
       const MS = [997, 998, 999, 1000, 1001, 1002], mx = (ms) => (ms - 999.5) * 3.3;
@@ -500,7 +500,7 @@ export const scenes = {
       const siren = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), glowMat(PAL.red, 3)); siren.position.set(-9, Y + 6.6, -8); K.root.add(siren);
       const sh = halo(PAL.red, 5, 1.2); sh.position.copy(siren.position); K.root.add(sh);
       const lalarm = place(K.root, label('拒绝发号 + 报警', { size: 0.8, color: '#ffd1d6', bg: 'rgba(80,10,24,0.92)', border: PAL.red }), -9, Y + 3.6, -4.2);
-      const T = { tBack: K.say('往回退了两毫秒', -0.3), tNaive: K.say('照常发号', -0.2), tDup: K.say('发出重复的号码', -0.3), tRe: K.say('反击', -0.3), tCmp: K.say('先和上次发号的时间', 0), tWait: K.say('回拨很小', -0.2), tBig: K.say('回拨太大', 0.1), tRej: K.say('就拒绝发号并报警', -0.2), tNTP: K.say('NTP 校时', -0.2) };
+      const T = { tBack: K.say('往回退了两毫秒', -0.3), tNaive: K.say('照常发号', -0.2), tDup: K.say('发出重复的号码', -0.3), tRe: K.say('解决办法', -0.3), tCmp: K.say('先和上次发号的时间', 0), tWait: K.say('回拨很小', -0.2), tBig: K.say('回拨太大', 0.1), tRej: K.say('就拒绝发号并报警', -0.2), tNTP: K.say('NTP 校时', -0.2) };
       return { MS, mx, tiles, hist, tw, flag, lflag, nowG, colM, lnow, naive, ok, ldup, boom, cmp, gt, siren, sh, lalarm, ...T };
     },
     update(s, lt, d, K) {
@@ -541,7 +541,7 @@ export const scenes = {
     },
     hud(s, lt, d, H, K) {
       const a = pulse(lt, s.tRe - 0.1, s.tRe + 1.1, 0.2);
-      if (a > 0) { H.x.save(); H.x.globalAlpha = a; for (let i = 0; i < 18; i++) { H.x.fillStyle = `rgba(160,220,255,${0.05 + rnd(i + Math.floor(lt * 20)) * 0.08})`; H.x.fillRect(0, rnd(i * 3 + Math.floor(lt * 30)) * 1080, 1920, 2 + rnd(i) * 6); } H.x.restore(); H.txt('↺ 读档重来', 960, 560, { size: 64, weight: 800, align: 'center', color: '#bfe8ff', a, glow: 24 }); }
+      if (a > 0) { H.x.save(); H.x.globalAlpha = a; for (let i = 0; i < 18; i++) { H.x.fillStyle = `rgba(160,220,255,${0.05 + rnd(i + Math.floor(lt * 20)) * 0.08})`; H.x.fillRect(0, rnd(i * 3 + Math.floor(lt * 30)) * 1080, 1920, 2 + rnd(i) * 6); } H.x.restore(); H.txt('↺ 换个做法，再来一遍', 960, 560, { size: 64, weight: 800, align: 'center', color: '#bfe8ff', a, glow: 24 }); }
       const w = pulse(lt, s.tDup + 0.4, s.tRe - 0.2, 0.25);
       H.card(1330, 330, 530, { tag: 'CLOCK ROLLBACK · 回拨', title: '回到用过的毫秒', lines: [['同一时间 + 同一序列 → 重复', H.COL.mute]], color: H.COL.red, a: w, size: 24 });
       const b = eOut(P(lt, s.tNTP, s.tNTP + 0.5)) * (1 - eIn(P(lt, d - 0.6, d - 0.2)));
@@ -677,7 +677,7 @@ export const scenes = {
 
   // ───────── 首领：乱序 ─────────
   chaos: {
-    mood: 'boss', stage: '首领 · 乱序',
+    mood: 'action', stage: '问题 · 乱序',
     build(K) { return twoMachines(K, false); },
     update(s, lt, d, K) { twoMachinesUpdate(s, lt, d, K, false); },
     hud(s, lt, d, H) {
@@ -752,20 +752,17 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const A = archipelago(K.root, 9);
-      const fw = Array.from({ length: 9 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       const bits = Array.from({ length: 14 }, (_, i) => place(K.root, bit({ color: [PAL.lime, PAL.cyan, PAL.amber][i % 3] })));
       K.meta.stars[0].at = K.say('先问要哪种', -0.3); K.meta.stars[1].at = K.say('时钟靠不住', -0.3); K.meta.stars[2].at = K.say('顺序有价', -0.3);
-      return { A, fw, bits };
+      return { A, bits };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
       K.cam.set([lerp(24, 32, p), lerp(18, 26, p), lerp(38, 48, p)], [0, lerp(5, 6, p), 0], 34);
       K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9);
       archUpdate(s.A, lt);
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.15, a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 8; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
       s.bits.forEach((b, i) => { const a = (i / 14) * 6.28 + lt * 0.4; b.at(Math.cos(a) * 7.5, Y + hop((lt * 1.8 + i * 0.13) % 1) * 0.6, Math.sin(a) * 7.5).face(a + Math.PI).show(1); });
     },
-    cues: () => Array.from({ length: 9 }, (_, i) => [0.6 + i * 1.15, 'firework']),
   },
 };
 

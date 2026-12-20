@@ -6,21 +6,21 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, tag, restyle, arc, camK, vault, keyProp, packet, slab, chip, kiosk, txBox } from '../lib/props.js';
 
 export const meta = {
-  no: 13, title: '分布式事务', en: 'Distributed Transactions', series: 'SYSTEM ARCHITECTURE', quest: '两边同成同败',
+  no: 13, title: '分布式事务', en: 'Distributed Transactions', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '两边同成同败',
   objectives: ['看清：一笔转账，两次写入', '让两边同成同败', '扛住重试，选对方案'],
   stars: [{ word: '能不跨就不跨', sub: '同一分片，一个本地事务' }, { word: '中间状态有人管', sub: '记进状态表，一路推到底' }, { word: '每一步都幂等', sub: '带上转账号，重试才安全' }],
   events: [
     { type: 'warn', text: '本地事务管不到隔壁', at: ['local', '本地事务只管得住', 0] },
     { type: 'objective', idx: 0, at: ['local', 'vEnd', 0.2] },
-    { type: 'boss', text: '首领：消失的一美元', at: ['atomic', '首领来了', -0.1] },
-    { type: 'achieve', text: '武器：两阶段提交', at: ['twopc', '就一起提交', 0.6] },
+    { type: 'problem', text: '消失的一美元', at: ['atomic', '这就是消失的一美元', -0.1] },
+    { type: 'point', text: '两阶段提交', at: ['twopc', '就一起提交', 0.6] },
     { type: 'warn', text: '协调者是单点', at: ['block', '偏偏这时协调者倒了', 0.3] },
-    { type: 'achieve', text: '武器：TCC', at: ['tcc', '就确认', 0.3] },
-    { type: 'achieve', text: '装备：阶段状态表', at: ['gap', '写进状态表', -0.2] },
-    { type: 'defeat', text: '消失的一美元', at: ['gap', '消失的一美元', -0.1], dur: 2.2 },
+    { type: 'point', text: 'TCC', at: ['tcc', '就确认', 0.3] },
+    { type: 'point', text: '阶段状态表', at: ['gap', '写进状态表', -0.2] },
+    { type: 'solved', text: '在途的钱记进状态表', at: ['gap', '消失的一美元', -0.1], dur: 2.2 },
     { type: 'objective', idx: 1, at: ['gap', 'vEnd', 0.2] },
-    { type: 'achieve', text: '武器：Saga', at: ['saga', '从后往前补偿', 0] },
-    { type: 'achieve', text: '装备：转账号做幂等键', at: ['retry', '直接返回上次结果', 0] },
+    { type: 'point', text: 'Saga', at: ['saga', '从后往前补偿', 0] },
+    { type: 'point', text: '转账号做幂等键', at: ['retry', '直接返回上次结果', 0] },
     { type: 'objective', idx: 2, at: ['choose', 'vEnd', 0.2] },
   ],
 };
@@ -185,7 +185,7 @@ export const scenes = {
 
   // ───────── 朴素做法 → 首领：消失的一美元（ch27 atomic，加「先加后扣」） ─────────
   atomic: {
-    mood: 'boss', stage: '朴素做法 · 先扣，再加',
+    mood: 'action', stage: '朴素做法 · 先扣，再加',
     build(K) {
       const w = wallet(K.root, { coord: false });
       const cn = place(K.root, coin()), cn2 = place(K.root, coin());
@@ -242,7 +242,7 @@ export const scenes = {
 
   // ───────── 武器一：两阶段提交（ch27 twopc 第一轮，加「中止」） ─────────
   twopc: {
-    mood: 'action', stage: '武器一 · 两阶段提交',
+    mood: 'action', stage: '办法一 · 两阶段提交',
     build(K) {
       const R = K.root, w = wallet(R);
       const locks = [AX, CX].map((x) => place(R, padlock(1.0), x, Y + 2.2, 2.2));
@@ -327,7 +327,7 @@ export const scenes = {
 
   // ───────── 武器二：TCC（ch27 tcc） ─────────
   tcc: {
-    mood: 'action', stage: '武器二 · TCC',
+    mood: 'action', stage: '办法二 · TCC',
     build(K) {
       const R = K.root, w = wallet(R);
       const cp = place(R, capsule(1.5)), cpl = tag(R, '转账号 T-01', 'warn', 0.58);
@@ -370,7 +370,7 @@ export const scenes = {
 
   // ───────── 新做：中间状态 + 状态表 → 击败首领；乱序 ─────────
   gap: {
-    mood: 'boss', stage: '反击 · 给在途的钱记账',
+    mood: 'action', stage: '解法 · 给在途的钱记账',
     build(K) {
       const R = K.root, w = wallet(R);
       const cp = place(R, capsule(1.5)), cpl = tag(R, '在途 $1 · T-01', 'warn', 0.62);
@@ -424,7 +424,7 @@ export const scenes = {
 
   // ───────── 武器三：Saga（换成订酒店的三步） ─────────
   saga: {
-    mood: 'action', stage: '武器三 · Saga',
+    mood: 'action', stage: '办法三 · Saga',
     build(K) {
       const R = K.root, h = hotelLine(R);
       const rn = place(R, bit({ color: PAL.cyan, scale: 1.3 }));
@@ -516,7 +516,7 @@ export const scenes = {
 
   // ───────── 新做：每一步都会重试 → 幂等；补偿失败 → 告警、人工 ─────────
   retry: {
-    mood: 'action', stage: '装备 · 每一步都幂等',
+    mood: 'action', stage: '做法 · 每一步都幂等',
     build(K) {
       const R = K.root, w = wallet(R), mk = (t, c, st) => ({ p: place(R, packet(c, 0.65)), l: tag(R, t, st, 0.56) });
       const s1 = mk('C 加一', PAL.cyan, 'info'), r1 = { p: place(R, packet(PAL.lime, 0.6)) }, s2 = mk('再发：C 加一', PAL.cyan, 'info'), s3 = mk('T-01：C 加一', PAL.cyan, 'warn'), r3 = mk('上次的结果：已加', PAL.lime, 'ok');
@@ -610,19 +610,16 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const w = wallet(K.root);
-      const fw = Array.from({ length: 8 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       const cs = Array.from({ length: 10 }, () => place(K.root, coin()));
       K.meta.stars[0].at = K.say('能不跨分片', -0.3); K.meta.stars[1].at = K.say('中间状态有人管', -0.3); K.meta.stars[2].at = K.say('每一步都幂等', -0.3);
-      return { w, fw, cs };
+      return { w, cs };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
       K.cam.set([lerp(12, 20, p), lerp(20, 28, p), lerp(42, 48, p)], [0, lerp(2, 5, p), -3], 34); K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9);
       walletBase(s.w, lt); [s.w.A.nm, s.w.C.nm, s.w.coL, s.w.A.bl, s.w.C.bl].forEach((l) => l.show(0)); for (const r of s.w.rails) setGlow(r.material, PAL.lime, 1.4);
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.2, a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 10; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
       s.cs.forEach((c, i) => { const side = i % 2 ? CX : AX, a = (i / 10) * 6.28 + lt * 0.6; setP(c, [side + Math.cos(a) * 3.6, Y + 4.4 + Math.sin(lt * 2 + i) * 0.4, Math.sin(a) * 3.6]); c.g.rotation.set(0, lt * 3 + i, 0); c.show(1.2); });
     },
-    cues: () => Array.from({ length: 8 }, (_, i) => [0.6 + i * 1.2, 'firework']),
   },
 };
 

@@ -1,14 +1,14 @@
 {
- "title": 8.7,
- "why": 15.584,
- "where": 14.912,
- "token": 21.506,
- "leaky": 21.212,
- "boundary": 29.225,
- "log": 16.668,
- "counter": 19.951,
- "compare": 17.663,
- "race": 28.21,
- "backoff": 19.364,
- "end": 14.081
+ "title": 10.134,
+ "why": 17.791,
+ "where": 17.099,
+ "token": 22.377,
+ "leaky": 20.961,
+ "boundary": 29.767,
+ "log": 20.298,
+ "counter": 17.999,
+ "compare": 18.655,
+ "race": 28.717,
+ "backoff": 20.283,
+ "end": 15.945
 }

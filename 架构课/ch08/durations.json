@@ -1,14 +1,14 @@
 {
- "title": 10.037,
- "why": 21.665,
- "cap": 20.815,
- "quorum": 21.94,
- "tune": 20.126,
- "regress": 18.952,
- "repair": 22.945,
- "vclock": 21.944,
- "merge": 21.512,
- "merkle": 21.245,
- "choose": 21.264,
- "end": 14.537
+ "title": 11.136,
+ "why": 22.989,
+ "cap": 20.113,
+ "quorum": 21.933,
+ "tune": 20.283,
+ "regress": 22.481,
+ "repair": 22.247,
+ "vclock": 21.134,
+ "merge": 21.986,
+ "merkle": 24.676,
+ "choose": 22.118,
+ "end": 19.902
 }

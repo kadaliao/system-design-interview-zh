@@ -1,13 +1,13 @@
 {
- "title": 12.669,
- "sync": 23.026,
- "chain": 17.235,
- "decouple": 17.308,
- "peak": 17.779,
- "shared": 15.617,
- "isolate": 17.785,
- "backlog": 18.265,
- "dup": 15.899,
- "cost": 23.979,
- "end": 12.149
+ "title": 12.672,
+ "sync": 23.187,
+ "chain": 18.946,
+ "decouple": 18.885,
+ "peak": 17.858,
+ "shared": 18.267,
+ "isolate": 20.378,
+ "backlog": 19.187,
+ "dup": 17.062,
+ "cost": 27.032,
+ "end": 15.437
 }

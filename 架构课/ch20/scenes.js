@@ -7,19 +7,19 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, tag, restyle, arc, camK, packet, slab, chip, bracket } from '../lib/props.js';
 
 export const meta = {
-  no: 20, title: '为查询建索引', en: 'Indexing for Queries', series: 'SYSTEM ARCHITECTURE', quest: '先看怎么查，再定怎么摆',
+  no: 20, title: '为查询建索引', en: 'Indexing for Queries', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '先看怎么查，再定怎么摆',
   objectives: ['把二维地图排成一维', '边界上的店，一家不漏', '按查询选对索引'],
   stars: [{ word: '先定怎么查', sub: '让要找的数据挨在一起' }, { word: '格子圈候选', sub: '邻格补边界，距离定结果' }, { word: '索引是副本', sub: '读得快，写要维护' }],
   events: [
-    { type: 'achieve', text: '装备：排好序的索引', at: ['index', '索引的本事', 0] },
+    { type: 'point', text: '排好序的索引', at: ['index', '索引的本事', 0] },
     { type: 'warn', text: '横带扫描：读得太多', at: ['slow', '却读了一大片', -0.2] },
-    { type: 'achieve', text: '装备：Geohash', at: ['prefix', '妙处在前缀', 0.2] },
+    { type: 'point', text: 'Geohash', at: ['prefix', '妙处在前缀', 0.2] },
     { type: 'objective', idx: 0, at: ['prefix', 'vEnd', 0.1] },
-    { type: 'boss', text: '首领：格线边界', at: ['boundary', '首领来了', -0.1] },
-    { type: 'defeat', text: '格线边界', at: ['nine', '找回来了', 0.1] },
+    { type: 'problem', text: '格线边界', at: ['boundary', '问题出在格线边界', -0.1] },
+    { type: 'solved', text: '自己一格，加八个邻格', at: ['nine', '找回来了', 0.1] },
     { type: 'objective', idx: 1, at: ['nine', '但格子别太细', -0.2] },
-    { type: 'achieve', text: '装备：四叉树', at: ['quad', '稀处一块就够', 0.2] },
-    { type: 'achieve', text: '装备：前缀树', at: ['trie', '取走就行', 0.3] },
+    { type: 'point', text: '四叉树', at: ['quad', '稀处一块就够', 0.2] },
+    { type: 'point', text: '前缀树', at: ['trie', '取走就行', 0.3] },
     { type: 'warn', text: '重建之前，索引是旧的', at: ['cost', '总会比主数据旧一点', -0.2] },
     { type: 'objective', idx: 2, at: ['choose', 'vEnd', 0.1] },
   ],
@@ -454,7 +454,7 @@ export const scenes = {
 
   // ───────── 二维变一维：Geohash 逐位二分 ─────────
   encode: {
-    mood: 'action', stage: '装备 · Geohash',
+    mood: 'action', stage: '做法 · Geohash',
     build(K) {
       board(K.root, { w: 24, d: 12, kind: 'world', seed: 7, r: 15, tint: 0xb4c0f4 });
       const X = (lon) => -12 + 24 * (lon + 180) / 360, Z = (lat) => -6 + 12 * (90 - lat) / 180;
@@ -614,7 +614,7 @@ export const scenes = {
 
   // ───────── 首领：格线边界 ─────────
   boundary: {
-    mood: 'boss', stage: '首领 · 格线边界',
+    mood: 'action', stage: '问题 · 格线边界',
     build(K) {
       const m = localMap(K.root, 11);
       const tags = NB.filter(([cx, cz]) => cx === 0 && cz >= 0).map(([cx, cz, code]) => place(K.root, label(code, { size: 0.75, color: cz ? '#ffd6f1' : '#ffe7b0', border: cz ? PAL.pink : PAL.amber, font: MONO }), cx * L6.w + 2.6, BY + 0.6, cz * L6.d + (cz ? 1.0 : -1.4)));
@@ -667,7 +667,7 @@ export const scenes = {
 
   // ───────── 反击：九格查询 ─────────
   nine: {
-    mood: 'action', stage: '反击 · 九格查询',
+    mood: 'action', stage: '解法 · 九格查询',
     build(K) {
       const m = localMap(K.root, 11);
       const R = 5; // 500 米
@@ -742,7 +742,7 @@ export const scenes = {
 
   // ───────── 密度不均 → 四叉树；顺带找最近的几家 ─────────
   quad: {
-    mood: 'action', stage: '装备 · 四叉树',
+    mood: 'action', stage: '做法 · 四叉树',
     build(K) {
       board(K.root, { w: QW, d: QW, kind: 'mixed', seed: 13 });
       const Q = quadData(), pf = pinField(K.root, Q.pts.length);
@@ -963,9 +963,8 @@ export const scenes = {
     build(K) {
       const m = localMap(K.root, 11);
       const rw = place(K.root, wallRing(PAL.lime, 0.8), U6.x, BY, U6.z);
-      const fw = Array.from({ length: 9 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       K.meta.stars[0].at = K.say('先定怎么查', -0.3); K.meta.stars[1].at = K.say('格子圈候选', -0.3); K.meta.stars[2].at = K.say('索引是副本', -0.3);
-      return { ...m, rw, fw };
+      return { ...m, rw };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -977,9 +976,7 @@ export const scenes = {
       s.pts.forEach((q, i) => { const inC = q.dist <= 5; s.pf.set(i, q.x, q.z, { s: inC ? 1.1 : 0.85, c: inC ? C.ok : C.shop, k: inC ? 2.6 : 1.4, y: inC ? hop((lt * 1.2 + rnd(i)) % 1) * 0.4 : 0 }); });
       s.pf.done();
       s.u.at(U6.x, BY + hop((lt * 1.6) % 1) * 0.5, U6.z).face(lt).show(1);
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.15; const a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 9; f.at(Math.cos(a) * r, 15 + rnd(i + 2) * 8, Math.sin(a) * r - 4).play(P(lt, t0, t0 + 1.8)); });
     },
-    cues: () => Array.from({ length: 9 }, (_, i) => [0.6 + i * 1.15, 'firework']),
   },
 };
 

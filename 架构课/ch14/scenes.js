@@ -6,21 +6,21 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, tag, restyle, arc, mix, camK, packet, slab } from '../lib/props.js';
 
 export const meta = {
-  no: 14, title: '事件溯源', en: 'Event Sourcing', series: 'SYSTEM ARCHITECTURE', quest: '让每个数字说得清来历',
+  no: 14, title: '事件溯源', en: 'Event Sourcing', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '让每个数字说得清来历',
   objectives: ['把变化记下来，不只记结果', '重放出任意时刻的状态', '保住事件，读写分开'],
   stars: [{ word: '存事实', sub: '结果随时能从头算出来' }, { word: '重放要确定', sub: '外部输入写进事件' }, { word: '保住事件列表', sub: '状态、快照、视图都能重建' }],
   events: [
-    { type: 'boss', text: '首领：覆盖写', at: ['crud', '首领来了', -0.1] },
-    { type: 'defeat', text: '覆盖写', at: ['ledger', '从头加一遍', 0.9] },
-    { type: 'achieve', text: '装备：事件日志', at: ['es', '只追加', 0.2] },
+    { type: 'problem', text: '覆盖写', at: ['crud', '问题就出在覆盖写', -0.1] },
+    { type: 'solved', text: '只追加，余额随时能重算', at: ['ledger', '从头加一遍', 0.9] },
+    { type: 'point', text: '事件日志', at: ['es', '只追加', 0.2] },
     { type: 'objective', idx: 0, at: ['es', 'vEnd', 0.2] },
-    { type: 'achieve', text: '技能：重放', at: ['replay', '停在那一刻', 0.5] },
-    { type: 'achieve', text: '装备：快照', at: ['snapshot', '恢复时接着往后放', 0] },
+    { type: 'point', text: '重放', at: ['replay', '停在那一刻', 0.5] },
+    { type: 'point', text: '快照', at: ['snapshot', '恢复时接着往后放', 0] },
     { type: 'warn', text: '重放结果对不上', at: ['determ', '余额就对不上了', 0.2] },
     { type: 'objective', idx: 1, at: ['determ', 'vEnd', 0.2] },
     { type: 'warn', text: '单点故障', at: ['raft', '就是单点', -0.1] },
-    { type: 'achieve', text: '装备：Raft 复制', at: ['raft', '才算提交', 0.4] },
-    { type: 'achieve', text: '装备：读写分离', at: ['cqrs', '各自算出自己的视图', 0.2] },
+    { type: 'point', text: 'Raft 复制', at: ['raft', '才算提交', 0.4] },
+    { type: 'point', text: '读写分离', at: ['cqrs', '各自算出自己的视图', 0.2] },
     { type: 'objective', idx: 2, at: ['cqrs', 'vEnd', 0.2] },
   ],
 };
@@ -248,7 +248,7 @@ export const scenes = {
 
   // ───────── 首领：覆盖写（ch27 crud） ─────────
   crud: {
-    mood: 'boss', stage: '首领 · 覆盖写',
+    mood: 'action', stage: '问题 · 覆盖写',
     build(K) {
       const R = K.root;
       place(R, island({ r: 13, seed: 33, top: 0x4a2f4e, tiles: true }), 0, 0, 0);
@@ -295,7 +295,7 @@ export const scenes = {
 
   // ───────── 新做：记账本，存变化 ─────────
   ledger: {
-    mood: 'action', stage: '反击 · 记账本',
+    mood: 'action', stage: '解法 · 记账本',
     build(K) {
       const R = K.root, G = 3.0, x = (i) => -4.5 + i * G;
       place(R, island({ r: 13, seed: 36, tiles: true }), 0, 0, 0);
@@ -345,7 +345,7 @@ export const scenes = {
 
   // ───────── 事件溯源全流程（ch27 es） ─────────
   es: {
-    mood: 'action', stage: '装备 · 事件溯源',
+    mood: 'action', stage: '做法 · 事件溯源',
     build(K) {
       const R = K.root;
       place(R, island({ r: 17, seed: 36, tiles: true }), 0, 0, 0);
@@ -395,7 +395,7 @@ export const scenes = {
 
   // ───────── 重放（ch27 replay） ─────────
   replay: {
-    mood: 'calm', stage: '技能 · 重放',
+    mood: 'calm', stage: '用途 · 重放',
     build(K) {
       const R = K.root, w = roadWorld(K, 60);
       const m = [place(R, machine(PAL.indigo, 1.0)), place(R, machine(PAL.cyan, 1.0))], mL = [tag(R, '旧版本', 'name', 0.56), tag(R, '新版本', 'info', 0.56)];
@@ -431,7 +431,7 @@ export const scenes = {
 
   // ───────── 快照：状态 + 序号 ─────────
   snapshot: {
-    mood: 'action', stage: '装备 · 快照',
+    mood: 'action', stage: '做法 · 快照',
     build(K) {
       const R = K.root, w = roadWorld(K, 60);
       const cr = place(R, crystal(1.25), XE(7), Y + 0.2, -3.6);
@@ -527,7 +527,7 @@ export const scenes = {
 
   // ───────── 保住事件：Raft（ch27 raft） ─────────
   raft: {
-    mood: 'action', stage: '装备 · 把事件复制出去',
+    mood: 'action', stage: '做法 · 把事件复制出去',
     build(K) {
       const R = K.root, pos = [[0, 0, 0], [-14, -0.4, -7], [14, -0.4, -7]];
       place(R, island({ r: 8.2, seed: 40, tiles: true }), 0, 0, 0);
@@ -586,7 +586,7 @@ export const scenes = {
 
   // ───────── 新做：读写分离（CQRS） ─────────
   cqrs: {
-    mood: 'action', stage: '装备 · 读写分离',
+    mood: 'action', stage: '做法 · 读写分离',
     build(K) {
       const R = K.root, EX = (i) => -7.4 + i * 2.55;
       place(R, island({ r: 12, seed: 70, tiles: true }), -4.5, 0, 5);
@@ -690,11 +690,10 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const R = K.root, w = roadWorld(K, 60);
-      const fw = Array.from({ length: 8 }, (_, i) => place(R, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       const cs = Array.from({ length: 8 }, (_, i) => place(R, bit({ color: [PAL.lime, PAL.cyan, PAL.amber][i % 3], scale: 1.1 })));
       const aud = auditor(R);
       K.meta.stars[0].at = K.say('存事实', -0.3); K.meta.stars[1].at = K.say('重放要确定', -0.3); K.meta.stars[2].at = K.say('保住事件列表', -0.3);
-      return { w, fw, cs, aud };
+      return { w, cs, aud };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -702,11 +701,9 @@ export const scenes = {
       K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9);
       const h = ((lt * 1.6) % 13 + 13) % 13, n = Math.floor(h);
       s.w.cards.forEach((c, i) => c.show(1).lit(i < n ? 1 : 0.45)); s.w.head.at(headX(h)); s.w.head.show(1); s.w.bal.show(0);
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.2, a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 10; f.at(Math.cos(a) * r, 15 + rnd(i + 2) * 7, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
       s.cs.forEach((b, i) => { const x = -13 + ((i * 3.6 + lt * 1.5) % 27); b.at(x, RT + hop((lt * 1.8 + i * 0.13) % 1) * 0.5, 2.0).face(Math.PI / 2).show(Math.min(1, (x + 13) * 2, (14 - x) * 2)); });
       s.aud.at(-9, Y - 0.5 + hop((lt * 1.5) % 1) * 0.7, -5).face(0.3).show(0);
     },
-    cues: () => Array.from({ length: 8 }, (_, i) => [0.6 + i * 1.2, 'firework']),
   },
 };
 

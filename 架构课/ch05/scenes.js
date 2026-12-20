@@ -6,23 +6,23 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, restyle, packet } from '../lib/props.js';
 
 export const meta = {
-  no: 5, title: '流量控制', en: 'Traffic Control', series: 'SYSTEM ARCHITECTURE', quest: '放进接得住的',
+  no: 5, title: '流量控制', en: 'Traffic Control', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '放进接得住的',
   objectives: ['把闸门修在必经之路', '按需要选对限流算法', '多台不超发，被拒会退避'],
   stars: [{ word: '闸门修在必经之路', sub: '客户端只是提示' }, { word: '先想清要管什么', sub: '突发、平稳还是任意窗口' }, { word: '一个名额一个裁判', sub: '读、判、扣一次原子做完' }],
   events: [
     { type: 'objective', idx: 0, at: ['where', '这才是真正的城门', 1.6] },
-    { type: 'achieve', text: '装备：令牌桶', at: ['token', '容量管能突发多少', -0.6] },
-    { type: 'achieve', text: '装备：漏桶', at: ['leaky', '代价是', -0.8] },
-    { type: 'achieve', text: '装备：固定窗口', at: ['boundary', '每格一个计数器', 0] },
-    { type: 'boss', text: '首领：窗口边界', at: ['boundary', '首领来了', -0.1] },
-    { type: 'defeat', text: '窗口边界', at: ['log', '边界那一波', 1.3] },
-    { type: 'achieve', text: '装备：滑动日志', at: ['log', '内存开销大', -0.2] },
-    { type: 'achieve', text: '装备：滑动窗口计数', at: ['counter', '边界也平滑', 0] },
+    { type: 'point', text: '令牌桶', at: ['token', '容量管能突发多少', -0.6] },
+    { type: 'point', text: '漏桶', at: ['leaky', '代价是', -0.8] },
+    { type: 'point', text: '固定窗口', at: ['boundary', '每格一个计数器', 0] },
+    { type: 'problem', text: '窗口边界', at: ['boundary', '问题出在窗口边界', -0.1] },
+    { type: 'solved', text: '按时间戳滑动计数', at: ['log', '边界那一波', 1.3] },
+    { type: 'point', text: '滑动日志', at: ['log', '内存开销大', -0.2] },
+    { type: 'point', text: '滑动窗口计数', at: ['counter', '边界也平滑', 0] },
     { type: 'objective', idx: 1, at: ['compare', 'vEnd', 0.3] },
-    { type: 'boss', text: '首领：多台网关超发', at: ['race', '最后一个首领', 0.2] },
-    { type: 'defeat', text: '多台网关超发', at: ['race', '同一个名额', 0.2] },
+    { type: 'problem', text: '多台网关超发', at: ['race', '最后一个问题', 0.2] },
+    { type: 'solved', text: '读、判、扣原子完成', at: ['race', '同一个名额', 0.2] },
     { type: 'warn', text: '一起重试 = 第二波拥堵', at: ['backoff', '第二波拥堵', -0.2] },
-    { type: 'achieve', text: '装备：退避 + 抖动', at: ['backoff', '随机抖动', 0.2] },
+    { type: 'point', text: '退避 + 抖动', at: ['backoff', '随机抖动', 0.2] },
     { type: 'objective', idx: 2, at: ['backoff', 'vEnd', 0.2] },
   ],
 };
@@ -77,7 +77,7 @@ export const scenes = {
 
   // ───────── 问题：为什么要限流（ch04 why） ─────────
   why: {
-    mood: 'action', stage: '问题 · 城门告急',
+    mood: 'action', stage: '问题 · 请求太多',
     build(K) {
       const c = city(K.root);
       const N = 26, bits = crowd(K.root, N);
@@ -132,7 +132,7 @@ export const scenes = {
 
   // ───────── 任务一：闸门修在哪（ch04 where） ─────────
   where: {
-    mood: 'calm', stage: '任务一 · 闸门修在哪',
+    mood: 'calm', stage: '第一个问题 · 闸门修在哪',
     build(K) {
       const c = city(K.root, { gateOn: false, far: false });
       place(K.root, island({ r: 5.5, seed: 11, top: 0x3b4f72, deco: false }), -17, -0.6, 21);
@@ -201,7 +201,7 @@ export const scenes = {
 
   // ───────── 装备一：令牌桶（ch04 token） ─────────
   token: {
-    mood: 'action', stage: '装备一 · 令牌桶',
+    mood: 'action', stage: '算法一 · 令牌桶',
     build(K) {
       place(K.root, island({ r: 13, seed: 6, tiles: true }), 0, 0, 0);
       const tk = place(K.root, tank({ r: 1.3, h: 3.4, color: PAL.amber }), -3.5, Y, 0);
@@ -295,7 +295,7 @@ export const scenes = {
 
   // ───────── 装备二：漏桶（ch04 leaky） ─────────
   leaky: {
-    mood: 'action', stage: '装备二 · 漏桶',
+    mood: 'action', stage: '算法二 · 漏桶',
     build(K) {
       place(K.root, island({ r: 13, seed: 8, tiles: true }), 0, 0, 0);
       for (let k = 0; k < 11; k++) { const pl = mesh(new RoundedBoxGeometry(1.0, 0.35, 3.6, 2, 0.1), mat(0x6b4a52, { rough: 0.8 })); pl.position.set(-13.4 - k * 1.15, Y - 0.2, 2); K.root.add(pl); }
@@ -388,7 +388,7 @@ export const scenes = {
 
   // ───────── 装备三 + 首领：固定窗口与窗口边界（ch04 fixed 的讲法 + boundary 的场景） ─────────
   boundary: {
-    mood: 'boss', stage: '装备三 · 固定窗口计数',
+    mood: 'action', stage: '算法三 · 固定窗口计数',
     build(K) {
       place(K.root, island({ r: 15, seed: 13, top: 0x4a2f4e }), 0, 0, 0);
       const tw = place(K.root, tower({ h: 9.5, w: 4.4, d: 4, color: 0x3b3f82, seed: 71 }), 0, Y, -9);
@@ -406,7 +406,7 @@ export const scenes = {
       brk.position.y = Y;
       const bl = place(K.root, label('≈ 1 秒 · 放进 200 个', { size: 0.95, color: '#ffd1d6', bg: 'rgba(80,10,24,0.9)', border: PAL.red }), 0, Y + 4.6, 4.6);
       // 前半：固定窗口怎么工作（每个精灵代表 20 个请求，示意）
-      const T = { cut: K.say('时间切成', -0.2), cnt: K.say('每格一个计数器', -0.2), full: K.say('满了就拒绝', -0.2), reset: K.say('下一格清零', -0.2), boss: K.say('首领来了', -0.1), as: K.say('每分钟最多', -0.3) };
+      const T = { cut: K.say('时间切成', -0.2), cnt: K.say('每格一个计数器', -0.2), full: K.say('满了就拒绝', -0.2), reset: K.say('下一格清零', -0.2), boss: K.say('问题出在窗口边界', -0.1), as: K.say('每分钟最多', -0.3) };
       const demo = Array.from({ length: 7 }, (_, i) => ({ b: place(K.root, bit({ color: C.req, scale: 1.1 })), tg: tag429(K.root), t0: i < 5 ? lerp(T.cnt - 0.2, T.full - 0.3, i / 4) : T.full + 0.2 + (i - 5) * 0.5, ok: i < 5, x: -8.4 + (i % 4) * 2.0 + rnd(i * 5) * 0.6, z: -0.6 + rnd(i * 3 + 1) * 3.2 }));
       // 后半：首领
       const waves = [K.say('冲来一百个', 0.0), K.say('又冲来一百个', 0.0)];
@@ -471,7 +471,7 @@ export const scenes = {
 
   // ───────── 反击：滑动窗口日志（ch04 log） ─────────
   log: {
-    mood: 'boss', stage: '装备四 · 滑动窗口日志',
+    mood: 'action', stage: '算法四 · 滑动窗口日志',
     build(K) {
       // 时间之路：x = 秒 / 5（以 12:00:00 为 0）
       const road = new THREE.Group(); K.root.add(road);
@@ -529,7 +529,7 @@ export const scenes = {
 
   // ───────── 装备五：滑动窗口计数（ch04 counter） ─────────
   counter: {
-    mood: 'calm', stage: '装备五 · 滑动窗口计数',
+    mood: 'calm', stage: '算法五 · 滑动窗口计数',
     build(K) {
       place(K.root, island({ r: 15, seed: 17, tiles: true }), 0, 0, 0);
       const sl = [winSlab(11.4, 5, PAL.indigo), winSlab(11.4, 5, PAL.cyan)]; place(K.root, sl[0], -6, Y, 0); place(K.root, sl[1], 6, Y, 0);
@@ -584,9 +584,9 @@ export const scenes = {
     },
   },
 
-  // ───────── 取舍：五件装备怎么选（ch04 compare） ─────────
+  // ───────── 取舍：五种算法怎么选（ch04 compare） ─────────
   compare: {
-    mood: 'calm', stage: '取舍 · 五件装备怎么选',
+    mood: 'calm', stage: '取舍 · 五种算法怎么选',
     build(K) {
       place(K.root, island({ r: 16, seed: 21, tiles: true }), 0, 0, 0);
       const names = ['令牌桶', '漏桶', '固定窗口', '滑动日志', '滑动窗口计数'];
@@ -638,7 +638,7 @@ export const scenes = {
 
   // ───────── 首领：多台网关超发（ch04 race） ─────────
   race: {
-    mood: 'boss', stage: '首领 · 多台网关',
+    mood: 'action', stage: '问题 · 多台网关',
     build(K) {
       const c = city(K.root, { gateOn: false, far: false, seed: 5 });
       const g1 = place(K.root, gate({ w: 4.2, h: 4.2, color: PAL.indigo }), -5.5, Y, 8.5), g2 = place(K.root, gate({ w: 4.2, h: 4.2, color: PAL.indigo }), 5.5, Y, 8.5);
@@ -709,7 +709,7 @@ export const scenes = {
     },
     hud(s, lt, d, H) {
       const a = pulse(lt, s.tL - 0.1, s.tL + 1.1, 0.2);
-      if (a > 0) { H.x.save(); H.x.globalAlpha = a; for (let i = 0; i < 18; i++) { H.x.fillStyle = `rgba(160,220,255,${0.05 + rnd(i + Math.floor(lt * 20)) * 0.08})`; H.x.fillRect(0, rnd(i * 3 + Math.floor(lt * 30)) * 1080, 1920, 2 + rnd(i) * 6); } H.x.restore(); H.txt('↺ 读档重来', 960, 560, { size: 64, weight: 800, align: 'center', color: '#bfe8ff', a, glow: 24 }); }
+      if (a > 0) { H.x.save(); H.x.globalAlpha = a; for (let i = 0; i < 18; i++) { H.x.fillStyle = `rgba(160,220,255,${0.05 + rnd(i + Math.floor(lt * 20)) * 0.08})`; H.x.fillRect(0, rnd(i * 3 + Math.floor(lt * 30)) * 1080, 1920, 2 + rnd(i) * 6); } H.x.restore(); H.txt('↺ 换个做法，再来一遍', 960, 560, { size: 64, weight: 800, align: 'center', color: '#bfe8ff', a, glow: 24 }); }
       const w = pulse(lt, s.tX - 0.2, s.tL - 0.3, 0.25);
       H.card(1340, 420, 520, { tag: 'RACE CONDITION · 竞态', title: '一个名额花了两次', lines: [['先读后写，中间被别人插队', H.COL.mute]], color: H.COL.red, a: w, size: 23 });
       const r = Math.min(inn(lt, s.tReg, 0.5), fadeOut(lt, d));
@@ -719,7 +719,7 @@ export const scenes = {
 
   // ───────── 新做：被限流的客户端怎样退避 ─────────
   backoff: {
-    mood: 'action', stage: '装备 · 退避与抖动',
+    mood: 'action', stage: '做法 · 退避与抖动',
     build(K) {
       const c = city(K.root, { seed: 4 });
       const N = 14, bits = crowd(K.root, N, C.req, 1.05), tags = bits.map(() => tag429(K.root));
@@ -825,10 +825,9 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const c = city(K.root, { seed: 4 });
-      const fw = Array.from({ length: 9 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       const bits = crowd(K.root, 16);
       K.meta.stars[0].at = K.say('闸门修在必经之路', -0.3); K.meta.stars[1].at = K.say('先想清要管什么', -0.3); K.meta.stars[2].at = K.say('同一个名额', -0.3);
-      return { c, fw, bits };
+      return { c, bits };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -836,10 +835,8 @@ export const scenes = {
       K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9);
       s.c.gate.open(0.9).lamp(PAL.lime).color(PAL.lime);
       for (const tw of s.c.towers) tw.blink(lt);
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.15; const a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 8; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
       s.bits.forEach((b, i) => { const a = (i / 16) * 6.28 + lt * 0.4; b.at(Math.cos(a) * 6.5, Y + hop((lt * 1.8 + i * 0.13) % 1) * 0.6, Math.sin(a) * 6.5 + 3).face(a + Math.PI).tint([PAL.lime, PAL.cyan, PAL.amber][i % 3]).show(1); });
     },
-    cues: () => Array.from({ length: 9 }, (_, i) => [0.6 + i * 1.15, 'firework']),
   },
 };
 

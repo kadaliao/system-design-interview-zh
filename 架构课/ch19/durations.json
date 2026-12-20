@@ -1,14 +1,14 @@
 {
- "title": 10.171,
- "relay": 21.941,
- "presign": 22.755,
- "multipart": 25.079,
- "halfway": 16.822,
- "publish": 19.747,
- "orphan": 19.674,
- "delta": 19.411,
- "dedup": 20.961,
- "size": 23.609,
- "conflict": 22.818,
- "end": 12.56
+ "title": 12.112,
+ "relay": 21.913,
+ "presign": 25.425,
+ "multipart": 26.143,
+ "halfway": 14.66,
+ "publish": 21.039,
+ "orphan": 21.451,
+ "delta": 20.574,
+ "dedup": 22.505,
+ "size": 25.337,
+ "conflict": 25.023,
+ "end": 17.424
 }

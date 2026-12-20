@@ -65,7 +65,12 @@ export function stageBanner(num, title, lt) {
 /** 问题 / 解决：type = 'problem' | 'solved' */
 export function callout(type, text, t, t0, { dur = 3 } = {}) {
   const k = t - t0; if (k < 0 || k > dur) return;
-  strip(w(type), text, 236, pulse(k, 0, dur, 0.35), eOut(P(k, 0, 0.5)), type === 'solved' ? COL.lime : '#ff8a7a');
+  strip(w(type), text, 120, pulse(k, 0, dur, 0.35), eOut(P(k, 0, 0.5)), type === 'solved' ? COL.lime : '#ff8a7a');
+}
+/** 问题 / 解决横条占的矩形，名牌与之重叠时淡出（同 hud.bannerRect） */
+export function calloutRect(text, t, t0, { dur = 3 } = {}) {
+  const a = pulse(t - t0, 0, dur, 0.35), bw = Math.max(measure(text, 40, 800) + 160, 400);
+  return t >= t0 && a > 0.003 ? { x0: W / 2 - bw / 2, x1: W / 2 + bw / 2, y0: 110, y1: 226, a } : null;
 }
 /** 右侧滑入的提示：kind = 'point' 要点 | 'warn' 注意 */
 export function toast(text, t, t0, { kind = 'point', dur = 3.2 } = {}) {

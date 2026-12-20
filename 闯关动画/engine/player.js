@@ -98,6 +98,7 @@ window.renderFrame = (n) => {
   hud.avoid.tl = null;
   const bossOpen = EV.some((e) => (e.type === 'boss' || e.type === 'problem') && e.T >= sc.start && e.T < sc.start + 3);
   hud.avoid.banner = !first && b?.def.stage && !bossOpen ? hud.bannerRect(b.def.stage, lt) : null;
+  if (LES) for (const e of EV) if (e.type === 'problem' || e.type === 'solved') hud.avoid.banner = LES.calloutRect(e.text, t, e.T, { dur: e.dur ?? 3 }) || hud.avoid.banner;
   if (ca > 0) { UI.topLeft(meta, st, ca); UI.topRight(st, ca); }
   X.save(); X.globalAlpha = fade; for (const [, L, sx, sy] of plates) hud.nameplate(L, sx, sy); X.restore();
   // 场景开头就有首领横幅时，横幅本身就是标题，不再叠一条场景标题

@@ -7,23 +7,23 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, tag, restyle, camK, packet, chip, txBox } from '../lib/props.js';
 
 export const meta = {
-  no: 7, title: '分区', en: 'Partitioning', series: 'SYSTEM ARCHITECTURE', quest: '一台装不下，就拆开放',
+  no: 7, title: '分区', en: 'Partitioning', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '一台装不下，就拆开放',
   objectives: ['把数据拆开，选对分片键', '扩缩容只搬一小段', '分匀地盘、隔离热点'],
   stars: [{ word: '分片键定去向', sub: '常用的查询最好只落一片' }, { word: '扩容只搬一小段', sub: '一致性哈希 + 虚拟节点' }, { word: '热点单独处理', sub: '加分片拆不开同一个键' }],
   events: [
-    { type: 'achieve', text: '装备：分片', at: ['split', '只存自己那一部分', 0] },
+    { type: 'point', text: '分片', at: ['split', '只存自己那一部分', 0] },
     { type: 'warn', text: '分区 ≠ 复制', at: ['split', '别和第六课的复制搞混', 0.2] },
     { type: 'objective', idx: 0, at: ['key', 'vEnd', 0.2] },
-    { type: 'boss', text: '首领：取余大搬家', at: ['rehash', '首领来了', -0.1] },
-    { type: 'achieve', text: '装备：哈希环', at: ['ring', '就成了哈希环', 0.6] },
-    { type: 'defeat', text: '取余大搬家', at: ['add', '找负责人顺时针', 0.3] },
+    { type: 'problem', text: '取余大搬家', at: ['rehash', '麻烦出在扩容', -0.1] },
+    { type: 'point', text: '哈希环', at: ['ring', '就成了哈希环', 0.6] },
+    { type: 'solved', text: '一致性哈希，只搬一小段', at: ['add', '找负责人顺时针', 0.3] },
     { type: 'objective', idx: 1, at: ['add', 'vEnd', 0.2] },
     { type: 'warn', text: '地盘不均', at: ['vnode', '间隔有大有小', 0.3] },
-    { type: 'achieve', text: '装备：虚拟节点', at: ['vnode', '在环上占很多个位置', 0.4] },
-    { type: 'boss', text: '首领：名人热点', at: ['hot', '最后一个首领', -0.1] },
-    { type: 'defeat', text: '名人热点', at: ['hot', '复制到多份缓存分担', 1.2] },
+    { type: 'point', text: '虚拟节点', at: ['vnode', '在环上占很多个位置', 0.4] },
+    { type: 'problem', text: '名人热点', at: ['hot', '最后一个问题', -0.1] },
+    { type: 'solved', text: '热点单独处理', at: ['hot', '复制到多份缓存分担', 1.2] },
     { type: 'objective', idx: 2, at: ['hot', 'vEnd', 0.2] },
-    { type: 'achieve', text: '装备：迁移四步', at: ['migrate', '最后切换路由', 0.8] },
+    { type: 'point', text: '迁移四步', at: ['migrate', '最后切换路由', 0.8] },
     { type: 'warn', text: '节点表不一致', at: ['migrate', '否则同一个 key', 0.4] },
     { type: 'warn', text: '跨分片 JOIN 难', at: ['cost', '跨分片 JOIN 很难', 0.3] },
   ],
@@ -340,7 +340,7 @@ export const scenes = {
 
   // ───────── 首领：取余大搬家（ch05 rehash） ─────────
   rehash: {
-    mood: 'boss', stage: '首领 · 取余大搬家',
+    mood: 'action', stage: '问题 · 取余大搬家',
     build(K) {
       const D = dock(K);
       const T = { n: K.say('加一个分片'), n5: K.say('N 从四变成五'), h17: K.say('十七除以五余二'), h17m: K.say('它得搬去二号'), ok: K.say('哪怕一号好好的'), most: K.say('大多数数据都换了位置'), whole: K.say('就是一次大搬家'), peak: K.say('搬迁的流量') };
@@ -395,7 +395,7 @@ export const scenes = {
 
   // ───────── 装备：哈希环（ch05 ring） ─────────
   ring: {
-    mood: 'action', stage: '反击 · 一致性哈希',
+    mood: 'action', stage: '解法 · 一致性哈希',
     build(K) {
       const W = ringWorld(K);
       const isl2 = [W.isl, W.hb.g];
@@ -500,7 +500,7 @@ export const scenes = {
 
   // ───────── 任务二：加入 S4 / 移除 S2（ch05 add + remove 合并） ─────────
   add: {
-    mood: 'action', stage: '任务二 · 扩缩容只搬一小段',
+    mood: 'action', stage: '效果 · 扩缩容只搬一小段',
     build(K) {
       const W = ringWorld(K);
       const S = [node(K.root, 'S1', 20), node(K.root, 'S2', 50), node(K.root, 'S3', 80), node(K.root, 'S4', 65)];
@@ -580,7 +580,7 @@ export const scenes = {
 
   // ───────── 地盘不均 → 虚拟节点（ch05 skew 开场 + vnode） ─────────
   vnode: {
-    mood: 'action', stage: '装备 · 虚拟节点',
+    mood: 'action', stage: '做法 · 虚拟节点',
     build(K) {
       const W = ringWorld(K, { machine: false });
       const PT = [[-2.1, 1.5], [2.1, 1.5], [0, -2.1]];
@@ -640,14 +640,14 @@ export const scenes = {
 
   // ───────── 首领：名人热点（ch05 hot + ch01 celeb 的名人） ─────────
   hot: {
-    mood: 'boss', stage: '首领 · 名人热点',
+    mood: 'action', stage: '问题 · 名人热点',
     build(K) {
       const W = ringWorld(K, { machine: false });
       const PT = [[-2.1, 1.5], [2.1, 1.5], [0, -2.1]];
       const S = ['S1', 'S2', 'S3'].map((n, i) => node(K.root, n, 0, { h: 3.2, r: 0.8, at: PT[i] }));
       const VN = [[30, 0], [46, 1], [58, 2], [3, 1], [9, 2], [16, 0], [23, 1], [37, 2], [52, 0], [64, 1], [71, 0], [78, 2], [84, 1], [90, 0], [96, 2]];
       const VX = [[6, 0], [12, 1], [19, 2], [27, 2], [34, 1], [41, 0], [49, 2], [55, 1], [68, 2], [75, 1], [81, 0], [93, 1]];
-      const T = { boss: K.say('最后一个首领'), celeb: K.say('海量请求都找同一个名人', -0.2), one: K.say('的用户 ID'), half: K.say('全落在同一个节点'), more: K.say('加节点、加虚拟节点都没用'), same: K.say('同一个键只有一个去处'), fix: K.say('复制到多份缓存分担'), split: K.say('热门计数'), ded: K.say('给名人专用分片') };
+      const T = { boss: K.say('最后一个问题'), celeb: K.say('海量请求都找同一个名人', -0.2), one: K.say('的用户 ID'), half: K.say('全落在同一个节点'), more: K.say('加节点、加虚拟节点都没用'), same: K.say('同一个键只有一个去处'), fix: K.say('复制到多份缓存分担'), split: K.say('热门计数'), ded: K.say('给名人专用分片') };
       const py = [...VN, ...VX].map(([, o]) => pylon(K.root, S[o].col));
       const KV = Array.from({ length: 30 }, (_, i) => 1.5 + i * 3.33).filter((v) => Math.abs(v - 61) > 2);
       const dots = KV.map(() => place(K.root, bit({ color: PAL.cyan, scale: 0.5 })));
@@ -871,10 +871,9 @@ export const scenes = {
       const W = ringWorld(K);
       const S = [node(K.root, 'S1', 20), node(K.root, 'S3', 80), node(K.root, 'S4', 65)];
       const nodes = S.map((sv) => ({ v: sv.v, col: sv.col }));
-      const fw = Array.from({ length: 9 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       const ks = Array.from({ length: 12 }, () => keyBot(K.root, '', 0, { withTag: false, scale: 0.8 }));
       K.meta.stars[0].at = K.say('分片键决定数据去哪', -0.3); K.meta.stars[1].at = K.say('扩容只搬一小段', -0.3); K.meta.stars[2].at = K.say('热点单独处理', -0.3);
-      return { W, S, nodes, fw, ks };
+      return { W, S, nodes, ks };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -883,10 +882,8 @@ export const scenes = {
       s.W.hb.spin(lt); s.W.ticks.forEach((t) => t.show(0));
       for (const sv of s.S) { sv.lb.show(0); sv.heat(0, 0.3 * Math.max(0, Math.sin(lt * 2 + sv.v))); }
       s.W.trk.paint((i) => territory(i, s.nodes, (ii) => [new THREE.Color(owner(ii, s.nodes).col), 1.0 + 0.5 * Math.max(0, Math.sin(ii * 0.25 - lt * 5))]));
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.15, a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 8; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 4).play(P(lt, t0, t0 + 1.8)); });
       s.ks.forEach((k, i) => { const v = i * 8.33 + lt * 5; putKey(k, v, { y: hop((lt * 1.8 + i * 0.13) % 1) * 0.5, col: owner(Math.ceil(wrap(v)) % 100, s.nodes).col, ei: 0.5 }); });
     },
-    cues: () => Array.from({ length: 9 }, (_, i) => [0.6 + i * 1.15, 'firework']),
   },
 };
 

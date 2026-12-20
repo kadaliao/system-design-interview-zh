@@ -1,14 +1,14 @@
 {
- "title": 15.037,
- "single": 21.906,
- "vertical": 21.338,
- "horizontal": 17.849,
- "failover": 15.284,
- "stateless": 18.435,
- "sticky": 20.231,
- "layers": 21.999,
- "naive": 18.752,
- "split": 16.336,
- "limits": 23.063,
- "end": 11.73
+ "title": 12.403,
+ "single": 23.248,
+ "vertical": 20.426,
+ "horizontal": 15.976,
+ "failover": 17.46,
+ "stateless": 20.111,
+ "sticky": 21.608,
+ "layers": 24.767,
+ "naive": 19.124,
+ "split": 18.302,
+ "limits": 23.089,
+ "end": 15.313
 }

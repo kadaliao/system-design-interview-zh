@@ -6,22 +6,22 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, ST, tag, restyle, arc, mix, camK, packet, slab, chip, gauge, txBox } from '../lib/props.js';
 
 export const meta = {
-  no: 11, title: '并发控制', en: 'Concurrency Control', series: 'SYSTEM ARCHITECTURE', quest: '守住最后一间房',
+  no: 11, title: '并发控制', en: 'Concurrency Control', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '守住最后一间房',
   objectives: ['看清竞态：空当里被插队', '最后一间房不超卖', '连住三晚同成同败'],
   stars: [{ word: '连成一步', sub: '读到的会过时，判断接着写' }, { word: '按争用选锁', sub: '冲突少就核对，多就排队' }, { word: '约束守底线', sub: '多行改动同成同败' }],
   events: [
-    { type: 'boss', text: '首领：抢最后一间房', at: ['race', '首领来了', -0.1] },
+    { type: 'problem', text: '抢最后一间房', at: ['race', '两个人抢最后一间房', -0.1] },
     { type: 'warn', text: '竞态：读到的数过时了', at: ['gap', '这就是竞态', -0.2] },
     { type: 'objective', idx: 0, at: ['gap', 'vEnd', 0.2] },
-    { type: 'achieve', text: '武器：悲观锁', at: ['pess', '直到提交', 0] },
-    { type: 'defeat', text: '抢最后一间房', at: ['pess', '首领倒下', -0.2] },
+    { type: 'point', text: '悲观锁', at: ['pess', '直到提交', 0] },
+    { type: 'solved', text: '先锁再读，不再超卖', at: ['pess', '也就不会超卖', -0.2] },
     { type: 'warn', text: '锁多行，可能死锁', at: ['cost', '谁也走不动', 0] },
-    { type: 'achieve', text: '武器：乐观锁', at: ['opt', '甲先提交', 0.8] },
-    { type: 'achieve', text: '护栏：数据库约束', at: ['constr', '直接拒绝', 0.2] },
+    { type: 'point', text: '乐观锁', at: ['opt', '甲先提交', 0.8] },
+    { type: 'point', text: '数据库约束', at: ['constr', '直接拒绝', 0.2] },
     { type: 'objective', idx: 1, at: ['constr', 'vEnd', 0.2] },
-    { type: 'achieve', text: '武器：原子操作', at: ['atomic', '一次原子地做完', 0.6] },
+    { type: 'point', text: '原子操作', at: ['atomic', '一次原子地做完', 0.6] },
     { type: 'objective', idx: 2, at: ['multi', 'vEnd', 0.2] },
-    { type: 'achieve', text: '心法：按争用选锁', at: ['choose', '老实排队', 0.2] },
+    { type: 'point', text: '按争用选锁', at: ['choose', '老实排队', 0.2] },
   ],
 };
 
@@ -199,7 +199,7 @@ export const scenes = {
 
   // ───────── 首领：抢最后一间房（ch22 race） ─────────
   race: {
-    mood: 'boss', stage: '首领 · 抢最后一间房',
+    mood: 'action', stage: '问题 · 抢最后一间房',
     build(K) {
       const st = lastRoom(K.root);
       const boom = place(K.root, burst({ color: PAL.red, n: 30, spread: 3, up: 3 }), 0, Y + 2.5, -0.5);
@@ -301,7 +301,7 @@ export const scenes = {
 
   // ───────── 武器一：悲观锁（ch22 pess） ─────────
   pess: {
-    mood: 'action', stage: '武器一 · 悲观锁',
+    mood: 'action', stage: '办法一 · 悲观锁',
     build(K) {
       const st = lastRoom(K.root, 32);
       const lk = place(K.root, padlock(PAL.amber)), wait = place(K.root, ring(1.1, { color: PAL.amber, k: 1.8 }), 3.6, Y + 0.05, 3.6);
@@ -404,7 +404,7 @@ export const scenes = {
 
   // ───────── 武器二：乐观锁（ch22 opt） ─────────
   opt: {
-    mood: 'action', stage: '武器二 · 乐观锁',
+    mood: 'action', stage: '办法二 · 乐观锁',
     build(K) {
       const st = lastRoom(K.root, 33);
       const ver = tag(K.root, '版本 7', 'ext', 0.74, 0, Y + 4.7, -1.6);
@@ -446,7 +446,7 @@ export const scenes = {
 
   // ───────── 护栏：数据库约束（ch22 constr） ─────────
   constr: {
-    mood: 'action', stage: '护栏 · 数据库约束',
+    mood: 'action', stage: '兜底 · 数据库约束',
     build(K) {
       const R = K.root;
       place(R, island({ r: 14, seed: 63, tiles: true }), 0, 0, 0);
@@ -494,7 +494,7 @@ export const scenes = {
 
   // ───────── 合成一步：条件更新 + Lua（左半新做；右半 ch04 race） ─────────
   atomic: {
-    mood: 'action', stage: '武器三 · 合成一步',
+    mood: 'action', stage: '办法三 · 合成一步',
     build(K) {
       const R = K.root, LX = -15, RX = 15;
       place(R, island({ r: 11, seed: 63, tiles: true }), LX, 0, 0); place(R, island({ r: 12.5, seed: 71, tiles: true }), RX, 0, 1);
@@ -558,7 +558,7 @@ export const scenes = {
 
   // ───────── 连住三晚：同成同败（ch22 multi） ─────────
   multi: {
-    mood: 'action', stage: '任务 · 连住三晚',
+    mood: 'action', stage: '换个场景 · 连住三晚',
     build(K) {
       const R = K.root, xs = [-6, 0, 6];
       place(R, island({ r: 15, seed: 63, tiles: true }), 0, 0, 0);
@@ -652,21 +652,18 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const h = hotelIsland(K.root);
-      const fw = Array.from({ length: 8 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 60 + i })));
       const bits = Array.from({ length: 14 }, () => place(K.root, bit({ color: C.ok })));
       K.meta.stars[0].at = K.say('判断和写入要连成一步', -0.3); K.meta.stars[1].at = K.say('按争用选锁', -0.3); K.meta.stars[2].at = K.say('约束守底线', -0.3);
-      return { h, fw, bits };
+      return { h, bits };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
       K.cam.set([lerp(28, 38, p), lerp(16, 24, p), lerp(34, 44, p)], [0, lerp(5, 7, p), 0], 34);
       K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9);
       setGlow(s.h.main.win, PAL.lime, 1.8); s.h.blink(lt);
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.2, a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 8; f.at(Math.cos(a) * r, 18 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
       // 不再乱挤：沿步道排成一队
       s.bits.forEach((b, i) => { const u = (lt * 0.05 + i / 14) % 1; b.at(0, Y + 0.12 + hop((lt * 1.8 + i * 0.13) % 1) * 0.4, lerp(13, 2.6, u)).face(Math.PI).tint([PAL.lime, PAL.cyan, PAL.amber][i % 3]).show(Math.min(P(u, 0, 0.06), 1 - P(u, 0.94, 1))); });
     },
-    cues: () => Array.from({ length: 8 }, (_, i) => [0.6 + i * 1.2, 'firework']),
   },
 };
 /** 踩在步骤石上时抬高一点 */

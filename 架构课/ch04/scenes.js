@@ -7,22 +7,22 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, tag, restyle, arc, mix, camK, belt, phone, packet } from '../lib/props.js';
 
 export const meta = {
-  no: 4, title: '异步与消息队列', en: 'Async & Message Queues', series: 'SYSTEM ARCHITECTURE', quest: '慢的下游，拖不住主流程',
+  no: 4, title: '异步与消息队列', en: 'Async & Message Queues', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '慢的下游，拖不住主流程',
   objectives: ['把慢的下游拆出主流程', '扛住高峰、隔离故障', '看懂积压与代价'],
   stars: [{ word: '能晚点做就入队', sub: '放下就走，削峰，各自扩容' }, { word: '按下游分队列', sub: '一个故障，不拖累别的' }, { word: '积压先看原因', sub: '对方限流就退避，消费要幂等' }],
   events: [
-    { type: 'boss', text: '首领：一个下游拖垮全部', at: ['chain', '首领来了', -0.1] },
-    { type: 'achieve', text: '装备：消息队列', at: ['decouple', '转身就走', 0.2] },
-    { type: 'defeat', text: '一个下游拖垮全部', at: ['decouple', '队列照收', 0.3] },
+    { type: 'problem', text: '一个下游拖垮全部', at: ['chain', '问题来了', -0.1] },
+    { type: 'point', text: '消息队列', at: ['decouple', '转身就走', 0.2] },
+    { type: 'solved', text: '中间放一条消息队列', at: ['decouple', '队列照收', 0.3] },
     { type: 'objective', idx: 0, at: ['decouple', 'vEnd', 0.2] },
-    { type: 'achieve', text: '装备：削峰', at: ['peak', '先排着队', 0.2] },
-    { type: 'boss', text: '首领卷土重来：共用一条队列', at: ['shared', '首领卷土重来', -0.1] },
-    { type: 'achieve', text: '装备：按下游分队列', at: ['isolate', '各走各的队列', 0.2] },
-    { type: 'defeat', text: '共用队列被堵', at: ['isolate', '邮件和索引照常处理', 0.3] },
+    { type: 'point', text: '削峰', at: ['peak', '先排着队', 0.2] },
+    { type: 'problem', text: '共用一条队列', at: ['shared', '可问题还没完', -0.1] },
+    { type: 'point', text: '按下游分队列', at: ['isolate', '各走各的队列', 0.2] },
+    { type: 'solved', text: '每个下游一条队列', at: ['isolate', '邮件和索引照常处理', 0.3] },
     { type: 'objective', idx: 1, at: ['isolate', 'vEnd', 0.2] },
     { type: 'warn', text: '对方限流时，加 worker 只会更糟', at: ['backlog', '只会更糟', 0] },
-    { type: 'achieve', text: '装备：指数退避', at: ['backlog', '就指数退避', 0.3] },
-    { type: 'achieve', text: '装备：幂等消费', at: ['dup', '处理过就跳过', 0.2] },
+    { type: 'point', text: '指数退避', at: ['backlog', '就指数退避', 0.3] },
+    { type: 'point', text: '幂等消费', at: ['dup', '处理过就跳过', 0.2] },
     { type: 'objective', idx: 2, at: ['cost', 'vEnd', 0.2] },
   ],
 };
@@ -241,10 +241,10 @@ export const scenes = {
 
   // ───────── 首领：一个下游拖垮全部（ch10 naive 改写） ─────────
   chain: {
-    mood: 'boss', stage: '首领 · 一个下游拖垮全部',
+    mood: 'action', stage: '问题 · 一个下游拖垮全部',
     build(K) {
       const w = asyncWorld(K, { seed: 44 });
-      const T = { boss: K.say('首领来了'), fail: K.say('短信服务商出了故障', -0.3), stuck: K.say('每个下单请求都卡在等它', -0.4), pile: K.say('越堆越多', -0.3), down: K.say('订单服务被拖垮', -0.1), fail2: K.say('连下单本身也失败了', -0.3), only: K.say('只是短信发不出去', -0.3) };
+      const T = { boss: K.say('问题来了'), fail: K.say('短信服务商出了故障', -0.3), stuck: K.say('每个下单请求都卡在等它', -0.4), pile: K.say('越堆越多', -0.3), down: K.say('订单服务被拖垮', -0.1), fail2: K.say('连下单本身也失败了', -0.3), only: K.say('只是短信发不出去', -0.3) };
       const inc = pool(K, 8, 0.9), pile = pool(K, 16, 0.95);
       const cps = [0, 1, 2].map(() => place(K.root, packet(PAL.cyan, 0.5)));
       const stuck = Array.from({ length: 6 }, () => place(K.root, packet(PAL.amber, 0.5)));
@@ -297,13 +297,13 @@ export const scenes = {
     },
     hud(s, lt, d, H) {
       const a = Math.min(inn(lt, s.T.only), fadeOut(lt, d));
-      H.card(60, 640, 480, { tag: 'BOSS · 首领', title: '短信挂了，下单也挂了', lines: [['短信不决定订单是否成立', H.COL.mute], ['却拖垮了整个下单', H.COL.red]], color: H.COL.red, a, size: 24 });
+      H.card(60, 640, 480, { tag: 'PROBLEM · 问题', title: '短信挂了，下单也挂了', lines: [['短信不决定订单是否成立', H.COL.mute], ['却拖垮了整个下单', H.COL.red]], color: H.COL.red, a, size: 24 });
     },
   },
 
   // ───────── 反击：消息队列解耦（ch19 why） ─────────
   decouple: {
-    mood: 'action', stage: '反击 · 消息队列',
+    mood: 'action', stage: '解法 · 消息队列',
     build(K) {
       const R = K.root;
       place(R, island({ r: 15, seed: 21, tiles: true }), 0, 0, 0);
@@ -377,7 +377,7 @@ export const scenes = {
 
   // ───────── 削峰（ch01 queue 改写：消息换成小精灵，去掉重复投递） ─────────
   peak: {
-    mood: 'action', stage: '装备 · 削峰',
+    mood: 'action', stage: '做法 · 削峰',
     build(K) {
       const w = pqWorld(K, 18, 2);
       const tPeak = K.say('高峰时消息涌进来', 0.2), tOwn = K.say('按自己的速度', -0.3), tNo = K.say('但积压不会凭空消失', -0.2), tAfter = K.say('高峰过后', -0.2);
@@ -422,7 +422,7 @@ export const scenes = {
   },
   // ───────── 首领卷土重来：共用一条队列（新做） ─────────
   shared: {
-    mood: 'boss', stage: '首领二阶段 · 共用一条队列',
+    mood: 'action', stage: '问题还没完 · 共用一条队列',
     build(K) {
       const w = asyncWorld(K, { seed: 45 });
       const T = { fail: K.say('短信服务商一故障', 0.1), head: K.say('排在前面的短信发不出去', -0.2), wait: K.say('跟着干等', -0.4), all: K.say('一个下游卡住', -0.2) };
@@ -484,7 +484,7 @@ export const scenes = {
 
   // ───────── 击败：按下游分队列（ch10 isolate） ─────────
   isolate: {
-    mood: 'action', stage: '反击 · 按下游分队列',
+    mood: 'action', stage: '解法 · 按下游分队列',
     build(K) {
       const w = asyncWorld(K, { seed: 45 });
       const T = { split: K.say('短信、邮件、索引', -0.6), own: K.say('各有各的 worker', -0.2), fail: K.say('短信服务商故障', 0), ok: K.say('邮件和索引照常处理', -0.2), jail: K.say('故障被关在', -0.2), rec: K.say('等服务商恢复', 0.3) };
@@ -716,9 +716,8 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const w = asyncWorld(K, { seed: 40 });
-      const fw = Array.from({ length: 8 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       K.meta.stars[0].at = K.say('能晚点做的', -0.3); K.meta.stars[1].at = K.say('按下游分队列', -0.3); K.meta.stars[2].at = K.say('积压先看原因', -0.3);
-      return { w, fw, pools: [0, 1, 2].map(() => pool(K, 14)) };
+      return { w, pools: [0, 1, 2].map(() => pool(K, 14)) };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -726,9 +725,7 @@ export const scenes = {
       K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9);
       setWorld(s.w, lt, { names: 0, ql: 0, chl: 0 });
       s.pools.forEach((pl, i) => stream(pl, s.w.cv[i], lt, { rate: 0.7, phase: i * 0.27, speed: 8, color: (u) => (u > 0.75 ? C.ok : C.req) }));
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.2, a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 10; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
     },
-    cues: () => Array.from({ length: 8 }, (_, i) => [0.6 + i * 1.2, 'firework']),
   },
 };
 

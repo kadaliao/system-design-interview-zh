@@ -6,21 +6,21 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, tag, route, camK, fogBank, phone } from '../lib/props.js';
 
 export const meta = {
-  no: 21, title: '可观测性', en: 'Observability', series: 'SYSTEM ARCHITECTURE', quest: '让系统自己说出来',
+  no: 21, title: '可观测性', en: 'Observability', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '让系统自己说出来',
   objectives: ['给系统定期量体温', '数据收得全、存得住', '只为真故障叫醒人'],
   stars: [{ word: '标签取值要有限', sub: '先算组合数，再加标签' }, { word: '先进队列再入库', sub: '库倒了不丢，旧数据存粗' }, { word: '持续才叫醒人', sub: '过滤抖动，成功分层看' }],
   events: [
-    { type: 'boss', text: '首领：基数爆炸', at: ['card', '首领来了', -0.1] },
-    { type: 'defeat', text: '基数爆炸', at: ['card', '标签只放取值有限', 1.2] },
+    { type: 'problem', text: '基数爆炸', at: ['card', '先看一个常见的坑', -0.1] },
+    { type: 'solved', text: '标签只放取值有限的维度', at: ['card', '标签只放取值有限', 1.2] },
     { type: 'objective', idx: 0, at: ['card', 'vEnd', 0.3] },
     { type: 'warn', text: '短任务：没被看见', at: ['pull', '采集器根本没见过', 0.2] },
     { type: 'warn', text: '没有数据 ≠ 健康', at: ['push', '没有数据', 0] },
-    { type: 'achieve', text: '装备：队列缓冲', at: ['queue', '恢复后接着写', 0.4] },
-    { type: 'achieve', text: '装备：降采样', at: ['down', '再往后一小时', 0.4] },
+    { type: 'point', text: '队列缓冲', at: ['queue', '恢复后接着写', 0.4] },
+    { type: 'point', text: '降采样', at: ['down', '再往后一小时', 0.4] },
     { type: 'objective', idx: 1, at: ['down', 'vEnd', 0.3] },
-    { type: 'boss', text: '首领：抖动误报', at: ['alert', '第二个首领', -0.1] },
-    { type: 'defeat', text: '抖动误报', at: ['alert', '不报警', 0] },
-    { type: 'achieve', text: '装备：告警合并', at: ['tune', '只算一个事件', 0.3] },
+    { type: 'problem', text: '抖动误报', at: ['alert', '先看抖动误报', -0.1] },
+    { type: 'solved', text: '持续五分钟才报警', at: ['alert', '不报警', 0] },
+    { type: 'point', text: '告警合并', at: ['tune', '只算一个事件', 0.3] },
     { type: 'objective', idx: 2, at: ['levels', 'vEnd', 0.2] },
   ],
 };
@@ -249,7 +249,7 @@ export const scenes = {
 
   // ───────── 时间序列 = 指标名 + 标签 ─────────
   model: {
-    mood: 'calm', stage: '任务一 · 认识时间序列',
+    mood: 'calm', stage: '基础 · 认识时间序列',
     build(K) {
       const R = K.root;
       place(R, island({ r: 18, seed: 20, tiles: true }), 0, 0, 0);
@@ -313,7 +313,7 @@ export const scenes = {
 
   // ───────── 首领：基数爆炸 ─────────
   card: {
-    mood: 'boss', stage: '首领 · 基数爆炸',
+    mood: 'action', stage: '问题 · 基数爆炸',
     build(K) {
       const R = K.root;
       place(R, island({ r: 17, seed: 23, top: 0x4a2f4e }), 0, 0, 0);
@@ -385,7 +385,7 @@ export const scenes = {
 
   // ───────── 任务二：拉 ─────────
   pull: {
-    mood: 'action', stage: '任务二 · 拉：上门去取',
+    mood: 'action', stage: '收数据 · 拉：上门去取',
     build(K) {
       const R = K.root;
       place(R, island({ r: 15.5, seed: 31, tiles: true }), 0, 0, 0);
@@ -448,7 +448,7 @@ export const scenes = {
 
   // ───────── 推 ─────────
   push: {
-    mood: 'action', stage: '推：主动送过来',
+    mood: 'action', stage: '收数据 · 推：主动送过来',
     build(K) {
       const R = K.root;
       place(R, island({ r: 16, seed: 41, tiles: true }), 0, 0, 0);
@@ -646,7 +646,7 @@ export const scenes = {
 
   // ───────── 首领：抖动误报 ─────────
   alert: {
-    mood: 'boss', stage: '任务三 · 该不该叫醒人',
+    mood: 'action', stage: '告警 · 该不该叫醒人',
     build(K) {
       place(K.root, island({ r: 17, seed: 81, top: 0x4a2f4e }), 0, 0, 0);
       const road = mesh(new RoundedBoxGeometry(20, 0.3, 2.4, 2, 0.1), mat(0x23244a, { rough: 0.5, clearcoat: 0.6 })); road.position.set(-4, Y + 0.15, 0); K.root.add(road);
@@ -775,7 +775,7 @@ export const scenes = {
 
   // ───────── 成功要分层看 ─────────
   levels: {
-    mood: 'calm', stage: '最后一坑 · 哪一层的成功',
+    mood: 'calm', stage: '最后一个坑 · 哪一层的成功',
     build(K) {
       const R = K.root;
       place(R, island({ r: 16, seed: 35, tiles: true }), 0, 0, 0);
@@ -838,9 +838,8 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const a = archipelago(K.root);
-      const fw = Array.from({ length: 9 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       K.meta.stars[0].at = K.say('标签取值要有限', -0.3); K.meta.stars[1].at = K.say('先进队列再入库', -0.3); K.meta.stars[2].at = K.say('持续才叫醒人', -0.3);
-      return { ...a, fw };
+      return { ...a };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -849,9 +848,7 @@ export const scenes = {
       runArchipelago(s, lt);
       s.bt.lamp(PAL.lime).swing(Math.sin(lt * 3) * 0.12); s.sl.fill(0.7);
       s.names.forEach((n) => n.show(0));
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.15, a = rnd(i * 3) * 6.28, r = 8 + rnd(i) * 14; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
     },
-    cues: () => Array.from({ length: 9 }, (_, i) => [0.6 + i * 1.15, 'firework']),
   },
 };
 

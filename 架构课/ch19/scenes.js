@@ -7,22 +7,22 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { worker, keyProp, tag, restyle, inn, camK } from '../lib/props.js';
 
 export const meta = {
-  no: 19, title: '大文件', en: 'Handling Large Files', series: 'SYSTEM ARCHITECTURE', quest: '只送缺的那一块',
+  no: 19, title: '大文件', en: 'Handling Large Files', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '只送缺的那一块',
   objectives: ['字节直传，绕开 API', '没传完，不让人看见', '改了哪块，只传哪块'],
   stars: [{ word: '字节走直传', sub: 'API 只管鉴权和元数据' }, { word: '只补缺的块', sub: '切块编号，断了不重来' }, { word: '先传完再发布', sub: '半截文件不见人' }],
   events: [
-    { type: 'achieve', text: '装备：预签名地址', at: ['presign', '签发一个预签名地址', 0.4] },
+    { type: 'point', text: '预签名地址', at: ['presign', '签发一个预签名地址', 0.4] },
     { type: 'objective', idx: 0, at: ['presign', 'vEnd', 0.1] },
-    { type: 'achieve', text: '装备：分段上传', at: ['multipart', '才拼成完整的文件', 0.6] },
-    { type: 'boss', text: '首领：半截文件', at: ['halfway', 0.5] },
-    { type: 'defeat', text: '半截文件', dur: 2.0, at: ['publish', '一步发布', 0] },
+    { type: 'point', text: '分段上传', at: ['multipart', '才拼成完整的文件', 0.6] },
+    { type: 'problem', text: '半截文件', at: ['halfway', 0.5] },
+    { type: 'solved', text: '传完核对，再发布', dur: 2.0, at: ['publish', '一步发布', 0] },
     { type: 'objective', idx: 1, at: ['publish', 'vEnd', 0.1] },
     { type: 'warn', text: '没人引用 ≠ 没人要', at: ['orphan', '那可能是别人正在传', 0] },
-    { type: 'achieve', text: '装备：宽限期回收', at: ['orphan', '才回收', 0.2] },
-    { type: 'achieve', text: '装备：块哈希', at: ['delta', '当它的身份证', 0.2] },
+    { type: 'point', text: '宽限期回收', at: ['orphan', '才回收', 0.2] },
+    { type: 'point', text: '块哈希', at: ['delta', '当它的身份证', 0.2] },
     { type: 'objective', idx: 2, at: ['delta', 'vEnd', 0.1] },
     { type: 'warn', text: '加密会打乱去重', at: ['dedup', '加密会和去重打架', 0.2] },
-    { type: 'achieve', text: '装备：版本号', at: ['conflict', '两份都留下', 0.2] },
+    { type: 'point', text: '版本号', at: ['conflict', '两份都留下', 0.2] },
   ],
 };
 
@@ -475,7 +475,7 @@ export const scenes = {
 
   // ───────── 首领：半截文件（ch15） ─────────
   halfway: {
-    mood: 'boss', stage: '首领 · 半截文件',
+    mood: 'action', stage: '问题 · 半截文件',
     build(K) {
       const w = archi(K.root);
       const rk = place(K.root, rack(3, 2), -2.5, Y, -3.5);
@@ -537,7 +537,7 @@ export const scenes = {
 
   // ───────── 反击：上传状态机（ch15） ─────────
   publish: {
-    mood: 'action', stage: '反击 · 上传状态机',
+    mood: 'action', stage: '解法 · 上传状态机',
     build(K) {
       const w = archi(K.root);
       const rk = place(K.root, rack(3, 2), -2.5, Y, -3.5);
@@ -923,7 +923,7 @@ export const scenes = {
     },
     hud(s, lt, d, H, K) {
       const a = pulse(lt, s.tRw - 0.1, s.tRw + 1.1, 0.2);
-      if (a > 0) { H.x.save(); H.x.globalAlpha = a; for (let i = 0; i < 18; i++) { H.x.fillStyle = `rgba(160,220,255,${0.05 + rnd(i + Math.floor(lt * 20)) * 0.08})`; H.x.fillRect(0, rnd(i * 3 + Math.floor(lt * 30)) * 1080, 1920, 2 + rnd(i) * 6); } H.x.restore(); H.txt('↺ 读档重来：这次带上版本号', 960, 560, { size: 56, weight: 800, align: 'center', color: '#bfe8ff', a, glow: 24 }); }
+      if (a > 0) { H.x.save(); H.x.globalAlpha = a; for (let i = 0; i < 18; i++) { H.x.fillStyle = `rgba(160,220,255,${0.05 + rnd(i + Math.floor(lt * 20)) * 0.08})`; H.x.fillRect(0, rnd(i * 3 + Math.floor(lt * 30)) * 1080, 1920, 2 + rnd(i) * 6); } H.x.restore(); H.txt('↺ 换个做法，再来一遍：这次带上版本号', 960, 560, { size: 56, weight: 800, align: 'center', color: '#bfe8ff', a, glow: 24 }); }
       const c = eOut(P(lt, K.say('让用户选', -0.2), K.say('让用户选', 0.4))) * out(lt, d);
       if (c > 0) {
         H.panel(1380, 560, 480, 210, { accent: H.COL.amber, a: c });
@@ -946,9 +946,8 @@ export const scenes = {
       const db = place(K.root, silo({ r: 1.4, h: 3.4, color: C.meta }), 5, Y, -3);
       const bAC = bridge(K.root, [IA[0] + 3, Y + 1.6, IA[2] - 0.5], [-7.5, Y + 1.0, -1.5], 4), bCB = bridge(K.root, [6.5, Y + 1.0, 0.5], [IB[0] - 3, Y + 1.6, IB[2] - 0.5], 4, C.neu);
       const fly = Array.from({ length: 6 }, (_, i) => place(K.root, block({ color: i % 2 ? C.neu : C.blk, w: 1.0, h: 0.8, d: 1.0 })));
-      const fw = Array.from({ length: 9 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       K.meta.stars[0].at = K.say('字节走直传', -0.3); K.meta.stars[1].at = K.say('切块编号', -0.3); K.meta.stars[2].at = K.say('先传完再发布', -0.3);
-      return { w, rk, stored, db, bAC, bCB, fly, fw };
+      return { w, rk, stored, db, bAC, bCB, fly };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -958,9 +957,7 @@ export const scenes = {
       s.db.fill(0.6); s.bAC.flow(lt * 0.8).draw(1); s.bCB.flow(lt * 0.8).draw(1);
       s.fly.forEach((b, i) => { const br = i < 3 ? s.bAC : s.bCB, u = ((lt * 0.18 + (i % 3) / 3) % 1); b.at(br.at(u).add(V(0, -0.4, 0))).spin(lt + i).show(pulse(u, 0, 1, 0.08)); });
       s.w.lap.glow(PAL.lime, 0.9); s.w.ph.glow(PAL.lime, 0.9);
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.15; const a = rnd(i * 3) * 6.28, r = 8 + rnd(i) * 10; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
     },
-    cues: (K) => Array.from({ length: 9 }, (_, i) => [0.6 + i * 1.15, 'firework']),
   },
 
 };

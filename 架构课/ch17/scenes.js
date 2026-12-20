@@ -6,19 +6,19 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, tag, restyle, worker, phone, packet } from '../lib/props.js';
 
 export const meta = {
-  no: 17, title: '扇出：推、拉与混合', en: 'Fan-out: Push, Pull & Hybrid', series: 'SYSTEM ARCHITECTURE', quest: '这笔活，什么时候干',
-  objectives: ['看清一次写变成多少次读', '算清推和拉的读写账', '打败百万粉丝'],
+  no: 17, title: '扇出：推、拉与混合', en: 'Fan-out: Push, Pull & Hybrid', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '这笔活，什么时候干',
+  objectives: ['看清一次写变成多少次读', '算清推和拉的读写账', '处理好百万粉丝'],
   stars: [{ word: '活省不掉', sub: '写时干，或者读时干' }, { word: '先数扇出几份', sub: '再选推，还是拉' }, { word: '小的推，大的拉', sub: '读的时候再合并' }],
   events: [
     { type: 'objective', idx: 0, at: ['why', 'vEnd', 0.1] },
-    { type: 'achieve', text: '装备：写扩散', at: ['push', '读者一打开', 0] },
-    { type: 'boss', text: '首领：百万粉丝', at: ['amp', '小心，首领来了', 0] },
+    { type: 'point', text: '写扩散', at: ['push', '读者一打开', 0] },
+    { type: 'problem', text: '百万粉丝', at: ['amp', '可要是有一百万粉丝呢', 0] },
     { type: 'warn', text: '写放大', at: ['amp', '这就是写放大', -0.2] },
     { type: 'warn', text: '积压还在涨', at: ['backlog', '积压照样涨', -0.2] },
-    { type: 'achieve', text: '装备：读扩散', at: ['pull', '不活跃的用户', 0] },
+    { type: 'point', text: '读扩散', at: ['pull', '不活跃的用户', 0] },
     { type: 'objective', idx: 1, at: ['compare', 'vEnd', 0.1] },
-    { type: 'achieve', text: '装备：混合方案', at: ['hybrid', '先取自己那一份', -0.6] },
-    { type: 'defeat', text: '百万粉丝', at: ['drain', '一分钟就清完', 0.9] },
+    { type: 'point', text: '混合方案', at: ['hybrid', '先取自己那一份', -0.6] },
+    { type: 'solved', text: '大V改用拉，积压退下去', at: ['drain', '一分钟就清完', 0.9] },
     { type: 'objective', idx: 2, at: ['drain', 'vEnd', 0.1] },
   ],
 };
@@ -318,7 +318,7 @@ export const scenes = {
 
   // ───────── 写扩散：发帖时就推 ─────────
   push: {
-    mood: 'action', stage: '装备一 · 写扩散',
+    mood: 'action', stage: '做法一 · 写扩散',
     build(K) {
       place(K.root, island({ r: 18, seed: 41, tiles: true }), 0, 0, 0);
       // 图数据库：作者在中心，8 个好友节点围成一圈
@@ -428,7 +428,7 @@ export const scenes = {
 
   // ───────── 首领：百万粉丝（写放大） ─────────
   amp: {
-    mood: 'boss', stage: '首领 · 百万粉丝',
+    mood: 'action', stage: '问题 · 百万粉丝',
     build(K) {
       // 普通用户的小岛：一圈邻居
       const RX = -38, RZ = 40, RYo = 3;
@@ -449,7 +449,7 @@ export const scenes = {
       const post = place(K.root, postCard({ img: PAL.pink, s: 1.0 }));
       const idleL = place(K.root, label('变暗的：很久没打开 · 白算', { size: 0.8, color: '#e3d0ff', bg: 'rgba(40,16,80,0.9)', border: PAL.indigo }), 0, Y + 5.5, 24);
       return { idleL, RX, RZ, RYo, reg, nb, nTags, regL, celeb, stRim, field, front, fly, cnt, post,
-        tReg: K.say('普通用户几百个好友'), tDone: K.say('转眼就完'), tBoss: K.say('小心，首领来了'), tOne: K.say('这位作者'), tPost: K.say('发一条帖子'), tUpd: K.say('就要更新一百万份新闻流'), tAmp: K.say('这就是写放大'), tWaste: K.say('更冤的是'), tIdle: K.say('很久没打开过了') };
+        tReg: K.say('普通用户几百个好友'), tDone: K.say('转眼就完'), tBoss: K.say('可要是有一百万粉丝呢'), tOne: K.say('这位作者'), tPost: K.say('发一条帖子'), tUpd: K.say('就要更新一百万份新闻流'), tAmp: K.say('这就是写放大'), tWaste: K.say('更冤的是'), tIdle: K.say('很久没打开过了') };
     },
     update(s, lt, d, K) {
       const sw = eIO(P(lt, s.tBoss - 0.4, s.tBoss + 2.2));
@@ -490,7 +490,7 @@ export const scenes = {
 
   // ───────── 首领施压：扇出任务积压 ─────────
   backlog: {
-    mood: 'boss', stage: '首领 · 队列积压',
+    mood: 'action', stage: '问题 · 队列积压',
     build(K) {
       const F = fanWorld(K);
       const apis = [0, 1, 2].map((i) => place(K.root, tower({ w: 1.9, d: 1.9, h: 2.8, color: 0x4a4a6a, light: 0x9aa3c7, seed: 90 + i, roof: false }), -3.6 + i * 2.6, Y, 8.4));
@@ -533,7 +533,7 @@ export const scenes = {
 
   // ───────── 装备二：读扩散 ─────────
   pull: {
-    mood: 'calm', stage: '装备二 · 读扩散',
+    mood: 'calm', stage: '做法二 · 读扩散',
     build(K) {
       const me = islet(K.root, 0, 0, 0, { seed: 61, r: 4.6, face: 0, who: C.req, top: 0x2f5e70 });
       const R = 15, ang = [-150, -100, -50, 50, 100, 150].map((a) => a * Math.PI / 180);
@@ -635,7 +635,7 @@ export const scenes = {
 
   // ───────── 反击：混合方案 ─────────
   hybrid: {
-    mood: 'boss', stage: '反击 · 混合方案',
+    mood: 'action', stage: '解法 · 混合方案',
     build(K) {
       const me = islet(K.root, 0, 0, 6, { seed: 91, r: 4.8, face: 0.15, who: C.req, top: 0x2f5e70 });
       const n1 = islet(K.root, -16, -0.6, -2, { seed: 92, face: 1.0, who: C.req }), n2 = islet(K.root, -9, -1.2, -14, { seed: 93, face: 0.6, who: C.req, house: 0x3f5a8a });
@@ -710,7 +710,7 @@ export const scenes = {
 
   // ───────── 积压的两条出路 ─────────
   drain: {
-    mood: 'action', stage: '反击 · 让积压退下去',
+    mood: 'action', stage: '解法 · 让积压退下去',
     build(K) {
       const F = fanWorld(K);
       const lw3 = tag(K.root, '① 加工作进程', 'ok', 0.68, 8.8, Y + 3.7, 4.6);
@@ -889,9 +889,8 @@ export const scenes = {
     build(K) {
       const A = archi(K.root, { n: 9, seed: 3 });
       const tags = A.lines.map(() => place(K.root, idTag()));
-      const fw = Array.from({ length: 9 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       K.meta.stars[0].at = K.say('活省不掉', -0.3); K.meta.stars[1].at = K.say('先数扇出多少份', -0.3); K.meta.stars[2].at = K.say('小的推，大的拉', -0.3);
-      return { A, tags, fw };
+      return { A, tags };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -903,9 +902,7 @@ export const scenes = {
         const pull = i % 3 === 2; b.color(pull ? PAL.cyan : PAL.amber).flow(pull ? -lt : lt).draw(1).alpha(0.8); const u = ((lt * 0.35 + i * 0.29) % 1 + 1) % 1;
         s.tags[i].g.position.copy(b.at(u)); s.tags[i].g.rotation.set(0, lt * 2, 0); s.tags[i].show(pulse(u, 0, 1, 0.12)); s.A.isles[i].mb.set(1, pulse(u, 0.9, 1, 0.04));
       });
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.15, a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 10; f.at(Math.cos(a) * r, 18 + rnd(i + 2) * 8, Math.sin(a) * r - 4).play(P(lt, t0, t0 + 1.8)); });
     },
-    cues: () => Array.from({ length: 9 }, (_, i) => [0.6 + i * 1.15, 'firework']),
   },
 };
 

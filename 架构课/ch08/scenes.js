@@ -6,19 +6,19 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, tag, restyle, camK, slab, chip, vault, phone, arc, mix } from '../lib/props.js';
 
 export const meta = {
-  no: 8, title: '一致性与法定人数', en: 'Consistency & Quorums', series: 'SYSTEM ARCHITECTURE', quest: '副本对不上，信哪份',
+  no: 8, title: '一致性与法定人数', en: 'Consistency & Quorums', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '副本对不上，信哪份',
   objectives: ['等够几台，碰到新值', '堵住读回退', '发现冲突，补齐差异'],
   stars: [{ word: '读写要有交集', sub: 'W + R > N 才碰得到新值' }, { word: '有交集还不够', sub: '先写回再返回，读不倒退' }, { word: '逐个操作选', sub: '怕读错就多等，能晚就求快' }],
   events: [
     { type: 'warn', text: '网络分区', at: ['cap', '网络断了', 0.3] },
-    { type: 'achieve', text: '装备：法定人数', at: ['quorum', '这就是 W 加 R', 0] },
+    { type: 'point', text: '法定人数', at: ['quorum', '这就是 W 加 R', 0] },
     { type: 'objective', idx: 0, at: ['tune', 'vEnd', 0.2] },
-    { type: 'boss', text: '首领：读回退', at: ['regress', '首领来了', -0.1] },
-    { type: 'achieve', text: '装备：读修复', at: ['repair', '先写回 B', 0.2] },
-    { type: 'defeat', text: '读回退', at: ['repair', '读不再倒退', -0.1] },
+    { type: 'problem', text: '读回退', at: ['regress', '可还有一个问题', -0.1] },
+    { type: 'point', text: '读修复', at: ['repair', '先写回 B', 0.2] },
+    { type: 'solved', text: '先写回，再返回', at: ['repair', '读不再倒退', -0.1] },
     { type: 'objective', idx: 1, at: ['repair', 'vEnd', 0.2] },
-    { type: 'achieve', text: '装备：向量时钟', at: ['vclock', '给每个版本带上向量时钟', 0.2] },
-    { type: 'achieve', text: '装备：默克尔树', at: ['merkle', '用默克尔树', 0.2] },
+    { type: 'point', text: '向量时钟', at: ['vclock', '给每个版本带上向量时钟', 0.2] },
+    { type: 'point', text: '默克尔树', at: ['merkle', '用默克尔树', 0.2] },
     { type: 'objective', idx: 2, at: ['merkle', 'vEnd', 0.2] },
   ],
 };
@@ -180,7 +180,7 @@ export const scenes = {
 
   // ───────── 网络分区：CAP ─────────
   cap: {
-    mood: 'boss', stage: '极端情况 · 网络分区',
+    mood: 'action', stage: '极端情况 · 网络分区',
     build(K) {
       const R = K.root, pos = [[-7.5, -3], [-7.5, 6.5], [6.5, 2]];
       const N = pos.map(([x, z], i) => {
@@ -235,7 +235,7 @@ export const scenes = {
 
   // ───────── 法定人数 ─────────
   quorum: {
-    mood: 'action', stage: '装备 · 法定人数',
+    mood: 'action', stage: '做法 · 法定人数',
     build(K) {
       const st = replicaStage(K), R = K.root;
       const T = { N: K.say('N 是副本数', -0.2), W: K.say('W 是写要', -0.2), R: K.say('R 是读要', -0.2), n3: K.say('N 等于三', -0.2), w: K.say('写拿到 A 和 B', -0.3), r: K.say('读去问 B 和 C', -0.2), x: K.say('至少撞上一台', -0.2), cmp: K.say('比较版本', -0.2), f: K.say('这就是 W 加 R', -0.2) };
@@ -335,7 +335,7 @@ export const scenes = {
 
   // ───────── 首领：读回退 ─────────
   regress: {
-    mood: 'boss', stage: '首领 · 读回退',
+    mood: 'action', stage: '问题 · 读回退',
     build(K) {
       const st = replicaStage(K), R = K.root;
       const T = { w: K.say('写 x 等于一', -0.3), half: K.say('还没凑够两个确认', -0.2), r1: K.say('读一问', -0.2), r2: K.say('接着读二', -0.1), zero: K.say('却只看到零', 0), both: K.say('两次读都等够了', -0.2), bad: K.say('数据却倒退了', -0.2), why: K.say('有交集', -0.2), un: K.say('已经写完的值', -0.2) };
@@ -375,10 +375,10 @@ export const scenes = {
 
   // ───────── 反击：先写回，再返回 ─────────
   repair: {
-    mood: 'action', stage: '反击 · 读修复',
+    mood: 'action', stage: '解法 · 读修复',
     build(K) {
       const st = replicaStage(K), R = K.root;
-      const T = { hit: K.say('反击', -0.2), see: K.say('读一看到新值', -0.1), wb: K.say('先写回 B', -0.1), two: K.say('凑够两台', -0.1), ret: K.say('再返回', 0), r2: K.say('接着读二', -0.2), any: K.say('不管问哪两台', -0.2), van: K.say('读不再倒退', -0.2), hole: K.say('但并发写', -0.2), o1: K.say('并发写谁先谁后', -0.1), o3: K.say('成员怎么变', -0.2), o2: K.say('还得靠完整的协议', -0.3), ne: K.say('W 加 R 大于 N', -0.2) };
+      const T = { hit: K.say('解决办法是读修复', -0.2), see: K.say('读一看到新值', -0.1), wb: K.say('先写回 B', -0.1), two: K.say('凑够两台', -0.1), ret: K.say('再返回', 0), r2: K.say('接着读二', -0.2), any: K.say('不管问哪两台', -0.2), van: K.say('读不再倒退', -0.2), hole: K.say('但并发写', -0.2), o1: K.say('并发写谁先谁后', -0.1), o3: K.say('成员怎么变', -0.2), o2: K.say('还得靠完整的协议', -0.3), ne: K.say('W 加 R 大于 N', -0.2) };
       T.q1 = Math.max(1.5, T.see - 1.5);
       const step = (T.van - 0.4 - T.r2) / 3, PAIRS = [[1, 2], [0, 2], [0, 1]].map((w, i) => ({ w, t: T.r2 + i * step }));
       const PL = [[-8.0, 2.6, '并发写的顺序', T.o1], [-4.2, 7.3, '成员变化', T.o3], [4.4, 7.2, '没写完的写', T.o2]].map(([x, z, t, at]) => { const g = new THREE.Group(); place(R, g, x, Y, z); const c = mesh(new RoundedBoxGeometry(1.5, 1.5, 1.5, 3, 0.2), mat(0x3a3368, { rough: 0.4, clearcoat: 0.8 })); c.position.y = 0.75; g.add(c); const j = gem(PAL.amber, 0.5); j.g.position.y = 2.2; g.add(j.g); return { g, j, at, l: tag(R, t, 'warn', 0.6, x, Y + 2.9, z) }; });
@@ -410,7 +410,7 @@ export const scenes = {
     },
     hud(s, lt, d, H) {
       const T = s.T, o = fadeOut(lt, d), a = pulse(lt, T.hit - 0.1, T.hit + 1.0, 0.2);
-      if (a > 0) { H.x.save(); H.x.globalAlpha = a; for (let i = 0; i < 18; i++) { H.x.fillStyle = `rgba(160,220,255,${0.05 + rnd(i + Math.floor(lt * 20)) * 0.08})`; H.x.fillRect(0, rnd(i * 3 + Math.floor(lt * 30)) * 1080, 1920, 2 + rnd(i) * 6); } H.x.restore(); H.txt('↺ 读档重来', 960, 560, { size: 64, weight: 800, align: 'center', color: '#bfe8ff', a, glow: 24 }); }
+      if (a > 0) { H.x.save(); H.x.globalAlpha = a; for (let i = 0; i < 18; i++) { H.x.fillStyle = `rgba(160,220,255,${0.05 + rnd(i + Math.floor(lt * 20)) * 0.08})`; H.x.fillRect(0, rnd(i * 3 + Math.floor(lt * 30)) * 1080, 1920, 2 + rnd(i) * 6); } H.x.restore(); H.txt('↺ 换个做法，再来一遍', 960, 560, { size: 64, weight: 800, align: 'center', color: '#bfe8ff', a, glow: 24 }); }
       H.card(1340, 400, 520, { tag: 'READ REPAIR · 读修复', title: '先写回，再返回', lines: [['新值至少落到两台，才告诉读者', H.COL.ink], ['代价：这次读多等一轮写', H.COL.mute]], color: H.COL.lime, a: inn(lt, T.wb + 0.4) * o, size: 23 });
       H.card(1340, 612, 520, { tag: 'NOT ENOUGH · 光有不等式不够', title: 'W + R > N ≠ 线性一致', lines: [['它只是协议的一部分', H.COL.mute]], color: H.COL.amber, a: inn(lt, T.ne) * o, size: 23 });
     },
@@ -610,9 +610,8 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const st = replicaStage(K), R = K.root;
-      const fw = Array.from({ length: 8 }, (_, i) => place(R, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       K.meta.stars[0].at = K.say('读写要有交集', -0.3); K.meta.stars[1].at = K.say('有交集还不够', -0.3); K.meta.stars[2].at = K.say('一致性逐个操作选', -0.3);
-      return { st, fw, ps: cubes(R, 6, PAL.lime), cs: Array.from({ length: 8 }, () => place(R, bit({ color: C.ok }))) };
+      return { st, ps: cubes(R, 6, PAL.lime), cs: Array.from({ length: 8 }, () => place(R, bit({ color: C.ok }))) };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -621,9 +620,7 @@ export const scenes = {
       for (let i = 0; i < 3; i++) { s.st.rep(i, 1, { on: 0 }); s.st.R[i].nl.show(0); }
       s.st.gw.open(0.9).lamp(PAL.lime); s.st.gl.show(0);
       s.ps.forEach((q, j) => { const t = ((lt * 0.5 + j / 6) % 1); fly(q, j < 3 ? cPos() : rPos(j - 3), j < 3 ? rPos(j) : cPos(), t, 2.4); });
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.2, a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 10; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
       s.cs.forEach((b, i) => { const a = (i / 8) * 6.28 + lt * 0.4; b.at(Math.cos(a) * 10.5, Y + hop((lt * 1.8 + i * 0.13) % 1) * 0.5, Math.sin(a) * 10).face(-a).tint([PAL.lime, PAL.cyan, PAL.amber][i % 3]).show(1); });
     },
-    cues: () => Array.from({ length: 8 }, (_, i) => [0.6 + i * 1.2, 'firework']),
   },
 };

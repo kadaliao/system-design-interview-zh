@@ -6,22 +6,22 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, ST, arc, mix, camK, slab, gauge } from '../lib/props.js';
 
 export const meta = {
-  no: 6, title: '复制', en: 'Replication', series: 'SYSTEM ARCHITECTURE', quest: '多存几份，哪份算数',
+  no: 6, title: '复制', en: 'Replication', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '多存几份，哪份算数',
   objectives: ['写主读从，读到自己的写', '确认等够副本，不丢消息', '切换不丢数据，用对场合'],
   stars: [{ word: '副本总会落后', sub: '刚写完：读主库或按版本读' }, { word: '确认要等够副本', sub: 'ACK 在延迟与持久间取舍' }, { word: '切换先看位点', sub: '别让落后的副本当新主' }],
   events: [
-    { type: 'achieve', text: '装备：读副本', at: ['why', '读，分给几份一起扛', 0.6] },
-    { type: 'achieve', text: '装备：主从复制', at: ['master', '从库分担读', 0.4] },
-    { type: 'boss', text: '首领：复制延迟', at: ['lag', '首领来了', -0.1] },
-    { type: 'defeat', text: '复制延迟', at: ['ryw', '读主库', 1.6] },
-    { type: 'achieve', text: '装备：读己之写', at: ['ryw', '读时要求至少四十二', 0.4] },
+    { type: 'point', text: '读副本', at: ['why', '读，分给几份一起扛', 0.6] },
+    { type: 'point', text: '主从复制', at: ['master', '从库分担读', 0.4] },
+    { type: 'problem', text: '复制延迟', at: ['lag', '这就带来一个问题', -0.1] },
+    { type: 'solved', text: '自己刚写的，读主库', at: ['ryw', '读主库', 1.6] },
+    { type: 'point', text: '读己之写', at: ['ryw', '读时要求至少四十二', 0.4] },
     { type: 'objective', idx: 0, at: ['ryw', 'vEnd', 0.2] },
-    { type: 'achieve', text: '装备：ISR', at: ['leader', '才算提交', 0.6] },
-    { type: 'boss', text: '首领：Leader 宕机', at: ['acks', '首领来了', -0.1] },
-    { type: 'defeat', text: 'Leader 宕机', at: ['all', '新 Leader 手里也有这条消息', 0.4] },
+    { type: 'point', text: 'ISR', at: ['leader', '才算提交', 0.6] },
+    { type: 'problem', text: 'Leader 宕机', at: ['acks', '再看一个问题', -0.1] },
+    { type: 'solved', text: 'ACK = all，等够副本', at: ['all', '新 Leader 手里也有这条消息', 0.4] },
     { type: 'objective', idx: 1, at: ['all', 'vEnd', 0.2] },
     { type: 'warn', text: '提升落后的副本 = 丢数据', at: ['failover', '就跟着丢了', 0] },
-    { type: 'achieve', text: '装备：复制位点', at: ['failover', '挑最新的', 0.4] },
+    { type: 'point', text: '复制位点', at: ['failover', '挑最新的', 0.4] },
     { type: 'objective', idx: 2, at: ['cost', 'vEnd', 0.2] },
   ],
 };
@@ -250,7 +250,7 @@ export const scenes = {
 
   // ───────── 主从复制（ch01 replica 改） ─────────
   master: {
-    mood: 'action', stage: '装备 · 主从复制',
+    mood: 'action', stage: '做法 · 主从复制',
     build(K) {
       const w = dbWorld(K, { seed: 14 });
       const reads = crowd(K.root, 16), writes = crowd(K.root, 6, C.wr);
@@ -303,7 +303,7 @@ export const scenes = {
 
   // ───────── 首领：复制延迟（ch01 lag 前半） ─────────
   lag: {
-    mood: 'boss', stage: '首领 · 复制延迟',
+    mood: 'action', stage: '问题 · 复制延迟',
     build(K) { return lagWorld(K, true); },
     update(s, lt, d, K) {
       const T = s.T;
@@ -335,7 +335,7 @@ export const scenes = {
 
   // ───────── 反击：读己之写（ch01 lag 后半） ─────────
   ryw: {
-    mood: 'action', stage: '反击 · 读己之写',
+    mood: 'action', stage: '解法 · 读己之写',
     build(K) { return lagWorld(K, false); },
     update(s, lt, d, K) {
       const T = s.T;
@@ -460,7 +460,7 @@ export const scenes = {
 
   // ───────── 首领：Leader 宕机（ch19 acks 前半：ACK=0 / 1） ─────────
   acks: {
-    mood: 'boss', stage: '首领 · Leader 宕机',
+    mood: 'action', stage: '问题 · Leader 宕机',
     build(K) {
       const w = ackWorld(K);
       const msg = [0, 1].map(() => place(K.root, bit({ color: C.msg, scale: 0.9 })));
@@ -504,7 +504,7 @@ export const scenes = {
 
   // ───────── 反击：ACK=all（ch19 acks 后半） ─────────
   all: {
-    mood: 'action', stage: '反击 · ACK = all',
+    mood: 'action', stage: '解法 · ACK = all',
     build(K) {
       const w = ackWorld(K);
       const msg = place(K.root, bit({ color: C.msg, scale: 0.9 }));
@@ -548,7 +548,7 @@ export const scenes = {
       const T = s.T;
       ackPanel(H, lt, d, T.slow - 0.4, [T.slow - 0.4, T.slow - 0.2, T.slow], 2, 3, [[T.pre, '前提：ISR 不能只剩 Leader'], [T.min, '配上最小同步副本数'], [T.no, '不让落后的副本当选']]);
       const r = pulse(lt, -0.1, 1.0, 0.2);
-      if (r > 0) { H.x.save(); H.x.globalAlpha = r; for (let i = 0; i < 18; i++) { H.x.fillStyle = `rgba(160,220,255,${0.05 + rnd(i + Math.floor(lt * 20)) * 0.08})`; H.x.fillRect(0, rnd(i * 3 + Math.floor(lt * 30)) * 1080, 1920, 2 + rnd(i) * 6); } H.x.restore(); H.txt('↺ 读档重来', 960, 560, { size: 64, weight: 800, align: 'center', color: '#bfe8ff', a: r, glow: 24 }); }
+      if (r > 0) { H.x.save(); H.x.globalAlpha = r; for (let i = 0; i < 18; i++) { H.x.fillStyle = `rgba(160,220,255,${0.05 + rnd(i + Math.floor(lt * 20)) * 0.08})`; H.x.fillRect(0, rnd(i * 3 + Math.floor(lt * 30)) * 1080, 1920, 2 + rnd(i) * 6); } H.x.restore(); H.txt('↺ 换个做法，再来一遍', 960, 560, { size: 64, weight: 800, align: 'center', color: '#bfe8ff', a: r, glow: 24 }); }
     },
   },
 
@@ -713,10 +713,9 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const w = dbWorld(K);
-      const fw = Array.from({ length: 8 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       const cs = crowd(K.root, 8);
       K.meta.stars[0].at = K.say('副本总会落后', -0.3); K.meta.stars[1].at = K.say('确认要等够副本', -0.3); K.meta.stars[2].at = K.say('切换先看位点', -0.3);
-      return { w, fw, cs };
+      return { w, cs };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -726,10 +725,8 @@ export const scenes = {
       w.cr.g.position.set(MTOP[0], MTOP[1] + 1.4 + Math.sin(lt * 2) * 0.1, MTOP[2]); w.cr.g.rotation.y = lt; w.cr.show(1);
       repFlow(w, lt, 1);
       [w.lM, ...w.lR, w.lW].forEach((l) => l.show(0));
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.2; const a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 10; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
       s.cs.forEach((b, i) => { const a = (i / 8) * 6.28 + lt * 0.4; b.at(-4 + Math.cos(a) * 4.5, Y + hop((lt * 1.8 + i * 0.13) % 1) * 0.5, 4 + Math.sin(a) * 4.5).face(a + Math.PI).tint([PAL.lime, PAL.cyan, PAL.amber][i % 3]).show(1); });
     },
-    cues: () => Array.from({ length: 8 }, (_, i) => [0.6 + i * 1.2, 'firework']),
   },
 };
 

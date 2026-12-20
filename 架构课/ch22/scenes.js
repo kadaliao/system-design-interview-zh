@@ -8,22 +8,22 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { worker, belt, phone, slab, packet, gauge, tag, restyle, camK, arc, inn, fadeOut } from '../lib/props.js';
 
 export const meta = {
-  no: 22, title: '设计一个系统', en: 'Designing a System', series: 'SYSTEM ARCHITECTURE', quest: '从一句需求，到一张蓝图',
+  no: 22, title: '设计一个系统', en: 'Designing a System', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '从一句需求，到一张蓝图',
   objectives: ['问清需求，写下假设', '画出数据流，走通读写', '深挖瓶颈，想好怎么换、怎么坏'],
   stars: [{ word: '先问清再设计', sub: '假设写进设计文档' }, { word: '只挖最先卡住的', sub: '先画箭头，估出量级' }, { word: '写明何时换', sub: '想好怎么坏、怎么恢复' }],
   events: [
-    { type: 'boss', text: '首领：过早给方案', at: ['rush', '首领来了', -0.1] },
-    { type: 'achieve', text: '技能：问对问题', at: ['ask', '那就不需要推荐系统', 0.2] },
-    { type: 'defeat', text: '过早给方案', at: ['ask', '那就要对象存储', 0.3] },
-    { type: 'achieve', text: '道具：设计文档', at: ['assume', '写进设计文档', 0.3] },
+    { type: 'problem', text: '过早给方案', at: ['rush', '这就是最常见的错误', -0.1] },
+    { type: 'point', text: '问对问题', at: ['ask', '那就不需要推荐系统', 0.2] },
+    { type: 'solved', text: '先问会改变设计的问题', at: ['ask', '那就要对象存储', 0.3] },
+    { type: 'point', text: '设计文档', at: ['assume', '写进设计文档', 0.3] },
     { type: 'objective', idx: 0, at: ['assume', 'vEnd', 0.2] },
-    { type: 'achieve', text: '情报：扇出最重', at: ['estimate', '最重的活', 0.5] },
+    { type: 'point', text: '扇出最重', at: ['estimate', '最重的活', 0.5] },
     { type: 'objective', idx: 1, at: ['flows', 'vEnd', 0.2] },
     { type: 'warn', text: '别把工具全摆上', at: ['tools', '可别把二十一件全摆上', 0.1] },
     { type: 'warn', text: '扇出积压', at: ['deep', '高峰来了三万', 0.1] },
-    { type: 'achieve', text: '决定：全部用推', at: ['deep', '全部用推就够了', 0.3] },
-    { type: 'achieve', text: '道具：升级条件', at: ['evolve', '条件没到', 0.2] },
-    { type: 'achieve', text: '道具：恢复预案', at: ['fail', '要提前演练', 0.1] },
+    { type: 'point', text: '决定：全部用推', at: ['deep', '全部用推就够了', 0.3] },
+    { type: 'point', text: '升级条件', at: ['evolve', '条件没到', 0.2] },
+    { type: 'point', text: '恢复预案', at: ['fail', '要提前演练', 0.1] },
     { type: 'objective', idx: 2, at: ['fail', 'vEnd', 0.3] },
   ],
 };
@@ -186,7 +186,7 @@ export const scenes = {
 
   // ───────── 首领：过早给方案（ch03 rush） ─────────
   rush: {
-    mood: 'boss', stage: '起点 · 一句需求',
+    mood: 'action', stage: '起点 · 一句需求',
     build(K) {
       place(K.root, island({ r: 13, seed: 9, tiles: true, top: 0x2a4a64 }), 0, 0, 0);
       const pad = place(K.root, ring(2.6, { color: PAL.cyan, w: 0.12, k: 1.6 }), 0, Y + 0.02, 0);
@@ -202,7 +202,7 @@ export const scenes = {
       const lx = tag(K.root, '✕ 需求没问清', 'bad', 0.8);
       const fx = B.map((_, i) => place(K.root, burst({ color: PAL.red, n: 18, size: 0.14, spread: 2.2, up: 2, seed: 20 + i })));
       const fall = B.map((_, i) => ({ dx: (i % 2 ? 1 : -1) * (2.6 + i * 1.1) + 0.6, dz: 1.5 + rnd(i * 5) * 3, vy: 2 + rnd(i) * 2, rot: (rnd(i + 3) - 0.5) * 5, dly: (3 - i) * 0.08 }));
-      return { pad, B, pl, pm, lq, lreal, lwhy, lx, fx, tB, fall, tFind: K.say('要的只是', -0.2), tFall: K.say('塔盖得越高', 0.4), tBoss: K.say('首领来了') };
+      return { pad, B, pl, pm, lq, lreal, lwhy, lx, fx, tB, fall, tFind: K.say('要的只是', -0.2), tFall: K.say('塔盖得越高', 0.4), tBoss: K.say('这就是最常见的错误') };
     },
     update(s, lt, d, K) {
       K.fx.mood(0xff2244, 0.4 * P(lt, s.tBoss - 0.5, s.tBoss + 0.8) + 0.15 * P(lt, s.tFind, s.tFall));
@@ -672,18 +672,16 @@ export const scenes = {
     },
   },
 
-  // ───────── 全部通关 ─────────
+  // ───────── 全部讲完 ─────────
   end: {
     mood: 'victory', clear: true,
     build(K) {
       const R = realm(K);
       const city = [place(K.root, tower({ w: 2.6, d: 2.6, h: 6.4, color: 0x3b3f82, seed: 221 }), 0, Y, -3), place(K.root, tower({ w: 2.2, d: 2.2, h: 4.4, color: 0x463a7e, seed: 222 }), -3.6, Y, -2), place(K.root, silo({ r: 1.2, h: 2.8, color: PAL.indigo }), 3.4, Y, -2.4), place(K.root, silo({ r: 1.0, h: 2, color: PAL.amber, layers: 2 }), 4.4, Y, 1.6), place(K.root, gate({ w: 3, h: 2.6, color: PAL.cyan }), 0, Y, 5.4)];
-      const fw = Array.from({ length: 16 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 44, size: 0.28, spread: 7.5, up: 6, seed: 40 + i })));
       const bits = Array.from({ length: 10 }, () => place(K.root, bit({ color: PAL.cyan, scale: 1.1 })));
-      const all = K.say('全部通关', -0.3);
-      const fT = fw.map((_, i) => (i < 5 ? 0.6 + i * 1.5 : all + (i - 5) * 0.55));
+      const all = K.say('全部讲完', -0.3);
       K.meta.stars[0].at = K.say('先问清再设计', -0.3); K.meta.stars[1].at = K.say('只挖最先卡住的', -0.3); K.meta.stars[2].at = K.say('写明何时换', -0.3);
-      return { R, city, fw, bits, all, fT };
+      return { R, city, bits, all };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -693,14 +691,8 @@ export const scenes = {
       const on = s.all; // 通关那一刻，21 座小岛的光全部连到主岛
       s.R.isles.forEach((o, i) => { o.bob(lt); o.glow(0.4 + 0.6 * P(lt, on + i * 0.06, on + 0.4 + i * 0.06)); });
       s.R.links.forEach((b, i) => b.draw(lerp(0.35, 1, eOut(P(lt, on - 0.4 + i * 0.06, on + 0.8 + i * 0.06)))).flow(lt));
-      s.fw.forEach((f, i) => { const a = rnd(i * 3) * TAU, r = 8 + rnd(i) * 14; f.at(Math.cos(a) * r, 15 + rnd(i + 2) * 9, Math.sin(a) * r - 6).play(P(lt, s.fT[i], s.fT[i] + 1.8)); });
       s.bits.forEach((b, i) => { const a = (i / 10) * TAU + lt * 0.4; b.at(Math.cos(a) * 7, Y + hop((lt * 1.8 + i * 0.13) % 1) * 0.6, Math.sin(a) * 7).face(-a).tint([PAL.lime, PAL.cyan, PAL.amber][i % 3]).show(1); });
     },
-    hud(s, lt, d, H) { // 结算的暗罩会盖住这里，所以加底板、用最亮的白字
-      const a = inn(lt, s.all, 0.6) * (1 - eIn(P(lt, d - 1, d - 0.3)));
-      H.panel(690, 290, 540, 72, { accent: H.COL.lime, fill: 'rgba(8,30,20,0.9)', glow: 24, a }); H.txt('二十二关 · 全部通关', 960, 340, { size: 38, weight: 800, align: 'center', color: '#ffffff', ls: 6, glow: 16, glowC: H.COL.lime, a });
-    },
-    cues: (K, s) => s.fT.map((t) => [t, 'firework']),
   },
 };
 

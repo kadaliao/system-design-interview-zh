@@ -6,26 +6,26 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, arc, chip } from '../lib/props.js';
 
 export const meta = {
-  no: 15, title: '流处理', en: 'Stream Processing', series: 'SYSTEM ARCHITECTURE', quest: '河水不停，账要算准',
+  no: 15, title: '流处理', en: 'Stream Processing', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '河水不停，账要算准',
   objectives: ['把无尽的流切成窗口', '接住迟到的点击', '宕机重放也只算一次'],
   stars: [{ word: '按事件时间归账', sub: '水位线决定何时结账' }, { word: '进度结果同提交', sub: '或者让下游幂等写入' }, { word: '原始事件留底', sub: '对账重算，错了能改' }],
   events: [
-    { type: 'achieve', text: '装备：Map 与 Reduce', at: ['mr', '合并成总榜', 0.6] },
-    { type: 'achieve', text: '装备：滚动窗口', at: ['window', '互不重叠', 0] },
-    { type: 'achieve', text: '装备：滑动窗口', at: ['window', '窗口互相重叠', 0] },
+    { type: 'point', text: 'Map 与 Reduce', at: ['mr', '合并成总榜', 0.6] },
+    { type: 'point', text: '滚动窗口', at: ['window', '互不重叠', 0] },
+    { type: 'point', text: '滑动窗口', at: ['window', '窗口互相重叠', 0] },
     { type: 'objective', idx: 0, at: ['window', 'vEnd', 0.2] },
-    { type: 'achieve', text: '装备：事件时间', at: ['time', '就按事件时间', 0.6] },
-    { type: 'boss', text: '首领：迟到的点击', at: ['late', '首领来了', -0.1] },
-    { type: 'achieve', text: '装备：水位线', at: ['wm', '水位线是一个估计', 0] },
-    { type: 'defeat', text: '迟到的点击', at: ['wm', '照样算进来', -0.8] },
-    { type: 'achieve', text: '装备：侧输出', at: ['wait', '放进侧输出', 0.3] },
+    { type: 'point', text: '事件时间', at: ['time', '就按事件时间', 0.6] },
+    { type: 'problem', text: '迟到的点击', at: ['late', '有些点击会迟到', -0.1] },
+    { type: 'point', text: '水位线', at: ['wm', '水位线是一个估计', 0] },
+    { type: 'solved', text: '水位线越过终点才结账', at: ['wm', '照样算进来', -0.8] },
+    { type: 'point', text: '侧输出', at: ['wait', '放进侧输出', 0.3] },
     { type: 'objective', idx: 1, at: ['wait', 'vEnd', 0.2] },
-    { type: 'boss', text: '首领：宕机重放', at: ['once', '第二个首领', -0.1] },
-    { type: 'achieve', text: '装备：原子提交', at: ['atomic', '要么都成', 0.8] },
-    { type: 'achieve', text: '装备：幂等写入', at: ['atomic', '写两次也一样', 0.6] },
-    { type: 'defeat', text: '宕机重放', at: ['atomic', '说的是结果只算一次', 0.6] },
+    { type: 'problem', text: '宕机重放', at: ['once', '第二个问题', -0.1] },
+    { type: 'point', text: '原子提交', at: ['atomic', '要么都成', 0.8] },
+    { type: 'point', text: '幂等写入', at: ['atomic', '写两次也一样', 0.6] },
+    { type: 'solved', text: '结果只算一次', at: ['atomic', '说的是结果只算一次', 0.6] },
     { type: 'objective', idx: 2, at: ['atomic', 'vEnd', 0.2] },
-    { type: 'achieve', text: '装备：每日对账', at: ['recon', '有差异就修正', 0.4] },
+    { type: 'point', text: '每日对账', at: ['recon', '有差异就修正', 0.4] },
   ],
 };
 
@@ -363,7 +363,7 @@ export const scenes = {
 
   // ───────── 拆开来数 ─────────
   mr: {
-    mood: 'action', stage: '任务一 · 拆开来数',
+    mood: 'action', stage: '入门 · 拆开来数',
     build(K) {
       const root = K.root;
       place(root, island({ r: 16, seed: 24, tiles: true }), 0, 0, 0);
@@ -445,7 +445,7 @@ export const scenes = {
   // ───────── 切窗口 ─────────
   window: {
     portrait: { view: { w: 1080, cx: 540, cy: 660 } },
-    mood: 'calm', stage: '装备 · 切窗口',
+    mood: 'calm', stage: '做法 · 切窗口',
     build(K) {
       const root = K.root;
       place(root, island({ r: 16, seed: 25, tiles: false }), 0, 0, 0);
@@ -504,7 +504,7 @@ export const scenes = {
 
   // ───────── 两个时间 ─────────
   time: {
-    mood: 'calm', stage: '任务二 · 两个时间',
+    mood: 'calm', stage: '关键 · 两个时间',
     build(K) {
       const root = K.root;
       place(root, island({ r: 5.2, seed: 33, deco: false, top: 0x3b4f72 }), -17, -0.8, 5);
@@ -570,7 +570,7 @@ export const scenes = {
   // ───────── 首领一：迟到的点击 ─────────
   late: {
     portrait: { view: { w: 1080, cx: 540, cy: 660 } },
-    mood: 'boss', stage: '首领 · 迟到的点击',
+    mood: 'action', stage: '问题 · 迟到的点击',
     build(K) {
       const D = timeDeck(K);
       const tPass = K.say('时钟一过零一分', 0.3), tClose = K.say('就给上一分钟', 0.2), tArr = K.say('账本已经合上', -0.2);
@@ -610,7 +610,7 @@ export const scenes = {
   // ───────── 反击：水位线 ─────────
   wm: {
     portrait: { view: { w: 1080, cx: 540, cy: 660 } },
-    mood: 'action', stage: '反击 · 水位线',
+    mood: 'action', stage: '解法 · 水位线',
     build(K) {
       const D = timeDeck(K, { wallOn: true });
       const tW = K.say('水位线是一个估计'), tEnd = K.say('时钟过了零一分'), tCross = K.say('等水位线越过'), tKeep = K.say('窗口还是那一分钟'), tLate = K.say('迟到的点击赶在', -0.3), tShut = K.say('照样算进来', 0.4);
@@ -707,7 +707,7 @@ export const scenes = {
   // ───────── 首领二：宕机重放 ─────────
   once: {
     portrait: { view: { w: 1080, cx: 540, cy: 660 } },
-    mood: 'boss', stage: '任务三 · 宕机重放',
+    mood: 'action', stage: '问题 · 宕机重放',
     build(K) {
       const D = crashDeck(K);
       const tRead = K.say('麻烦在于', -0.4), tSendHi = K.say('发给下游'), tFlagHi = K.say('再记下读到了哪里'), tA = K.say('先发后记'), tB = K.say('先记后发');
@@ -762,7 +762,7 @@ export const scenes = {
   // ───────── 反击：原子提交 + 幂等写入 ─────────
   atomic: {
     portrait: { view: { w: 1080, cx: 540, cy: 660 } },
-    mood: 'action', stage: '反击 · 两个办法',
+    mood: 'action', stage: '解法 · 两个办法',
     build(K) {
       const D = crashDeck(K);
       const cap = new THREE.Group(); K.root.add(cap);
@@ -871,18 +871,15 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const A = riverCity(K.root);
-      const fw = Array.from({ length: 9 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.indigo, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 60 + i })));
       K.meta.stars[0].at = K.say('按事件时间', -0.3); K.meta.stars[1].at = K.say('进度和结果', -0.3); K.meta.stars[2].at = K.say('原始事件留底', -0.3);
-      return { A, fw };
+      return { A };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
       K.cam.set([lerp(26, 34, p), lerp(18, 25, p), lerp(34, 44, p)], [1, lerp(2, 5, p), -2], 36);
       K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9);
       cityUpdate(s.A, lt); s.A.src.forEach((o) => o.L.show(0));
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.15; const a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 8; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 4).play(P(lt, t0, t0 + 1.8)); });
     },
-    cues: () => Array.from({ length: 9 }, (_, i) => [0.6 + i * 1.15, 'firework']),
   },
 };
 

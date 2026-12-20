@@ -7,22 +7,22 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, ST, tag, restyle, arc, mix, camK, slab, bracket } from '../lib/props.js';
 
 export const meta = {
-  no: 3, title: '缓存', en: 'Caching', series: 'SYSTEM ARCHITECTURE', quest: '把答案放近一点',
+  no: 3, title: '缓存', en: 'Caching', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '把答案放近一点',
   objectives: ['把常读的数据放进缓存', '管住缓存的大小和期限', '分清缓存和真相'],
   stars: [{ word: '读多写少才缓存', sub: '命中率说了算' }, { word: '缓存总会旧', sub: '先改库再删缓存，过期兜底' }, { word: '缓存不是真相', sub: '读时过滤，成交看数据库' }],
   events: [
-    { type: 'achieve', text: '装备：内存缓存', at: ['why', '大部分读取就不用碰数据库了', 0.4] },
-    { type: 'achieve', text: '装备：旁路缓存', at: ['aside', '把结果回填缓存', 0.6] },
+    { type: 'point', text: '内存缓存', at: ['why', '大部分读取就不用碰数据库了', 0.4] },
+    { type: 'point', text: '旁路缓存', at: ['aside', '把结果回填缓存', 0.6] },
     { type: 'objective', idx: 0, at: ['aside', 'vEnd', 0.2] },
-    { type: 'achieve', text: '装备：TTL 过期', at: ['evict', '这就是 TTL', 0] },
-    { type: 'achieve', text: '装备：LRU 淘汰', at: ['evict', '请出去', 0.2] },
+    { type: 'point', text: 'TTL 过期', at: ['evict', '这就是 TTL', 0] },
+    { type: 'point', text: 'LRU 淘汰', at: ['evict', '请出去', 0.2] },
     { type: 'warn', text: '命中率掉 18 点，回源 10 倍', at: ['evict', '多了十倍', -0.2] },
     { type: 'objective', idx: 1, at: ['evict', 'vEnd', 0.2] },
-    { type: 'achieve', text: '装备：CDN', at: ['cdn', '顺手缓存', 0.4] },
-    { type: 'achieve', text: '装备：预先算好的答案', at: ['precompute', 't 节点上', 0.3] },
-    { type: 'achieve', text: '装备：只存 ID', at: ['ids', '只放帖子 ID', 0.3] },
-    { type: 'boss', text: '首领：幽灵帖', at: ['ghost', '首领来了', -0.2] },
-    { type: 'defeat', text: '幽灵帖', at: ['ghost', '再异步清理旧 ID', 0.7] },
+    { type: 'point', text: 'CDN', at: ['cdn', '顺手缓存', 0.4] },
+    { type: 'point', text: '预先算好的答案', at: ['precompute', 't 节点上', 0.3] },
+    { type: 'point', text: '只存 ID', at: ['ids', '只放帖子 ID', 0.3] },
+    { type: 'problem', text: '幽灵帖', at: ['ghost', '幽灵帖。', -0.2] },
+    { type: 'solved', text: '读取时按权限过滤', at: ['ghost', '再异步清理旧 ID', 0.7] },
     { type: 'warn', text: '缓存会滞后', at: ['lag', '总会慢一点', 0] },
     { type: 'objective', idx: 2, at: ['trade', 'vEnd', 0.2] },
   ],
@@ -369,7 +369,7 @@ export const scenes = {
 
   // ───────── 旁路缓存：命中、未命中回填、写时删缓存（ch01 cache 前半） ─────────
   aside: {
-    mood: 'action', stage: '装备 · 旁路缓存',
+    mood: 'action', stage: '做法 · 旁路缓存',
     build(K) {
       const w = cacheWorld(K);
       const it = cacheItems(K, ['user:7 · v1', 'user:3', 'item:5']);
@@ -433,7 +433,7 @@ export const scenes = {
 
   // ───────── 过期、淘汰与命中率（ch01 cache 后半） ─────────
   evict: {
-    mood: 'action', stage: '装备 · 过期与淘汰',
+    mood: 'action', stage: '做法 · 过期与淘汰',
     build(K) {
       const w = cacheWorld(K);
       const T = { ttl: K.say('每一项都要设过期时间', -0.2), exp: K.say('到期就删', -0.1), full: K.say('满了怎么办', -0.6), lru: K.say('按最近最少使用淘汰', -0.2), old: K.say('把最久没人碰的那一项', -0.2), out: K.say('请出去', -0.5), rate: K.say('还要盯紧命中率', -0.2) };
@@ -506,7 +506,7 @@ export const scenes = {
 
   // ───────── CDN：把缓存放到用户身边（ch14 cdn） ─────────
   cdn: {
-    mood: 'calm', stage: '装备 · CDN',
+    mood: 'calm', stage: '做法 · CDN',
     build(K) {
       place(K.root, island({ r: 7, seed: 41, tiles: true }), 0, 0, 0);
       place(K.root, island({ r: 6, seed: 43, top: 0x4a3f6e }), 0, -3, -28);
@@ -588,7 +588,7 @@ export const scenes = {
 
   // ───────── 缓存算好的答案：前缀树节点挂 top-k（ch13 cache） ─────────
   precompute: {
-    mood: 'action', stage: '装备 · 提前算好答案',
+    mood: 'action', stage: '做法 · 提前算好答案',
     build(K) {
       const T = makeTrie(K.root);
       const tS = K.say('每敲一个键都现扫现排', -0.2), tW = K.say('后台提前算好'), tT = K.say('t 节点上'), tCost = K.say('代价是');
@@ -650,7 +650,7 @@ export const scenes = {
 
   // ───────── 新做（ch11 道具）：缓存只存 ID，详情另取 ─────────
   ids: {
-    mood: 'calm', stage: '装备 · 缓存只存 ID',
+    mood: 'calm', stage: '做法 · 缓存只存 ID',
     build(K) {
       const w = feedWorld(K);
       // 另外两位读者的新闻流（只画一根小架子）
@@ -717,7 +717,7 @@ export const scenes = {
 
   // ───────── 首领：幽灵帖（ch11 ghost） ─────────
   ghost: {
-    mood: 'boss', stage: '首领 · 幽灵帖',
+    mood: 'action', stage: '问题 · 幽灵帖',
     build(K) {
       const w = feedWorld(K);
       const why = [tag(K.root, '✕ 作者已删帖', 'bad', 0.58), tag(K.root, '✕ 你已拉黑作者', 'bad', 0.58)];
@@ -908,10 +908,9 @@ export const scenes = {
     build(K) {
       const w = cacheWorld(K);
       const items = cacheItems(K, ['user:7', 'user:3', 'item:5', 'user:9']);
-      const fw = Array.from({ length: 8 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       const cs = crowd(K.root, 8, C.ok, 1.0);
       K.meta.stars[0].at = K.say('读多写少才缓存', -0.3); K.meta.stars[1].at = K.say('缓存总会旧', -0.3); K.meta.stars[2].at = K.say('缓存不是真相', -0.3);
-      return { w, items, fw, cs };
+      return { w, items, cs };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -920,10 +919,8 @@ export const scenes = {
       s.w.W.blink(lt); s.w.D.fill(0.55);
       Object.values(s.w.L).forEach((l) => l.show(0));
       s.items.forEach(({ c, l }, i) => { const [x, y, z] = slotP(i); c.g.position.set(x, y + Math.sin(lt * 2 + i) * 0.08, z); c.show(1).glow(0.6 + 0.6 * Math.sin(lt * 3 + i) ** 2); l.show(0); });
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.2; const a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 10; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
       s.cs.forEach((b, i) => { const a = (i / 8) * 6.28 + lt * 0.4; b.at(-1 + Math.cos(a) * 6, Y + hop((lt * 1.8 + i * 0.13) % 1) * 0.5, 1 + Math.sin(a) * 4.5).face(a + Math.PI).tint([PAL.lime, PAL.cyan, PAL.pink][i % 3], 0.4).squash(1).show(1); });
     },
-    cues: () => Array.from({ length: 8 }, (_, i) => [0.6 + i * 1.2, 'firework']),
   },
 };
 

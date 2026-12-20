@@ -7,21 +7,21 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, tag, restyle, arc, mix, camK, packet, slab, phone } from '../lib/props.js';
 
 export const meta = {
-  no: 16, title: '故障检测与切换', en: 'Failure Detection & Failover', series: 'SYSTEM ARCHITECTURE', quest: '坏了要换，别换出两个',
+  no: 16, title: '故障检测与切换', en: 'Failure Detection & Failover', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '坏了要换，别换出两个',
   objectives: ['分清怀疑和证明', '坏了有人顶上', '只留一个主'],
   stars: [{ word: '超时只是怀疑', sub: '快和准，自己权衡' }, { word: '任期拒收旧主', sub: '检查的是接收方' }, { word: '多数票才当主', sub: '凑不够，宁可停' }],
   events: [
-    { type: 'achieve', text: '装备：心跳', at: ['beat', '定期发一个信号', 0.2] },
+    { type: 'point', text: '心跳', at: ['beat', '定期发一个信号', 0.2] },
     { type: 'warn', text: '超时 = 怀疑，不是证明', at: ['suspect', '超时只能怀疑', -0.2] },
     { type: 'objective', idx: 0, at: ['timeout', 'vEnd', 0.2] },
-    { type: 'achieve', text: '装备：Gossip', at: ['gossip', '一传十', 0] },
-    { type: 'achieve', text: '装备：提示移交', at: ['sloppy', '叫提示移交', 0] },
-    { type: 'achieve', text: '装备：热备', at: ['standby', '只是不对外发布', 0] },
+    { type: 'point', text: 'Gossip', at: ['gossip', '一传十', 0] },
+    { type: 'point', text: '提示移交', at: ['sloppy', '叫提示移交', 0] },
+    { type: 'point', text: '热备', at: ['standby', '只是不对外发布', 0] },
     { type: 'objective', idx: 1, at: ['standby', 'vEnd', 0.2] },
-    { type: 'boss', text: '首领：双主', at: ['split', '首领来了', -0.1] },
-    { type: 'achieve', text: '装备：任期', at: ['fence', '叫任期', 0] },
-    { type: 'defeat', text: '双主', at: ['fence', '一律拒收', 0.4] },
-    { type: 'achieve', text: '装备：多数派选主', at: ['elect', '最多一个主', 0] },
+    { type: 'problem', text: '双主', at: ['split', '切换还有一个危险', -0.1] },
+    { type: 'point', text: '任期', at: ['fence', '叫任期', 0] },
+    { type: 'solved', text: '旧任期一律拒收', at: ['fence', '一律拒收', 0.4] },
+    { type: 'point', text: '多数派选主', at: ['elect', '最多一个主', 0] },
     { type: 'objective', idx: 2, at: ['elect', 'vEnd', 0.2] },
   ],
 };
@@ -361,7 +361,7 @@ export const scenes = {
 
   // ───────── 首领：双主（ch28 split 前半） ─────────
   split: {
-    mood: 'boss', stage: '首领 · 双主',
+    mood: 'action', stage: '问题 · 双主',
     build(K) {
       const w = duoWorld(K), R = K.root, T = { no: K.say('旧主其实没死', 0), wake: K.say('它醒过来', 0), un: K.say('不知道自己', 0), send: K.say('接着往外发', -0.6), dup: K.say('发了两遍', -0.2), self: K.say('让旧主发之前', -0.1), bad: K.say('靠不住', 0) };
       return { w, T, fl: Array.from({ length: 8 }, () => place(R, bit({ color: PAL.lime, scale: 0.8 }))), ll: Array.from({ length: 8 }, () => tag(R, '#87', 'warn', 0.46, 0, 0, 0, MONO)), n: tag(R, '', 'ok', 0.7, 0, Y + 5.2, 15.5), self: tag(R, '', 'info', 0.68, -9, Y + 6.8, -1.6) };
@@ -380,7 +380,7 @@ export const scenes = {
 
   // ───────── 反击：任期（ch28 split 后半） ─────────
   fence: {
-    mood: 'action', stage: '反击 · 任期',
+    mood: 'action', stage: '解法 · 任期',
     build(K) {
       const w = duoWorld(K), R = K.root, T = { nm: K.say('叫任期', -0.4), one: K.say('旧主是一', -0.1), two: K.say('新主是二', -0.1), carry: K.say('都带上任期', -0.6), rem: K.say('下游记住', -0.2), old: K.say('比它旧的', 0), rej: K.say('一律拒收', 0), recv: K.say('检查的是接收方', -0.2), nn: K.say('不用旧主配合', 0) };
       return { w, T, fl: Array.from({ length: 8 }, () => place(R, bit({ color: PAL.lime, scale: 0.8 }))), ll: Array.from({ length: 8 }, (_, j) => tag(R, j >= 4 ? '任期 2' : '任期 1', j >= 4 ? 'ok' : 'bad', 0.46)), fx: Array.from({ length: 4 }, () => place(R, burst({ color: PAL.red, n: 12, spread: 1.4, up: 1.6, size: 0.12 }))), fen: place(R, gate({ w: 5.4, h: 2.6, bars: 4, color: PAL.lime }), 0, Y, 11.2), fL: tag(R, '见过的最大任期：2', 'ok', 0.64, 0, Y + 5.4, 11.2), rj: tag(R, '✕ 拒收', 'bad', 0.62, -6.6, Y + 3.4, 10.4) };
@@ -472,15 +472,13 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const w = duoWorld(K), R = K.root; K.meta.stars[0].at = K.say('超时只是怀疑', -0.3); K.meta.stars[1].at = K.say('换主先加任期', -0.3); K.meta.stars[2].at = K.say('当主要有多数票', -0.3);
-      return { w, fw: Array.from({ length: 8 }, (_, i) => place(R, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i }))), bs: Array.from({ length: 8 }, () => place(R, bit({ color: PAL.lime }))) };
+      return { w, bs: Array.from({ length: 8 }, () => place(R, bit({ color: PAL.lime }))) };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d)); K.cam.set([lerp(14, 22, p), lerp(19, 27, p), lerp(40, 48, p)], [0, lerp(2, 5, p), 0], 34); K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9);
       duoTick(s.w, lt, { a: [1, 0], crA: 0, crB: 1, pubA: 0, pubB: 1, evA: 1, evB: 1, hbA: 1, hbOn: () => true }); s.w.gA.lamp(PAL.indigo); Object.values(s.w.L).forEach((l) => l.show(0));
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.2, a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 10; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
       s.bs.forEach((b, i) => { const a = (i / 8) * 6.28 + lt * 0.4; b.at(Math.cos(a) * 3.6, Y + hop((lt * 1.8 + i * 0.13) % 1) * 0.5, 14 + Math.sin(a) * 3.6).face(-a).tint([PAL.lime, PAL.cyan, PAL.amber][i % 3], 0.4).show(1); });
     },
-    cues: () => Array.from({ length: 8 }, (_, i) => [0.6 + i * 1.2, 'firework']),
   },
 };
 
