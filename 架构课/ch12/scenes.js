@@ -6,21 +6,21 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fadeOut, inn, ST, tag, restyle, arc, route, mix, camK, vault, keyProp, packet, slab, chip, fogBank, coinStack, worker, phone, belt, orb, kiosk, gauge, txBox, orderBox, bracket } from '../lib/props.js';
 
 export const meta = {
-  no: 12, title: '幂等与重试', en: 'Idempotency & Retries', series: 'SYSTEM ARCHITECTURE', quest: '来多少次，都只算一次',
+  no: 12, title: '幂等与重试', en: 'Idempotency & Retries', series: 'SYSTEM ARCHITECTURE', mode: 'lesson', quest: '来多少次，都只算一次',
   objectives: ['看清超时：结果未知', '重复也只生效一次', '给重试定节奏、划边界'],
   stars: [{ word: '超时即未知', sub: '查清再重试，别换新键' }, { word: '同一件事一把键', sub: '原子占用，与业务同事务' }, { word: '重试有节奏', sub: '退避、上限、死信兜底' }],
   events: [
     { type: 'warn', text: '超时 ≠ 失败', at: ['timeout', '超时不等于失败', -0.2] },
     { type: 'objective', idx: 0, at: ['timeout', 'vEnd', 0.2] },
-    { type: 'boss', text: '首领：重复扣款', at: ['dup', '首领来了', -0.1] },
-    { type: 'defeat', text: '重复扣款', at: ['idem', '不再扣款', 0.2] },
-    { type: 'achieve', text: '装备：幂等键', at: ['idem', '自己的数据库也一样', 0] },
+    { type: 'problem', text: '重复扣款', at: ['dup', '这就是重复扣款', -0.1] },
+    { type: 'solved', text: '带着同一个键重试，只扣一次', at: ['idem', '不再扣款', 0.2] },
+    { type: 'point', text: '幂等键', at: ['idem', '自己的数据库也一样', 0] },
     { type: 'warn', text: '先查后发，挡不住并发', at: ['race', '一起发出', 0.4] },
-    { type: 'achieve', text: '装备：原子占用', at: ['claim', '另一个直接放弃', 0.2] },
-    { type: 'achieve', text: '装备：同事务去重', at: ['tx', '不再加分', 0.2] },
+    { type: 'point', text: '原子占用', at: ['claim', '另一个直接放弃', 0.2] },
+    { type: 'point', text: '同事务去重', at: ['tx', '不再加分', 0.2] },
     { type: 'objective', idx: 1, at: ['tx', 'vEnd', 0.2] },
-    { type: 'achieve', text: '装备：指数退避', at: ['backoff', '默认用指数退避', 0.4] },
-    { type: 'achieve', text: '装备：死信队列', at: ['backoff', '送进死信队列', 0.6] },
+    { type: 'point', text: '指数退避', at: ['backoff', '默认用指数退避', 0.4] },
+    { type: 'point', text: '死信队列', at: ['backoff', '送进死信队列', 0.6] },
     { type: 'objective', idx: 2, at: ['cost', 'vEnd', 0.2] },
   ],
 };
@@ -138,7 +138,7 @@ export const scenes = {
 
   // ───────── 问题：超时迷雾（ch26 timeout） ─────────
   timeout: {
-    mood: 'action', stage: '问题 · 超时迷雾', portrait: { view: { w: 1080 } },
+    mood: 'action', stage: '问题 · 超时之后，结果未知', portrait: { view: { w: 1080 } },
     build(K) {
       const w = bridgeWorld(K.root);
       const fog = fogBank(K.root, 0, 1, 18, 6);
@@ -189,9 +189,9 @@ export const scenes = {
     },
   },
 
-  // ───────── 朴素做法 → 首领：重复扣款（ch26 dup） ─────────
+  // ───────── 朴素做法 → 问题：重复扣款（ch26 dup） ─────────
   dup: {
-    mood: 'boss', stage: '朴素做法 · 没回音就重发', portrait: { view: { w: 1080 } },
+    mood: 'action', stage: '朴素做法 · 没回音就重发', portrait: { view: { w: 1080 } },
     build(K) {
       const w = bridgeWorld(K.root);
       const cs = coinStack(K.root, 12.5, Y, 4.2, 5);
@@ -203,7 +203,7 @@ export const scenes = {
       const user = place(K.root, bit({ color: PAL.cyan, scale: 1.2 }));
       const btn = place(K.root, slab(1.6, 1.0, PAL.lime, 0.3), -12.5, Y, 4.2);
       const tw = [0, 1].map(() => place(K.root, packet(PAL.cyan, 0.42)));
-      const T = { retry: K.say('可这次是一个新请求', -0.2), new: K.say('全新的付款', -0.2), again: K.say('又扣一次', -0.3), two: K.say('首领来了', 0), tap: K.say('连点两下', -0.3) };
+      const T = { retry: K.say('可这次是一个新请求', -0.2), new: K.say('全新的付款', -0.2), again: K.say('又扣一次', -0.3), two: K.say('这就是重复扣款', 0), tap: K.say('连点两下', -0.3) };
       return { w, cs, csL, cnt, pk, pkL, fly, boom, user, btn, tw, T };
     },
     update(s, lt, d, K) {
@@ -244,7 +244,7 @@ export const scenes = {
 
   // ───────── 幂等键（ch26 idem） ─────────
   idem: {
-    mood: 'action', stage: '反击 · 幂等键', portrait: { view: { w: 1080 } },
+    mood: 'action', stage: '解法 · 幂等键', portrait: { view: { w: 1080 } },
     build(K) {
       const w = bridgeWorld(K.root);
       const cs = coinStack(K.root, 12.5, Y, 4.2, 5);
@@ -367,7 +367,7 @@ export const scenes = {
 
   // ───────── 原子占用 + 稳定幂等键（ch10 idem） ─────────
   claim: {
-    mood: 'action', stage: '反击 · 原子占用',
+    mood: 'action', stage: '解法 · 原子占用',
     build(K) {
       const w = dupWorld(K, 28);
       const tClaim = K.say('原子占用'), tOne = K.say('只有一个 worker 能抢到'), tGive = K.say('另一个直接放弃'), tKey = K.say('稳定的幂等键'), tRetry = K.say('对方支持幂等'), tMem = K.say('记住');
@@ -447,7 +447,7 @@ export const scenes = {
 
   // ───────── 新做：去重记录与业务同一事务（自测题 Q01-05 的 E7 例子） ─────────
   tx: {
-    mood: 'calm', stage: '装备 · 同事务去重',
+    mood: 'calm', stage: '做法 · 去重与业务同一个事务',
     build(K) {
       const R = K.root;
       place(R, island({ r: 13, seed: 71, tiles: true }), -2, 0, 0);
@@ -530,7 +530,7 @@ export const scenes = {
 
   // ───────── 重试节奏：指数退避 + 死信（ch26 retry） ─────────
   backoff: {
-    mood: 'action', stage: '装备 · 指数退避',
+    mood: 'action', stage: '做法 · 指数退避与死信队列',
     build(K) {
       place(K.root, island({ r: 6, seed: 61, tiles: true }), -19, 0, 0);
       const exe = place(K.root, tower({ w: 2.6, d: 2.6, h: 4.6, color: 0x33437e, seed: 262, light: PAL.cyan }), -20.5, Y, -2);
@@ -741,10 +741,9 @@ export const scenes = {
     mood: 'victory', clear: true,
     build(K) {
       const w = bridgeWorld(K.root);
-      const fw = Array.from({ length: 8 }, (_, i) => place(K.root, burst({ color: [PAL.amber, PAL.cyan, PAL.pink, PAL.lime][i % 4], n: 40, size: 0.22, spread: 6, up: 5, seed: 40 + i })));
       const cs = Array.from({ length: 8 }, (_, i) => courier(K.root, [PAL.lime, PAL.cyan, PAL.amber][i % 3]));
       K.meta.stars[0].at = K.say('超时即未知', -0.3); K.meta.stars[1].at = K.say('同一件事一把键', -0.3); K.meta.stars[2].at = K.say('重试有节奏', -0.3);
-      return { w, fw, cs };
+      return { w, cs };
     },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -752,10 +751,8 @@ export const scenes = {
       K.fx.dof(0.5, 0.3, 1.6); K.fx.bloom(0.6, 0.5, 0.9);
       const w = s.w; w.exe.blink(lt); w.vlt.open(0.6).inner(PAL.lime, 1.2).sign(PAL.lime, 1.6);
       Object.values(w.names).forEach((n) => n.show(0));
-      s.fw.forEach((f, i) => { const t0 = 0.6 + i * 1.2; const a = rnd(i * 3) * 6.28, r = 6 + rnd(i) * 10; f.at(Math.cos(a) * r, 16 + rnd(i + 2) * 8, Math.sin(a) * r - 6).play(P(lt, t0, t0 + 1.8)); });
       s.cs.forEach(({ b, c }, i) => { const a = (i / 8) * 6.28 + lt * 0.4; b.at(-15 + Math.cos(a) * 4.5, Y + hop((lt * 1.8 + i * 0.13) % 1) * 0.5, Math.sin(a) * 4.5 + 1).face(a + Math.PI).show(1); c.g.rotation.y = lt * 3 + i; });
     },
-    cues: () => Array.from({ length: 8 }, (_, i) => [0.6 + i * 1.2, 'firework']),
   },
 };
 

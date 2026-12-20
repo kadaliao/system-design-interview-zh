@@ -10,6 +10,8 @@ const [script, dur, mod] = await Promise.all([
   fetch(`../${ch}/script${sfx}.json`).then((r) => r.json()), fetch(`../${ch}/durations${sfx}.json`).then((r) => r.json()), import(`../${ch}/scenes${sfx}.js`),
 ]);
 const TL = buildTimeline(script, dur), { meta, scenes } = mod;
+// 教学模式（meta.mode: 'lesson'）：换掉闯关外观的界面层和音效，其余照旧
+const LES = meta.mode === 'lesson' ? await import('./lesson.js') : null, UI = LES || hud;
 const world = createWorld(document.getElementById('gl'));
 const byId = Object.fromEntries(TL.scenes.map((s) => [s.id, s]));
 // 旁白念到某个短语的时刻（场景内秒）：按字符加权（标点算停顿）估算
@@ -94,21 +96,26 @@ window.renderFrame = (n) => {
   const showChrome = !first && !(last && b?.def.clear);
   const ca = first ? 0 : last && b?.def.clear ? 1 - U.P(lt, 0, 0.5) : U.eOut(U.P(t, TL.scenes[1].start, TL.scenes[1].start + 0.8));
   hud.avoid.tl = null;
-  const bossOpen = EV.some((e) => e.type === 'boss' && e.T >= sc.start && e.T < sc.start + 3);
+  const bossOpen = EV.some((e) => (e.type === 'boss' || e.type === 'problem') && e.T >= sc.start && e.T < sc.start + 3);
   hud.avoid.banner = !first && b?.def.stage && !bossOpen ? hud.bannerRect(b.def.stage, lt) : null;
-  if (ca > 0) { hud.topLeft(meta, st, ca); hud.topRight(st, ca); }
+  if (ca > 0) { UI.topLeft(meta, st, ca); UI.topRight(st, ca); }
   X.save(); X.globalAlpha = fade; for (const [, L, sx, sy] of plates) hud.nameplate(L, sx, sy); X.restore();
   // 场景开头就有首领横幅时，横幅本身就是标题，不再叠一条场景标题
-  if (!first && b?.def.stage && !bossOpen) hud.stageBanner(si, b.def.stage, lt);
-  if (first) hud.titleCard(lt, sc.dur, meta);
+  if (!first && b?.def.stage && !bossOpen) UI.stageBanner(si, b.def.stage, lt);
+  if (first) UI.titleCard(lt, sc.dur, meta);
   if (b?.def.hud) { if (U.PORTRAIT) sceneHudPortrait(si, b, lt, sc); else { X.save(); b.def.hud(b.state, lt, sc.dur, hud, b.K); X.restore(); } }
   for (const e of EV) {
+    if (LES) {
+      if (e.type === 'point' || e.type === 'warn') LES.toast(e.text, t, e.T, { kind: e.type, dur: e.dur ?? 3.2 });
+      if (e.type === 'problem' || e.type === 'solved') LES.callout(e.type, e.text, t, e.T, { dur: e.dur ?? 3 });
+      continue;
+    }
     if (e.type === 'achieve' || e.type === 'warn') hud.toast(e.text, t, e.T, { kind: e.type, xp: e.xp ?? XP[e.type] ?? 0, dur: e.dur ?? 3.2 });
     if (e.type === 'boss') hud.bossBanner(e.text, t, e.T, { dur: e.dur ?? 3.2 });
     if (e.type === 'defeat') hud.bossBanner(e.text, t, e.T, { dur: e.dur ?? 2.6, color: hud.COL.lime, head: hud.tr('defeated') });
   }
-  if (last && b?.def.clear) hud.levelClear(lt, sc.dur, meta, st);
-  if (!first) hud.dialog(sc, lt); else if (lt > sc.lead - 0.5) hud.dialog(sc, lt);
+  if (last && b?.def.clear) UI.levelClear(lt, sc.dur, meta, st);
+  if (!first) UI.dialog(sc, lt); else if (lt > sc.lead - 0.5) UI.dialog(sc, lt);
 };
 // 给音频合成用：场景情绪 + 音效事件（全局秒）
 window.collectCues = () => {
@@ -120,10 +127,11 @@ window.collectCues = () => {
     const cl = typeof def.cues === 'function' ? def.cues(built[i]?.K, built[i]?.state) : def.cues || [];
     for (const [lt, name, gain] of cl) cues.push({ t: sc.start + lt, name, gain });
   });
-  for (const e of EV) cues.push({ t: e.T, name: { objective: 'objective', achieve: 'achieve', boss: 'boss', warn: 'warn', defeat: 'defeat' }[e.type] || 'achieve' });
+  for (const e of EV) cues.push({ t: e.T, name: { objective: 'objective', achieve: 'achieve', boss: 'boss', warn: 'warn', defeat: 'defeat', point: 'point', problem: 'problem', solved: 'solved' }[e.type] || 'achieve' });
   const last = TL.scenes[TL.scenes.length - 1];
   if (scenes[last.id]?.clear) { cues.push({ t: last.start + 0.4, name: 'fanfare' }); (meta.stars || []).forEach((s, i) => cues.push({ t: last.start + (s.at ?? (1.4 + i * 0.9)), name: 'star' })); }
-  return { total: TL.total, moods: TL.scenes.map((s) => ({ start: s.start, dur: s.dur, mood: (scenes[s.id] || {}).mood || 'calm' })), cues: cues.sort((a, b) => a.t - b.t), key: meta.key ?? meta.no };
+  const out = { total: TL.total, moods: TL.scenes.map((s) => ({ start: s.start, dur: s.dur, mood: (scenes[s.id] || {}).mood || 'calm' })), cues: cues.sort((a, b) => a.t - b.t), key: meta.key ?? meta.no };
+  return LES ? LES.softenCues(out) : out;
 };
 // 合成两层画布 → JPEG（比整页截图快）
 const comp = document.createElement('canvas'); comp.width = U.OW; comp.height = U.OH; const cx2 = comp.getContext('2d');

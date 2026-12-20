@@ -47,7 +47,7 @@ function star(cx, cy, r, fill, a = 1, stroke = null) {
   x.closePath(); if (fill) { x.fillStyle = fill; x.shadowColor = fill; x.shadowBlur = 24; x.fill(); } if (stroke) { x.shadowBlur = 0; x.lineWidth = 3; x.strokeStyle = stroke; x.stroke(); } x.restore();
 }
 export { star };
-function check(cx, cy, s, color, p = 1) {
+export function check(cx, cy, s, color, p = 1) {
   x.save(); x.strokeStyle = color; x.lineWidth = s * 0.18; x.lineCap = 'round'; x.lineJoin = 'round'; x.shadowColor = color; x.shadowBlur = 10;
   const pts = [[-0.35, 0], [-0.08, 0.28], [0.4, -0.32]]; x.beginPath();
   const L1 = 0.39, L2 = 0.76, tot = L1 + L2, d = p * tot;
@@ -128,7 +128,7 @@ export function stageBanner(num, title, lt) {
 }
 
 // ───────── 对话框字幕 ─────────
-function subChunks(text) {
+export function subChunks(text) {
   if (LANG === 'zh') {
     const parts = text.split(/(?<=[，。：、；！？])/).map((s) => s.trim()).filter(Boolean), ch = [];
     for (let i = 0; i < parts.length; i++) { let p = parts[i]; while (p.replace(/[，。：、；！？]/g, '').length < 6 && i + 1 < parts.length) p += parts[++i]; ch.push(p); }
