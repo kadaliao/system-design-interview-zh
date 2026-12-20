@@ -345,7 +345,7 @@ export const scenes = {
 
   // ───────── 事件溯源全流程（ch27 es） ─────────
   es: {
-    mood: 'action', stage: '做法 · 事件溯源',
+    mood: 'action', stage: '做法 · 事件溯源', portrait: { view: { w: 1120 } },
     build(K) {
       const R = K.root;
       place(R, island({ r: 17, seed: 36, tiles: true }), 0, 0, 0);
@@ -646,7 +646,7 @@ export const scenes = {
 
   // ───────── 新做：代价与适用范围 ─────────
   cost: {
-    mood: 'calm', stage: '取舍 · 什么时候值得',
+    mood: 'calm', stage: '取舍 · 什么时候值得', portrait: { view: { w: 1120 } },
     build(K) {
       const R = K.root; place(R, island({ r: 17, seed: 91, tiles: true }), 0, 0, 0);
       const XS = [-10, 0, 10], pads = XS.map((x, i) => place(R, pad(7.6, 6.4, [PAL.amber, PAL.pink, PAL.cyan][i], 0.25), x, Y, 0));

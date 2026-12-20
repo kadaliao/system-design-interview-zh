@@ -232,7 +232,7 @@ export const scenes = {
 
   // ───────── 取舍：超时设多长（新做） ─────────
   timeout: {
-    mood: 'action', stage: '取舍 · 超时设多长',
+    mood: 'action', stage: '取舍 · 超时设多长', portrait: { view: { w: 1200 }, hud: (s, lt) => (lt > s.T.al - 0.1 ? [1478, 180, 1878, 310] : [1490, 850, 1870, 910]) },
     build(K) {
       const R = K.root, XT = (t) => -11.5 + t * (23 / 70);
       place(R, island({ r: 16, seed: 35, tiles: true }), 0, 0, 0);

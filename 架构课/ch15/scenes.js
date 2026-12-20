@@ -314,7 +314,7 @@ export const scenes = {
 
   // ───────── 水库与河：批处理和流处理 ─────────
   stream: {
-    mood: 'calm', stage: '水库与河',
+    mood: 'calm', stage: '水库与河', portrait: { view: { w: 1080 } },
     build(K) {
       const root = K.root;
       place(root, island({ r: 15, seed: 171, tiles: true }), 0, 0, 0);
