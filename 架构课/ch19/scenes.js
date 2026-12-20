@@ -923,7 +923,7 @@ export const scenes = {
     },
     hud(s, lt, d, H, K) {
       const a = pulse(lt, s.tRw - 0.1, s.tRw + 1.1, 0.2);
-      if (a > 0) { H.x.save(); H.x.globalAlpha = a; for (let i = 0; i < 18; i++) { H.x.fillStyle = `rgba(160,220,255,${0.05 + rnd(i + Math.floor(lt * 20)) * 0.08})`; H.x.fillRect(0, rnd(i * 3 + Math.floor(lt * 30)) * 1080, 1920, 2 + rnd(i) * 6); } H.x.restore(); H.txt('↺ 换个做法，再来一遍：这次带上版本号', 960, 560, { size: 56, weight: 800, align: 'center', color: '#bfe8ff', a, glow: 24 }); }
+      if (a > 0) { H.x.save(); H.x.globalAlpha = a; for (let i = 0; i < 18; i++) { H.x.fillStyle = `rgba(160,220,255,${0.05 + rnd(i + Math.floor(lt * 20)) * 0.08})`; H.x.fillRect(0, rnd(i * 3 + Math.floor(lt * 30)) * 1080, 1920, 2 + rnd(i) * 6); } H.x.restore(); H.txt('↺ 换个做法，再来一遍：这次带上版本号', 960, 420, { size: 56, weight: 800, align: 'center', color: '#bfe8ff', a, glow: 24 }); }
       const c = eOut(P(lt, K.say('让用户选', -0.2), K.say('让用户选', 0.4))) * out(lt, d);
       if (c > 0) {
         H.panel(1380, 560, 480, 210, { accent: H.COL.amber, a: c });

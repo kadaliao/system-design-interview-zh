@@ -553,7 +553,7 @@ export const scenes = {
       for (let t = tOK + 0.5; t < K.vEnd + 3; t += t < T.sc + 0.6 ? 0.8 : 0.4) fires.push({ t, ok: true });
       const L = {
         q: tag(R, '邮件队列', 'name', 0.62, -16, Y + 0.2, 2.6), n: tag(R, '', 'warn', 0.7, -11, Y + 3.0, 0), svr: tag(R, '对方邮件服务器', 'ext', 0.6, 19, Y + 6.4, -7),
-        lim: tag(R, '限流中', 'bad', 0.64, 12.6, Y + 5.6, -5.2), worse: tag(R, '被拒更多，积压更快', 'bad', 0.66, -1.6, Y + 5.2, 0), wait: tag(R, '', 'warn', 0.62, 1.6, Y + 3.6, 4.2), more: tag(R, '对方接得住，扩容才有用', 'ok', 0.62, -1.6, Y + 5.2, 0),
+        lim: tag(R, '限流中', 'bad', 0.64, 12.6, Y + 4.7, -5.2), worse: tag(R, '被拒更多，积压更快', 'bad', 0.66, -1.6, Y + 5.2, 0), wait: tag(R, '', 'warn', 0.62, 1.6, Y + 3.6, 4.2), more: tag(R, '对方接得住，扩容才有用', 'ok', 0.62, -1.6, Y + 5.2, 0),
       };
       return { tw, gts, q, LN, wks, slots, shots, fx, retry, timer, T, a1, a2, a3, w1, tOK, nW, fires, L };
     },
@@ -573,7 +573,7 @@ export const scenes = {
       // 积压数（示意）：加 worker 后涨得更快；对方恢复之后才回落
       const nf = lt < T.wk ? lerp(5, 9, P(lt, 0, T.wk)) : lt < s.tOK ? lerp(9, 16, P(lt, T.wk, T.why)) : lerp(16, 6, P(lt, s.tOK + 0.5, d)), n = Math.round(nf);
       s.slots.forEach((e, i) => e.at(-4.8 - i * 0.84, Y + 0.42, 0).face(Math.PI / 2).tint(bad > 0.5 ? 0xff9aa6 : WHT, 0.3).squash(1).show(i < n ? 1 : 0));
-      L.n.set(`积压 ${n} 条（示意）`).show(1); restyle(L.n, n >= 13 ? 'bad' : 'warn'); L.q.show(1); L.svr.show(1);
+      L.n.set(`积压 ${n} 条（示意）`).show(1); restyle(L.n, n >= 13 ? 'bad' : 'warn'); L.q.show(1); L.svr.show(1 - pulse(lt, T.worse, T.bk + 3.7, 0.3)); // 右上角出提示时让开
       // 冲向对方的邮件：限流时被弹回，恢复后通过
       const GT = [11.8, Y + 0.4, -5.2];
       s.shots.forEach((e) => e.show(0)); s.fx.forEach((f) => f.play(0));

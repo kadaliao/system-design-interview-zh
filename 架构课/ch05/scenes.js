@@ -569,18 +569,18 @@ export const scenes = {
     hud(s, lt, d, H) {
       const out = fadeOut(lt, d);
       const a0 = eOut(P(lt, s.t2, s.t2 + 0.5)) * out;
-      if (a0 > 0) { H.panel(1380, 230, 480, 100, { accent: H.COL.cyan, a: a0 }); H.txt('只存 2 个数', 1406, 274, { size: 30, weight: 800, a: a0 }); H.txt('上一窗口 5 · 当前 3（示意）', 1406, 312, { size: 22, color: H.COL.mute, a: a0 }); }
+      if (a0 > 0) { H.panel(1380, 308, 480, 100, { accent: H.COL.cyan, a: a0 }); H.txt('只存 2 个数', 1406, 352, { size: 30, weight: 800, a: a0 }); H.txt('上一窗口 5 · 当前 3（示意）', 1406, 390, { size: 22, color: H.COL.mute, a: a0 }); }
       const a = eOut(P(lt, s.tR + 0.6, s.tR + 1.2)) * out;
       if (a > 0) {
-        H.panel(1380, 350, 480, 200, { accent: H.COL.amber, a });
-        H.txt('估算', 1406, 392, { size: 20, weight: 800, f: H.DISP, color: H.COL.amber, ls: 4, a });
-        H.txt('3 + 5 × 70%', 1406, 448, { size: 40, weight: 700, f: H.MONO, a });
+        H.panel(1380, 428, 480, 200, { accent: H.COL.amber, a });
+        H.txt('估算', 1406, 470, { size: 20, weight: 800, f: H.DISP, color: H.COL.amber, ls: 4, a });
+        H.txt('3 + 5 × 70%', 1406, 526, { size: 40, weight: 700, f: H.MONO, a });
         const b = eOut(P(lt, s.tR + 1.6, s.tR + 2.2)) * out;
-        H.txt('= 3 + 3.5 = 6.5', 1406, 500, { size: 30, weight: 700, f: H.MONO, color: H.COL.amber, a: b });
-        H.txt('< 上限 7 → 放行（示意）', 1406, 536, { size: 22, color: H.COL.lime, a: b });
+        H.txt('= 3 + 3.5 = 6.5', 1406, 578, { size: 30, weight: 700, f: H.MONO, color: H.COL.amber, a: b });
+        H.txt('< 上限 7 → 放行（示意）', 1406, 614, { size: 22, color: H.COL.lime, a: b });
       }
       const c = eOut(P(lt, s.tAsm + 0.5, s.tAsm + 1.0)) * out;
-      H.card(1380, 570, 480, { tag: 'APPROXIMATE', title: '假设流量均匀 → 近似', lines: [['实际可能扎堆在窗口外', H.COL.mute]], color: H.COL.red, a: c, size: 23 });
+      H.card(1380, 648, 480, { tag: 'APPROXIMATE', title: '假设流量均匀 → 近似', lines: [['实际可能扎堆在窗口外', H.COL.mute]], color: H.COL.red, a: c, size: 23 });
     },
   },
 

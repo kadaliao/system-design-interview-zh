@@ -438,7 +438,7 @@ export const scenes = {
     },
     hud(s, lt, d, H, K) {
       const a = eOut(P(lt, s.tWin - 0.4, s.tWin + 0.2)) * out(lt, d);
-      H.card(1330, 240, 530, { tag: 'WHY IT WORKS', title: '同一个广告，只在一个节点', lines: [['各节点先数全，再合并榜单', H.COL.mute], ['9 个广告、总榜前三为示意', H.COL.dim]], color: H.COL.lime, a, size: 23 });
+      H.card(1330, 756, 530, { tag: 'WHY IT WORKS', title: '同一个广告，只在一个节点', lines: [['各节点先数全，再合并榜单', H.COL.mute], ['9 个广告、总榜前三为示意', H.COL.dim]], color: H.COL.lime, a, size: 23 });
     },
   },
 
