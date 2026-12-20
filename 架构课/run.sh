@@ -7,4 +7,5 @@
 set -e
 cd "$(dirname "$0")/../闯关动画"
 tool=$1; ch=$2; shift 2
-exec node "tools/$tool.mjs" "../架构课/$ch" "$@"
+# 最低优先级：整片渲染会吃满 CPU，先保证桌面能用
+exec nice -n 19 node "tools/$tool.mjs" "../架构课/$ch" "$@"
