@@ -118,7 +118,7 @@ function client(b, lt, x, t0, t1, col) {
 // ───────── 场景 ─────────
 export const scenes = {
   title: {
-    mood: 'title',
+    mood: 'title', portrait: { view: { w: 1150, cx: 300 } },
     build(K) { const st = replicaStage(K); return { st, ps: cubes(K.root, 9, PAL.cyan), bits: Array.from({ length: 6 }, () => place(K.root, bit({ color: C.req }))) }; },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -275,7 +275,7 @@ export const scenes = {
 
   // ───────── 新做：四种 W / R 并排试 ─────────
   tune: {
-    mood: 'action', stage: '调参 · W 和 R 取几',
+    mood: 'action', stage: '调参 · W 和 R 取几', portrait: { view: { w: 1100 } },
     build(K) {
       const R = K.root; place(R, island({ r: 21, seed: 15, tiles: true }), 0, 0, -1);
       const CFG = [[3, 1, '读快，写怕坏', 'warn'], [1, 3, '写快，读怕坏', 'warn'], [2, 2, '坏一台，读写都能走', 'ok'], [1, 1, '最快，可能碰不上', 'bad']];
@@ -459,7 +459,7 @@ export const scenes = {
 
   // ───────── 比较与合并 ─────────
   merge: {
-    mood: 'action', stage: '比较版本 · 发现冲突',
+    mood: 'action', stage: '比较版本 · 发现冲突', portrait: { view: { w: 1180, cx: 565 } },
     build(K) {
       const R = K.root; place(R, island({ r: 15, seed: 17, tiles: true }), 0, 0, 0);
       const bm = (x0, c) => { const b = beam([[x0, Y + 1.5, 0.6], [x0 * 0.45 + 0.2, Y + 3.5, 2.4], [0.4, Y + 1.5, 3.4]], { color: c, r: 0.07, k: 2, dash: 12 }); R.add(b.g); return b; };
@@ -558,7 +558,7 @@ export const scenes = {
 
   // ───────── 新做：按操作选一致性 ─────────
   choose: {
-    mood: 'calm', stage: '取舍 · 按操作选',
+    mood: 'calm', stage: '取舍 · 按操作选', portrait: { view: { w: 1080, cx: 510 } },
     build(K) {
       const R = K.root; place(R, island({ r: 18, seed: 33, tiles: true }), 0, 0, -1);
       const XC = [-8.2, 8.2], side = XC.map((x, i) => ({ x, pad: place(R, slab(12.4, 9.0, i ? PAL.cyan : PAL.amber, 0.4), x, Y, -2), rs: [-1.0, 1.9, 4.8].map((dx, j) => ({ x: x + dx, s: place(R, silo({ r: 0.85, h: 2.2, color: COLS[j], layers: 2 }), x + dx, Y + 0.4, -1.2), l: place(R, label('', { size: 0.6, color: '#e0e1ff', border: COLS[j], font: MONO }), x + dx, Y + 3.8, -1.2) })) }));

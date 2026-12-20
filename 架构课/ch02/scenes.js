@@ -160,7 +160,7 @@ export const scenes = {
 
   // ───────── 估算是什么：漏斗 ─────────
   why: {
-    mood: 'calm', stage: '入门 · 估算是什么',
+    mood: 'calm', stage: '入门 · 估算是什么', portrait: { view: { w: 1120 } },
     build(K) {
       place(K.root, island({ r: 15, seed: 5, tiles: true }), 0, 0, 0);
       const fn = place(K.root, funnel(), 0, Y + 2.6, 0);
@@ -294,7 +294,7 @@ export const scenes = {
 
   // ───────── 速算表二：延迟数字（对数赛道） ─────────
   latency: {
-    mood: 'action', stage: '速算表二 · 延迟数字',
+    mood: 'action', stage: '速算表二 · 延迟数字', portrait: { view: { w: 1000 } },
     build(K) {
       const road = slab(37, 12.4, PAL.indigo, 0.6); place(K.root, road, 0, Y - 0.6, 0);
       for (let i = 0; i < 5; i++) place(K.root, island({ r: 3.5 + rnd(i) * 2, seed: 60 + i }), -20 + i * 10, -2 - rnd(i + 3) * 2, -12 - rnd(i + 7) * 3);
@@ -419,7 +419,7 @@ export const scenes = {
 
   // ───────── 首领：串联陷阱 ─────────
   series: {
-    mood: 'action', stage: '误区 · 串联',
+    mood: 'action', stage: '误区 · 串联', portrait: { view: { w: 1160 } },
     build(K) {
       const XS = [-8.5, 0, 8.5];
       XS.forEach((x, i) => place(K.root, island({ r: 3.8, seed: 70 + i, deco: false, top: [0x2c5e58, 0x3b4f72, 0x4a3f6e][i] }), x, 0, 0));
@@ -507,7 +507,7 @@ export const scenes = {
 
   // ───────── 任务二：一个类推特应用的 QPS ─────────
   qps: {
-    mood: 'action', stage: '动手算 · 估算 QPS',
+    mood: 'action', stage: '动手算 · 估算 QPS', portrait: { view: { w: 1190 } },
     build(K) {
       place(K.root, island({ r: 16, seed: 31, tiles: true }), 0, 0, 0);
       const crowdPad = place(K.root, slab(7.4, 5.4, PAL.cyan, 0.3), -11.5, Y, 0);
@@ -569,7 +569,7 @@ export const scenes = {
 
   // ───────── 任务二：存储 ─────────
   storage: {
-    mood: 'action', stage: '动手算 · 五年存储',
+    mood: 'action', stage: '动手算 · 五年存储', portrait: { view: { w: 1080 } },
     build(K) {
       place(K.root, island({ r: 17, seed: 41, tiles: true }), 0, 0, 0);
       const belt = mesh(new RoundedBoxGeometry(12, 0.4, 1.8, 3, 0.15), mat(0x24264d, { rough: 0.5, clearcoat: 0.6 })); belt.position.set(-9, Y + 0.2, 7); K.root.add(belt);
@@ -692,7 +692,7 @@ export const scenes = {
 
   // ───────── 新做：数字落到架构上 ─────────
   decide: {
-    mood: 'action', stage: '决策 · 让数字落到架构上',
+    mood: 'action', stage: '决策 · 让数字落到架构上', portrait: { hud: [1342, 366, 1870, 590] },
     build(K) {
       const R = K.root;
       place(R, island({ r: 16, seed: 81, tiles: true }), 0, 0, 0);
@@ -812,7 +812,7 @@ export const scenes = {
 
   // ───────── 写下假设，只改一个参数 ─────────
   knob: {
-    mood: 'calm', stage: '好习惯 · 写下假设，只改参数',
+    mood: 'calm', stage: '好习惯 · 写下假设，只改参数', portrait: { view: { w: 1160 } },
     build(K) {
       place(K.root, island({ r: 15, seed: 61, tiles: true }), 0, 0, 0);
       const SX = [-10, -7, -4], max = [3, 12, 6];

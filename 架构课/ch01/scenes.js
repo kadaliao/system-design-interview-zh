@@ -232,7 +232,7 @@ export const scenes = {
 
   // ───────── 问题：一台服务器包办 → 分层（ch01 single） ─────────
   single: {
-    mood: 'calm', stage: '问题 · 一台服务器包办',
+    mood: 'calm', stage: '问题 · 一台服务器包办', portrait: { view: { w: 1120 }, hud: [1326, 646, 1874, 850] },
     build(K) {
       place(K.root, island({ r: 9, seed: 5, tiles: true }), 0, 0, 0);
       place(K.root, island({ r: 4.6, seed: 6, top: 0x3b4f72, deco: false }), -15, -0.8, 9);
@@ -368,7 +368,7 @@ export const scenes = {
 
   // ───────── 横向扩展：服务器池 + 负载均衡器（ch01 scale 后半） ─────────
   horizontal: {
-    mood: 'action', stage: '换条路 · 横向扩展',
+    mood: 'action', stage: '换条路 · 横向扩展', portrait: { hud: [1326, 316, 1874, 560] },
     build(K) {
       const w = poolWorld(K, { seed: 9 });
       const T = { h: K.say('横向扩展'), pool: K.say('多建几台服务器', -0.2), lb: K.say('前面放一个负载均衡器', -0.2), addr: K.say('用户只认', -0.2), dist: K.say('由它把请求分给', -0.6), grow: K.say('往池里加机器', -0.3), cap: K.say('容量不再卡在') };
@@ -475,7 +475,7 @@ export const scenes = {
 
   // ───────── 无状态 Web 层（ch01 stateless） ─────────
   stateless: {
-    mood: 'calm', stage: '陷阱 · 会话',
+    mood: 'calm', stage: '陷阱 · 会话', portrait: { hud: [1326, 626, 1874, 830] },
     build(K) {
       place(K.root, island({ r: 14, seed: 12, tiles: true }), 0, 0, 0);
       const xs = [-6.5, 0, 6.5, 12];
@@ -692,7 +692,7 @@ export const scenes = {
 
   // ───────── 换个场景：通知系统的初版（ch10 naive） ─────────
   naive: {
-    mood: 'action', stage: '换个场景 · 通知系统',
+    mood: 'action', stage: '换个场景 · 通知系统', portrait: { view: { w: 1120 } },
     build(K) {
       const m = mapWorld(K, { seed: 14 });
       const tB = K.say('它一挂', -1.2), tX = K.say('它一挂', 0.2);
@@ -736,7 +736,7 @@ export const scenes = {
 
   // ───────── 同一套办法拆开（ch10 split，结尾加一台服务器倒下） ─────────
   split: {
-    mood: 'action', stage: '同一套办法 · 拆开',
+    mood: 'action', stage: '同一套办法 · 拆开', portrait: { view: { w: 1180 } },
     build(K) {
       const m = mapWorld(K, { seed: 14 });
       const rs = [0, 2].map((i) => place(K.root, burst({ color: PAL.cyan, n: 24, spread: 3, up: 3, seed: 7 + i }), SV[i][0], Y, SV[i][1]));

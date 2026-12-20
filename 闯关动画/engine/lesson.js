@@ -118,7 +118,7 @@ export function titleCard(lt, d, meta) {
   const g = x.createLinearGradient(0, 0, 1100, 0); g.addColorStop(0, 'rgba(6,6,24,0.8)'); g.addColorStop(1, 'rgba(6,6,24,0)');
   x.fillStyle = g; x.fillRect(0, 250, 1100, 460);
   txt(lessonNo(meta.no), 120 - (1 - eOut(P(lt, 0.5, 1.3))) * 40, 360, { size: 38, weight: 800, color: COL.cyan, ls: 4 });
-  txt(meta.title, 116 - (1 - eOut(P(lt, 0.7, 1.5))) * 50, 480, { size: fit(meta.title, 120, 1500, 800), weight: 800, glow: 20, glowC: 'rgba(139,141,252,0.5)' });
+  txt(meta.title, 116 - (1 - eOut(P(lt, 0.7, 1.5))) * 50, 480, { size: fit(meta.title, 120, zh() ? 1500 : 1080, 800), weight: 800, glow: 20, glowC: 'rgba(139,141,252,0.5)' });
   txt(zh() ? meta.en.toUpperCase() : meta.series, 122, 536, { size: 28, weight: 700, f: DISP, color: COL.mute, ls: 8, a: eOut(P(lt, 1.1, 1.8)) });
   if (meta.quest) txt(meta.quest, 120, 628, { size: 40, weight: 700, color: COL.amber, a: eOut(P(lt, 1.6, 2.3)) });
   x.restore();

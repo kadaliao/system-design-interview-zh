@@ -1,0 +1,50 @@
+[
+ {
+  "id": "title",
+  "text": "Lesson seven: partitioning. Data keeps growing until one database can't hold it. Our goal: split the data up, and avoid moving everything when we add a machine."
+ },
+ {
+  "id": "split",
+  "text": "Scaling up one database has a ceiling, and data is still growing. So we partition, also called sharding: each shard stores only its own part. Don't confuse this with replication from lesson six. Replication puts the same data on many machines, to survive failures. Partitioning puts different data on each, to add capacity."
+ },
+ {
+  "id": "key",
+  "text": "The shard key decides where data goes, say, split by user ID. One person's data lands on one shard, so a lookup asks just one shard. The key should also spread data evenly. The simplest routing: hash the key, modulo the shard count. Say the hash is seventeen. Divided by four, that leaves one, so it goes to shard one. While the shard count is fixed, this works."
+ },
+ {
+  "id": "rehash",
+  "text": "The trouble starts when you scale out. Add one shard, and N goes from four to five. Seventeen divided by five leaves two, so it has to move to shard two, even though shard one is fine. Most of the data changes places. Every expansion is a mass migration, and the moving traffic can overwhelm the backend."
+ },
+ {
+  "id": "ring",
+  "text": "A different idea: consistent hashing. Lay the hash space out as a line. Join the two ends, and you have a hash ring. Each node hashes its IP or name, and lands on the ring. The ring is only a number space: in practice, a sorted table of nodes."
+ },
+ {
+  "id": "lookup",
+  "text": "To find an owner, the key lands on the ring too. Walk clockwise, and the first node you meet owns it. Look at key ninety. The closest node is S3, at eighty. But we only walk clockwise, so it crosses zero and belongs to S1."
+ },
+ {
+  "id": "add",
+  "text": "Now add S4, at position sixty-five. Look counterclockwise for its predecessor, S2 at fifty. Only the stretch from fifty to sixty-five changes owners: key sixty moves from S3 to S4, and nothing else moves. Scaling in is similar: remove S2, and its whole stretch goes to the next node clockwise. To find the owner, go clockwise. To find the affected range, check the predecessor."
+ },
+ {
+  "id": "vnode",
+  "text": "The ring has a catch. Positions are hashed, so the gaps are uneven. These three are bunched together. S1 owns more than half the ring, and load tilts with it. The fix is virtual nodes: each machine takes many positions on the ring. Big ranges are cut into small pieces, and the skew evens out. Give bigger machines more positions. But not too many: the routing table grows."
+ },
+ {
+  "id": "hot",
+  "text": "One last problem: the celebrity hotspot. A flood of requests wants the same user ID, and it all lands on one node. Adding nodes or virtual nodes won't help: one key has one home. For repeated reads, copy it into several caches. For a popular counter, split it into sub-counters. You can also give the celebrity a dedicated shard."
+ },
+ {
+  "id": "migrate",
+  "text": "The ring only tells you which data should move. A real migration copies first, throttled all the way, then verifies, and finally switches the routing. Every client's node table must match too. Otherwise the same key gets sent to different machines."
+ },
+ {
+  "id": "cost",
+  "text": "Partitioning has a cost. Query by user ID, and you ask one shard. Find users by city, and you ask every shard. Cross-shard joins are hard, so we often denormalize: one table holds the needed fields. One operation that changes two shards is a distributed transaction: lesson thirteen. So don't rush to split. Start with a single database, replicas and caching. When they can't keep up, split."
+ },
+ {
+  "id": "end",
+  "text": "To sum up. One: the shard key decides where data goes. Two: scaling out moves only a small slice, with consistent hashing and virtual nodes. Three: handle hotspots separately, because more shards can't split a single key. Next lesson: consistency and quorums."
+ }
+]

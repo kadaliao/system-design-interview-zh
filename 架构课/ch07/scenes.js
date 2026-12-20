@@ -223,7 +223,7 @@ function standBit(r, p, lt, i, col = PAL.cyan, ei = 0.4) {
 // ───────── 场景 ─────────
 export const scenes = {
   title: {
-    mood: 'title',
+    mood: 'title', portrait: { view: { cx: 430 } },
     build(K) {
       const W = ringWorld(K);
       const S = [node(K.root, 'S1', 20), node(K.root, 'S2', 50), node(K.root, 'S3', 80)];
@@ -298,7 +298,7 @@ export const scenes = {
 
   // ───────── 分片键 + 取余路由（ch05 mod） ─────────
   key: {
-    mood: 'calm', stage: '朴素做法 · 分片键取余',
+    mood: 'calm', stage: '朴素做法 · 分片键取余', portrait: { view: { w: 1200, cx: 560 } },
     build(K) {
       const D = dock(K);
       const T = { key: K.say('由分片键决定'), user: K.say('按用户 ID 分'), same: K.say('同一个人的数据落在同一片'), one: K.say('查一个人只问一片'), even: K.say('分得均匀'), a: K.say('算出哈希值'), h17: K.say('比如哈希值十七'), calc: K.say('除以四余一'), go: K.say('放进一号分片', -0.2), fix: K.say('分片数不变') };
@@ -340,7 +340,7 @@ export const scenes = {
 
   // ───────── 首领：取余大搬家（ch05 rehash） ─────────
   rehash: {
-    mood: 'action', stage: '问题 · 取余大搬家',
+    mood: 'action', stage: '问题 · 取余大搬家', portrait: { view: { w: 1200, cx: 560 } },
     build(K) {
       const D = dock(K);
       const T = { n: K.say('加一个分片'), n5: K.say('N 从四变成五'), h17: K.say('十七除以五余二'), h17m: K.say('它得搬去二号'), ok: K.say('哪怕一号好好的'), most: K.say('大多数数据都换了位置'), whole: K.say('就是一次大搬家'), peak: K.say('搬迁的流量') };
@@ -640,7 +640,7 @@ export const scenes = {
 
   // ───────── 首领：名人热点（ch05 hot + ch01 celeb 的名人） ─────────
   hot: {
-    mood: 'action', stage: '问题 · 名人热点',
+    mood: 'action', stage: '问题 · 名人热点', portrait: { view: { w: 1230, cx: 575 } },
     build(K) {
       const W = ringWorld(K, { machine: false });
       const PT = [[-2.1, 1.5], [2.1, 1.5], [0, -2.1]];
@@ -727,7 +727,7 @@ export const scenes = {
 
   // ───────── 落地：迁移四步 + 节点表一致（ch05 deploy） ─────────
   migrate: {
-    mood: 'calm', stage: '落地 · 数据怎么搬',
+    mood: 'calm', stage: '落地 · 数据怎么搬', portrait: { view: { w: 1150, cx: 500 } },
     build(K) {
       const W = ringWorld(K, { machine: false });
       const S = [node(K.root, 'S1', 20), node(K.root, 'S2', 50), node(K.root, 'S3', 80), node(K.root, 'S4', 65)];

@@ -196,7 +196,7 @@ export const scenes = {
 
   // ───────── 问题：一台台登录去看 ─────────
   blind: {
-    mood: 'calm', stage: '问题 · 出事了才去看',
+    mood: 'calm', stage: '问题 · 出事了才去看', portrait: { view: { w: 1080 } },
     build(K) {
       const R = K.root;
       place(R, island({ r: 17, seed: 21, tiles: true }), 0, 0, 0);
@@ -504,7 +504,7 @@ export const scenes = {
 
   // ───────── 队列缓冲 ─────────
   queue: {
-    mood: 'action', stage: '存得住 · 队列缓冲',
+    mood: 'action', stage: '存得住 · 队列缓冲', portrait: { view: { w: 1150 } },
     build(K) {
       place(K.root, island({ r: 16, seed: 51, tiles: true }), 0, 0, 0);
       const col = place(K.root, radar(PAL.cyan), -12.5, Y, 0); col.aim(Math.PI / 2);

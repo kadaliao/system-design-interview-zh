@@ -343,7 +343,7 @@ export const scenes = {
 
   // ───────── 索引为什么快：排好序，跳过去，读一小段 ─────────
   index: {
-    mood: 'calm', stage: '原理 · 索引为什么快',
+    mood: 'calm', stage: '原理 · 索引为什么快', portrait: { view: { w: 1040 } },
     build(K) {
       const R = K.root; board(R, { w: 32, d: 15, kind: 'plain', seed: 9 });
       const VALS = [3.9, 4.7, 3.2, 4.1, 4.5, 3.6, 4.8, 3.0, 4.3, 4.6, 3.4, 4.0, 3.8, 4.2], X = (i) => -13.65 + i * 2.1, ZT = -4.0, ZI = 3.0;
@@ -454,7 +454,7 @@ export const scenes = {
 
   // ───────── 二维变一维：Geohash 逐位二分 ─────────
   encode: {
-    mood: 'action', stage: '做法 · Geohash',
+    mood: 'action', stage: '做法 · Geohash', portrait: { view: { w: 1140 } },
     build(K) {
       board(K.root, { w: 24, d: 12, kind: 'world', seed: 7, r: 15, tint: 0xb4c0f4 });
       const X = (lon) => -12 + 24 * (lon + 180) / 360, Z = (lat) => -6 + 12 * (90 - lat) / 180;
@@ -863,7 +863,7 @@ export const scenes = {
 
   // ───────── 代价：占空间、要维护、会滞后 ─────────
   cost: {
-    mood: 'calm', stage: '代价 · 索引是多存的一份',
+    mood: 'calm', stage: '代价 · 索引是多存的一份', portrait: { view: { w: 1040 } },
     build(K) {
       const R = K.root, GX = [-22, -8, 7, 22.5];
       place(R, island({ r: 6, seed: 61, tiles: true }), GX[0], 0, 0);
@@ -916,7 +916,7 @@ export const scenes = {
 
   // ───────── 取舍：按查询选索引 ─────────
   choose: {
-    mood: 'calm', stage: '取舍 · 按查询选索引',
+    mood: 'calm', stage: '取舍 · 按查询选索引', portrait: { view: { w: 1130 } },
     build(K) {
       const R = K.root, PX = [-12.6, -4.2, 4.2, 12.6], PZ = -1.2, PY = Y + 0.4;
       place(R, island({ r: 19, seed: 81, tiles: true }), 0, 0, 0);

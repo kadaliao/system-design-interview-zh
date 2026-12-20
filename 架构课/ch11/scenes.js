@@ -199,7 +199,7 @@ export const scenes = {
 
   // ───────── 首领：抢最后一间房（ch22 race） ─────────
   race: {
-    mood: 'action', stage: '问题 · 抢最后一间房',
+    mood: 'action', stage: '问题 · 抢最后一间房', portrait: { view: { w: 1120 } },
     build(K) {
       const st = lastRoom(K.root);
       const boom = place(K.root, burst({ color: PAL.red, n: 30, spread: 3, up: 3 }), 0, Y + 2.5, -0.5);
@@ -239,7 +239,7 @@ export const scenes = {
 
   // ───────── 放慢时间：空当（新做） ─────────
   gap: {
-    mood: 'calm', stage: '慢动作 · 空当里发生了什么',
+    mood: 'calm', stage: '慢动作 · 空当里发生了什么', portrait: { view: { w: 1200 } },
     build(K) {
       const R = K.root;
       place(R, island({ r: 15, seed: 63, tiles: true }), 0, 0, 0);
@@ -558,7 +558,7 @@ export const scenes = {
 
   // ───────── 连住三晚：同成同败（ch22 multi） ─────────
   multi: {
-    mood: 'action', stage: '换个场景 · 连住三晚',
+    mood: 'action', stage: '换个场景 · 连住三晚', portrait: { view: { w: 1120, cx: 580 } },
     build(K) {
       const R = K.root, xs = [-6, 0, 6];
       place(R, island({ r: 15, seed: 63, tiles: true }), 0, 0, 0);

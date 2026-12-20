@@ -419,7 +419,7 @@ export const scenes = {
 
   // ───────── 雪花算法：位分配 + 为什么不重复 ─────────
   bits: {
-    mood: 'calm', stage: '中间路线 · 雪花算法',
+    mood: 'calm', stage: '中间路线 · 雪花算法', portrait: { view: { w: 1220 }, hud: [1320, 610, 1870, 860] },
     build(K) {
       const R = K.root;
       place(R, island({ r: 16, seed: 21, tiles: true }), 0, 0, -1);
@@ -473,7 +473,7 @@ export const scenes = {
 
   // ───────── 首领：时钟回拨 ─────────
   clock: {
-    mood: 'action', stage: '问题 · 时钟回拨',
+    mood: 'action', stage: '问题 · 时钟回拨', portrait: { view: { w: 1100 }, hud: [1320, 320, 1870, 660] },
     build(K) {
       place(K.root, island({ r: 15, seed: 33, top: BOSS_TOP }), 0, 0, 0);
       const MS = [997, 998, 999, 1000, 1001, 1002], mx = (ms) => (ms - 999.5) * 3.3;

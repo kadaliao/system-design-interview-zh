@@ -1,0 +1,50 @@
+[
+ {
+  "id": "title",
+  "text": "Lesson nine: storage engines and durability. The database says your write succeeded. Is it really saved? Our goal: lose nothing when the power, a disk, or a rack fails."
+ },
+ {
+  "id": "ack",
+  "text": "You write an order, and the database answers: success. But it may still be only in memory. Cut the power, and a confirmed write is simply gone. Even once it's on disk, disks fail too. So a successful write needs two things. First, get it onto disk, against power cuts. Then keep more copies, against dead disks."
+ },
+ {
+  "id": "inplace",
+  "text": "Start with power cuts. The obvious way: find the original spot and change it in place. Two problems. First, it's slow. Data is scattered: one seek on a hard disk takes about ten milliseconds. Second, it's dangerous. If power fails halfway, the old value is gone, and the new one is incomplete."
+ },
+ {
+  "id": "log",
+  "text": "Instead, only append. Every change goes at the end of a commit log. Sequential writes are fast: no seeking. After a power cut, memory is empty. On restart, replay the log, and the data is back. Is the last record half written? Its checksum fails: drop it. But it only counts once it's flushed to disk. In the system cache, it can still be lost."
+ },
+ {
+  "id": "write",
+  "text": "A log is easy to write, but hard to search. So memory also holds a sorted memtable. A write is first appended to the log on disk, then enters the memtable, and can be acknowledged. When the memtable fills up, it is flushed as an SSTable: sorted by key, and never modified. This structure is called an LSM tree. All its disk writes are sequential."
+ },
+ {
+  "id": "read",
+  "text": "Fast writes mean reads check more places. Check the memtable first. On a miss, go through the SSTables, newest to oldest. Each file has a Bloom filter. A zero means the key is definitely not there, so skip it. All ones only means maybe. You still must read the file, because false positives happen."
+ },
+ {
+  "id": "cost",
+  "text": "That is the LSM trade-off: fast writes, slow reads. Files pile up, and one key leaves several versions. So compaction keeps running, merging files into one and keeping only the latest version. It also costs disk and CPU. For heavy writes, choose LSM. If you mostly read and need low latency, a B-tree that updates in place often fits better."
+ },
+ {
+  "id": "blob",
+  "text": "A different case: storing masses of images. Keep big chunks of bytes out of the database. Metadata is just a small label: name and object ID. The actual bytes go into the data store, fetched by ID. Small objects are appended to a multi-gigabyte file: append-only again. A local index records offset and size, so a read jumps straight there."
+ },
+ {
+  "id": "ec",
+  "text": "Part two: what if a disk fails? The simplest answer is three full copies. Erasure coding saves space. Cut the object into eight data chunks, then compute four parity chunks. That's eight plus four. Lose four at once? Any eight that remain can rebuild the object."
+ },
+ {
+  "id": "rack",
+  "text": "Worse, a rack loses power. Losing four chunks is fine. But if five share one rack, one power cut takes all five. Only seven are left: the object can't be recovered. The fix: spread the twelve across racks and data centers, so one failure takes at most four. The same goes for replicas: never all in one rack."
+ },
+ {
+  "id": "compare",
+  "text": "Three replicas take three times the space; eight plus four, only one and a half. The price is computation. Writes compute parity, reads gather eight chunks from many nodes, and a lost chunk takes eight reads to rebuild. If latency matters, use three replicas. For huge data where cost matters, use erasure coding."
+ },
+ {
+  "id": "end",
+  "text": "To sum up. One: flush to disk before you acknowledge. Two: nothing is free. Fast writes slow the reads, and saving space costs computation. Three: spread copies out, so one failure can't take too many. Next lesson: unique IDs and ordering."
+ }
+]

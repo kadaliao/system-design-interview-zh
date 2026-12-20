@@ -144,7 +144,7 @@ export const scenes = {
 
   // ───────── 新做：一个库里一个本地事务就够；分片之后管不到隔壁 ─────────
   local: {
-    mood: 'calm', stage: '问题 · 一笔转账，两次写入',
+    mood: 'calm', stage: '问题 · 一笔转账，两次写入', portrait: { view: { w: 1200, cx: 580 } },
     build(K) {
       const R = K.root, gA = new THREE.Group(), gC = new THREE.Group(); R.add(gA, gC);
       const A = vaultIsle(gA, 0, 0, '账户 A', { seed: 4 }), C = vaultIsle(gC, 0, 0, '账户 C', { seed: 9, color: PAL.cyan });
@@ -185,7 +185,7 @@ export const scenes = {
 
   // ───────── 朴素做法 → 首领：消失的一美元（ch27 atomic，加「先加后扣」） ─────────
   atomic: {
-    mood: 'action', stage: '朴素做法 · 先扣，再加',
+    mood: 'action', stage: '朴素做法 · 先扣，再加', portrait: { view: { w: 1200, cx: 630 } },
     build(K) {
       const w = wallet(K.root, { coord: false });
       const cn = place(K.root, coin()), cn2 = place(K.root, coin());
@@ -242,7 +242,7 @@ export const scenes = {
 
   // ───────── 武器一：两阶段提交（ch27 twopc 第一轮，加「中止」） ─────────
   twopc: {
-    mood: 'action', stage: '办法一 · 两阶段提交',
+    mood: 'action', stage: '办法一 · 两阶段提交', portrait: { view: { w: 1200, cx: 630 } },
     build(K) {
       const R = K.root, w = wallet(R);
       const locks = [AX, CX].map((x) => place(R, padlock(1.0), x, Y + 2.2, 2.2));
@@ -285,7 +285,7 @@ export const scenes = {
 
   // ───────── 2PC 的代价：持锁、阻塞、协调者单点（ch27 twopc 第二轮，加恢复） ─────────
   block: {
-    mood: 'action', stage: '代价 · 抱着锁干等',
+    mood: 'action', stage: '代价 · 抱着锁干等', portrait: { view: { w: 1200, cx: 630 } },
     build(K) {
       const R = K.root, w = wallet(R);
       const locks = [AX, CX].map((x) => place(R, padlock(1.1), x, Y + 2.2, 2.2));
@@ -327,7 +327,7 @@ export const scenes = {
 
   // ───────── 武器二：TCC（ch27 tcc） ─────────
   tcc: {
-    mood: 'action', stage: '办法二 · TCC',
+    mood: 'action', stage: '办法二 · TCC', portrait: { view: { w: 1200, cx: 630 } },
     build(K) {
       const R = K.root, w = wallet(R);
       const cp = place(R, capsule(1.5)), cpl = tag(R, '转账号 T-01', 'warn', 0.58);
@@ -370,7 +370,7 @@ export const scenes = {
 
   // ───────── 新做：中间状态 + 状态表 → 击败首领；乱序 ─────────
   gap: {
-    mood: 'action', stage: '解法 · 给在途的钱记账',
+    mood: 'action', stage: '解法 · 给在途的钱记账', portrait: { view: { w: 1200, cx: 630 } },
     build(K) {
       const R = K.root, w = wallet(R);
       const cp = place(R, capsule(1.5)), cpl = tag(R, '在途 $1 · T-01', 'warn', 0.62);
@@ -424,7 +424,7 @@ export const scenes = {
 
   // ───────── 武器三：Saga（换成订酒店的三步） ─────────
   saga: {
-    mood: 'action', stage: '办法三 · Saga',
+    mood: 'action', stage: '办法三 · Saga', portrait: { view: { w: 1200, cx: 630 } },
     build(K) {
       const R = K.root, h = hotelLine(R);
       const rn = place(R, bit({ color: PAL.cyan, scale: 1.3 }));
@@ -467,7 +467,7 @@ export const scenes = {
 
   // ───────── 新做：中间状态看得见；协同式与编排式 ─────────
   visible: {
-    mood: 'calm', stage: '代价 · 中间状态看得见',
+    mood: 'calm', stage: '代价 · 中间状态看得见', portrait: { view: { w: 1200, cx: 630 } },
     build(K) {
       const R = K.root, h = hotelLine(R);
       const kg = new THREE.Group(); R.add(kg); place(kg, island({ r: 4.4, seed: 21, top: 0x3b4f72, deco: false }), 0, 0.4, -13);
@@ -516,7 +516,7 @@ export const scenes = {
 
   // ───────── 新做：每一步都会重试 → 幂等；补偿失败 → 告警、人工 ─────────
   retry: {
-    mood: 'action', stage: '做法 · 每一步都幂等',
+    mood: 'action', stage: '做法 · 每一步都幂等', portrait: { view: { w: 1200, cx: 630 } },
     build(K) {
       const R = K.root, w = wallet(R), mk = (t, c, st) => ({ p: place(R, packet(c, 0.65)), l: tag(R, t, st, 0.56) });
       const s1 = mk('C 加一', PAL.cyan, 'info'), r1 = { p: place(R, packet(PAL.lime, 0.6)) }, s2 = mk('再发：C 加一', PAL.cyan, 'info'), s3 = mk('T-01：C 加一', PAL.cyan, 'warn'), r3 = mk('上次的结果：已加', PAL.lime, 'ok');
@@ -562,7 +562,7 @@ export const scenes = {
 
   // ───────── 新做：怎么选；最好是别跨分片 ─────────
   choose: {
-    mood: 'calm', stage: '取舍 · 怎么选',
+    mood: 'calm', stage: '取舍 · 怎么选', portrait: { view: { w: 1200, cx: 630 } },
     build(K) {
       const R = K.root; place(R, island({ r: 15.5, seed: 91, tiles: true }), 0, 0, 0);
       const X = [-7.4, 0, 7.4], Z = -4, cols = [PAL.amber, PAL.cyan, PAL.pink];

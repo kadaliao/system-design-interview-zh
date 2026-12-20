@@ -1,0 +1,50 @@
+[
+ {
+  "id": "title",
+  "text": "Lesson eight: consistency and quorums. The same data has several copies, some newer than others. Our goal: know which to trust."
+ },
+ {
+  "id": "why",
+  "text": "Take a key-value store: each key has three copies. With no leader, a coordinator writes to all three. Write x equals one, wait for one acknowledgment, and call it a success. Fast, but the next read may ask C, still behind, and get zero. Wait for all three? Then if one machine fails, writes get stuck."
+ },
+ {
+  "id": "cap",
+  "text": "Now the network breaks. C loses touch with A and B. You must pick one. Choose consistency: C refuses to serve old data. Choose availability: both sides keep reading and writing, and may return old values. When the network recovers, they sync. That is the CAP theorem."
+ },
+ {
+  "id": "quorum",
+  "text": "N is the replica count, W the acknowledgments a write needs, and R the replies a read needs. Say N is three, and both are two. Writes reach A and B; reads ask B and C. At least one has the new value, and comparing versions finds it. That is W plus R greater than N."
+ },
+ {
+  "id": "tune",
+  "text": "W three, R one: reads are fast, but one failure blocks writes. W one, R three: writes are fast, but one failure blocks reads. Both two: with one machine down, both still work. Both one: fastest, but the two sides may not meet, so you may miss the latest."
+ },
+ {
+  "id": "regress",
+  "text": "One problem remains: reads can go backward. A write sets x to one, but reaches only A, short of two acknowledgments. Read one asks A and B, and gets one. Then read two asks B and C, and sees only zero. Both reads waited for two, yet the data went backward. Overlap only covers finished writes."
+ },
+ {
+  "id": "repair",
+  "text": "The fix is read repair. Read one sees the new value, first writes it back to B, so two replicas have it, and only then returns. Now read two finds it, whichever two it asks. Reads no longer go backward. But ordering concurrent writes and changing members still need a full protocol. W plus R greater than N is not linearizability."
+ },
+ {
+  "id": "vclock",
+  "text": "In an outage, both sides may accept changes. A name starts as Amy Lee. A changes it to Emma Lee, while B changes it to Amy Reed. The network recovers. Which do we trust? Give every version a vector clock: whoever changes it adds one to its own entry. One copy is A two, B one. The other is A one, B two."
+ },
+ {
+  "id": "merge",
+  "text": "If every entry in one version is no greater than the other's, it's an ancestor, safe to overwrite. These two are each ahead in one: a conflict, so keep both. A vector clock only detects conflicts. Let the user decide: say, Emma Lee. Take the maximum per entry, then A adds one: A three, B two."
+ },
+ {
+  "id": "merkle",
+  "text": "Some data is rarely read, so read repair misses it. Background anti-entropy compares replicas and fills the gaps. Comparing everything costs too much, so use a Merkle tree. Divide keys into buckets, hash each one, and combine them up to the root. Compare roots first. If they match, done. If not, go down level by level, find the bucket that differs, and sync only that."
+ },
+ {
+  "id": "choose",
+  "text": "Deducting a balance: an old value means overcharging, so choose strong consistency. The cost: waiting for more replicas, and errors during an outage. Like counts: a few seconds late is fine, so choose eventual consistency. While syncing continues, replicas will align. It's fast and stays available. Don't label the whole system. Choose per operation."
+ },
+ {
+  "id": "end",
+  "text": "To sum up. One: reads and writes must overlap to meet new values. Two: overlap is not enough: write back first. Three: choose consistency per operation. Next lesson: storage engines and durability."
+ }
+]

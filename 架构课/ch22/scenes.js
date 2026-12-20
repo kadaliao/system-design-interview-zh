@@ -242,7 +242,7 @@ export const scenes = {
 
   // ───────── 第一步：问清楚（ch03 ask） ─────────
   ask: {
-    mood: 'action', stage: '第一步 · 问清楚',
+    mood: 'action', stage: '第一步 · 问清楚', portrait: { view: { w: 1200 } },
     build(K) {
       place(K.root, island({ r: 15, seed: 5, tiles: true, top: 0x2a4a64 }), 0, 0, 0);
       const pl = place(K.root, bit({ color: PAL.cyan, scale: 1.3 })), pm = place(K.root, biz(1.6));
@@ -303,7 +303,7 @@ export const scenes = {
 
   // ───────── 第二步：写下假设（ch03 assume，改成设计文档） ─────────
   assume: {
-    mood: 'calm', stage: '第二步 · 写下假设',
+    mood: 'calm', stage: '第二步 · 写下假设', portrait: { view: { w: 1640, cx: 500, cy: 660 } },
     build(K) {
       place(K.root, island({ r: 14, seed: 12, tiles: true, top: 0x2a4a64 }), 0, 0, 0);
       const bd = new THREE.Group(); place(K.root, bd, 0, Y, -1.5);
@@ -331,7 +331,7 @@ export const scenes = {
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d)), cz = lerp(27.5, 25, p), FOV = 38;
       K.cam.set([lerp(-2.5, 1.5, p), lerp(9.5, 8.8, p), cz], [lerp(0.2, 0.6, p), Y + 4.1, -1], FOV); K.fx.dof(0.5, 0.32, 1.6);
-      const ppu = 540 / (Math.tan(FOV * Math.PI / 360) * (cz + 1.2)); // 文档板处：每世界单位多少像素
+      const ppu = 540 / (Math.tan(FOV * Math.PI / 360) * (cz + 1.2)) * (K.U.PORTRAIT ? 1640 / 1920 / 1.2 : 1); // 竖屏：取景宽 1640、名牌放大 1.2 倍； 文档板处：每世界单位多少像素
       let penAt = null;
       for (const r of s.R) {
         const k = P(lt, r.t0, r.t0 + r.f), n = Math.ceil(r.t.length * k), t = r.t.slice(0, n), w = textPx(t, r.size) / ppu;
@@ -348,7 +348,7 @@ export const scenes = {
 
   // ───────── 第三步：估算（柱高严格按比例） ─────────
   estimate: {
-    mood: 'action', stage: '第三步 · 估算',
+    mood: 'action', stage: '第三步 · 估算', portrait: { view: { w: 1080 } },
     build(K) {
       place(K.root, island({ r: 16.5, seed: 31, tiles: true, top: 0x2a4a64 }), 0, 0, 0);
       place(K.root, slab(6.6, 5.6, PAL.cyan, 0.3), -11, Y, 0.6);
@@ -575,7 +575,7 @@ export const scenes = {
 
   // ───────── 第七步：取舍与升级条件 ─────────
   evolve: {
-    mood: 'calm', stage: '第七步 · 代价与升级条件',
+    mood: 'calm', stage: '第七步 · 代价与升级条件', portrait: { view: { w: 1130 } },
     build(K) {
       const M = [-8, 1], IA = [11.5, -7.5], IB = [11.5, 7];
       place(K.root, island({ r: 10, seed: 14, tiles: true, top: 0x2a4a64, deco: false }), M[0], 0, M[1]);
@@ -624,7 +624,7 @@ export const scenes = {
 
   // ───────── 第八步：怎么坏、怎么发现、怎么恢复 ─────────
   fail: {
-    mood: 'action', stage: '第八步 · 想好怎么坏',
+    mood: 'action', stage: '第八步 · 想好怎么坏', portrait: { view: { w: 1200 } },
     build(K) {
       const S = site(K), mon = place(K.root, monitor(), 5.2, Y, -8.4);
       const pj = place(K.root, packet(PAL.amber, 0.6)), fx = place(K.root, burst({ color: PAL.red, n: 26, spread: 2.4, up: 2 }), WK[1][0], Y + 1, WK[1][1]), fc = place(K.root, burst({ color: PAL.red, n: 26, spread: 2.4, up: 2, seed: 8 }), N.cache[0], Y + 1.5, N.cache[1]);

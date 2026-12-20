@@ -156,7 +156,7 @@ function animArch(s, lt) {
 // ───────── 场景 ─────────
 export const scenes = {
   title: {
-    mood: 'title',
+    mood: 'title', portrait: { view: { w: 1130, cx: 350 } },
     build(K) { return { A: archipelago(K.root) }; },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d)), a = lerp(0.35, 0.8, p);
@@ -168,7 +168,7 @@ export const scenes = {
 
   // ───────── 问题：说了「成功」，真的存住了吗（新做） ─────────
   ack: {
-    mood: 'action', stage: '问题 · 写成功，存住了吗',
+    mood: 'action', stage: '问题 · 写成功，存住了吗', portrait: { view: { w: 1180, cx: 525 } },
     build(K) {
       const R = K.root;
       place(R, island({ r: 13.5, seed: 12, tiles: true }), 0, 0, 0);
@@ -342,7 +342,7 @@ export const scenes = {
 
   // ───────── LSM 写路径（ch06 lsm 的机制，布景重做） ─────────
   write: {
-    mood: 'action', stage: '做法 · LSM 的写路径',
+    mood: 'action', stage: '做法 · LSM 的写路径', portrait: { view: { w: 1080 } },
     build(K) {
       const R = K.root;
       place(R, island({ r: 15, seed: 31, tiles: true }), 0, 0, 0);
@@ -393,7 +393,7 @@ export const scenes = {
 
   // ───────── LSM 读路径 + 布隆过滤器 ─────────
   read: {
-    mood: 'action', stage: '代价 · 读要多跑几处',
+    mood: 'action', stage: '代价 · 读要多跑几处', portrait: { view: { w: 1100 } },
     build(K) {
       const R = K.root;
       place(R, island({ r: 16, seed: 35, tiles: true }), 0, 0, 0);
@@ -445,7 +445,7 @@ export const scenes = {
 
   // ───────── 取舍：合并与选型（新做） ─────────
   cost: {
-    mood: 'calm', stage: '取舍 · 写快，还是读快',
+    mood: 'calm', stage: '取舍 · 写快，还是读快', portrait: { view: { w: 1180 } },
     build(K) {
       const R = K.root;
       const A = new THREE.Group(); R.add(A);
@@ -499,7 +499,7 @@ export const scenes = {
 
   // ───────── 元数据和字节分开；小对象追加进大文件（ch24 split + store） ─────────
   blob: {
-    mood: 'calm', stage: '换个场景 · 海量图片',
+    mood: 'calm', stage: '换个场景 · 海量图片', portrait: { view: { w: 1120, cx: 525 } },
     build(K) {
       const R = K.root;
       place(R, island({ r: 15.5, seed: 61, tiles: true }), 0, 0, 0);

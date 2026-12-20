@@ -50,23 +50,33 @@ const hudBoxes = new Map();
 function hudBox(si, lt = 0) {
   const b = built[si], sc = TL.scenes[si], ov = b?.def.portrait?.hud; let box = null;
   if (typeof ov === 'function') { const o = ov(b.state, lt); return { x0: o[0], y0: o[1], x1: o[2], y1: o[3] }; } // 同一张卡先后出现在不同位置：按时刻给范围
-  if (hudBoxes.has(si)) return hudBoxes.get(si);
+  if (hudBoxes.has(si)) return pickBox(hudBoxes.get(si), lt);
   if (ov) box = ov === 'none' ? null : { x0: ov[0], y0: ov[1], x1: ov[2], y1: ov[3] };
   else if (b?.def.hud) {
-    const sw = SM.width, sh = SM.height; let x0 = sw, y0 = sh, x1 = -1, y1 = -1;
+    const sw = SM.width, sh = SM.height, segs = []; let x0 = sw, y0 = sh, x1 = -1, y1 = -1, cur = null;
+    const out = (x0, y0, x1, y1) => ({ x0: Math.max(0, x0 * 4 - 10), y0: Math.max(0, y0 * 4 - 10), x1: Math.min(U.W, x1 * 4 + 14), y1: Math.min(U.H, y1 * 4 + 14) });
     const prev = hud.useCtx(smx);
     for (let lt = 0; lt < sc.dur; lt += 0.25) {
       smx.setTransform(1, 0, 0, 1, 0, 0); smx.clearRect(0, 0, sw, sh); smx.globalAlpha = 1; smx.setTransform(0.25, 0, 0, 0.25, 0, 0);
       // 采样只为求范围：某个时刻 update/hud 抛错就跳过这一刻（真正渲染到这一帧时照常报错）
       try { world.fx.reset(); b.def.update?.(b.state, lt, sc.dur, b.K, sc.start + lt); smx.save(); b.def.hud(b.state, lt, sc.dur, hudP, b.K); } catch (e) { console.warn('[portrait sample]', sc.id, lt, e.message); } finally { smx.restore(); }
-      const d = smx.getImageData(0, 0, sw, sh).data;
-      for (let yy = 0; yy < sh; yy++) for (let xx = 0, o = yy * sw * 4 + 3; xx < sw; xx++, o += 4) if (d[o] > 40) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+      const d = smx.getImageData(0, 0, sw, sh).data; let a0 = sw, b0 = sh, a1 = -1, b1 = -1;
+      for (let yy = 0; yy < sh; yy++) for (let xx = 0, o = yy * sw * 4 + 3; xx < sw; xx++, o += 4) if (d[o] > 40) { if (xx < a0) a0 = xx; if (xx > a1) a1 = xx; if (yy < b0) b0 = yy; if (yy > b1) b1 = yy; }
+      // 教学模式：中间有空档的卡片各算各的范围，不互相拖小
+      if (a1 < 0) { cur = null; continue; }
+      if (!cur) segs.push(cur = { t0: lt, x0: sw, y0: sh, x1: -1, y1: -1 });
+      cur.t1 = lt; cur.x0 = Math.min(cur.x0, a0); cur.y0 = Math.min(cur.y0, b0); cur.x1 = Math.max(cur.x1, a1); cur.y1 = Math.max(cur.y1, b1);
+      x0 = Math.min(x0, a0); y0 = Math.min(y0, b0); x1 = Math.max(x1, a1); y1 = Math.max(y1, b1);
     }
     hud.useCtx(prev);
-    if (x1 >= 0) box = { x0: Math.max(0, x0 * 4 - 10), y0: Math.max(0, y0 * 4 - 10), x1: Math.min(U.W, x1 * 4 + 14), y1: Math.min(U.H, y1 * 4 + 14) };
+    if (x1 >= 0) box = LES ? segs.map((g) => ({ t0: g.t0, t1: g.t1, ...out(g.x0, g.y0, g.x1, g.y1) })) : out(x0, y0, x1, y1);
   }
-  hudBoxes.set(si, box); return box;
+  hudBoxes.set(si, box); return pickBox(box, lt);
 }
+/** 离当前时刻最近的一段（采样间隔之间的淡入淡出也落在该段里） */
+function pickBox(box, lt) { if (!Array.isArray(box)) return box; const far = (g) => Math.max(g.t0 - lt, lt - g.t1, 0); return box.reduce((m, g) => (far(g) < far(m) ? g : m)); }
+/** 竖屏诊断：各场景信息卡的缩放倍数 */
+window.hudScales = () => TL.scenes.map((sc, i) => { hudBox(i); const b = hudBoxes.get(i); return [sc.id, (b ? [b].flat() : []).map((g) => [+(g.t0 ?? 0).toFixed(1), +Math.min(1.4, (hud.PL.zone.x1 - hud.PL.zone.x0) / (g.x1 - g.x0), (hud.PL.zone.y1 - hud.PL.zone.y0) / (g.y1 - g.y0)).toFixed(2), [g.x0, g.y0, g.x1, g.y1]])]; });
 function sceneHudPortrait(si, b, lt, sc) {
   const box = hudBox(si, lt); overText = null; if (!box) return;
   const Z = hud.PL.zone, bw = box.x1 - box.x0, bh = box.y1 - box.y0, k = Math.min(1.4, (Z.x1 - Z.x0) / bw, (Z.y1 - Z.y0) / bh);
