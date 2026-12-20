@@ -1,4 +1,4 @@
-"""架构课 · 教学模式的混音：旁白 + 安静的氛围底乐 + 少量柔和提示音（代码合成，确定性）。
+"""两个系列共用的混音：旁白 + 安静的氛围底乐 + 少量柔和提示音（代码合成，确定性）。
 usage: .venv/bin/python tools/audio_lesson.py <章> [zh|en] [--style pad|piano] [--fx none|light|rich] [--out 文件.wav]
 读 build/timeline.json、build/cues.json、build/audio/vo-*.wav → build/audio/mix.wav（48k 立体声，-16 LUFS）
 底乐比旁白低约 18 dB；和弦只在换节时和节内缓慢更替。
@@ -81,7 +81,8 @@ def swell(t0):  # 换节：一口很轻的气声推进去，落在新和弦上
 def up(m): return m + 12 if m < 60 else m
 ev = [(0, s['start'], 'scene') for s in sc[1:]] if fxm != 'none' else []
 for c in CU['cues']:
-    k = {'warn': (1, 'warn'), 'star': (1, 'star'), 'chime': (2, 'point')}.get(c['name']) or (fxm == 'rich' and {'impact': (3, 'low'), 'deny': (3, 'low'), 'pass': (4, 'tap'), 'lock': (4, 'tap'), 'shield': (4, 'tap'), 'rise': (4, 'tap'), 'select': (5, 'tap'), 'pop': (5, 'tap')}.get(c['name']))
+    k = {'warn': (1, 'warn'), 'star': (1, 'star'), 'chime': (2, 'point'),
+         'boss': (1, 'warn'), 'defeat': (1, 'point'), 'objective': (2, 'point'), 'achieve': (2, 'point')}.get(c['name']) or (fxm == 'rich' and {'impact': (3, 'low'), 'deny': (3, 'low'), 'pass': (4, 'tap'), 'lock': (4, 'tap'), 'shield': (4, 'tap'), 'rise': (4, 'tap'), 'select': (5, 'tap'), 'pop': (5, 'tap')}.get(c['name']))
     if k and fxm != 'none': ev.append((k[0], c['t'], k[1]))
 GAP = {'light': 4.0, 'rich': 2.8}.get(fxm, 0); on = []
 for pr, t, k in sorted(ev):  # 先排重要的，离得太近的次要声音直接不要

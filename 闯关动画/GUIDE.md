@@ -2,7 +2,7 @@
 
 《系统设计面试》28 章动画讲解的游戏化重制版。样片是 `ch04/`（限流器「守住城门」）：**先看成片，再读 `ch04/scenes.js`，再动手**。
 
-成片规格：1920×1080、30fps、H.264；旁白（Gemini 3.8 Flash TTS，音色 Puck）+ 代码合成的配乐与音效；字幕以游戏对话框的形式烧录。
+成片规格：1920×1080、30fps、H.264；旁白（Gemini 3.8 Flash TTS，音色 Puck）+ 代码合成的安静底乐与少量柔和提示音；字幕以游戏对话框的形式烧录。
 
 ## 世界观与美术设定（全系列统一）
 
@@ -17,7 +17,7 @@
   - 左上：关卡标签 + 任务清单（`meta.objectives`，2–3 条），完成时打勾、+150 XP。
   - 右上：XP 计数 + 阶段进度。每个场景开头有阶段横幅（`stage`）。
   - 事件（`meta.events`）：`objective` 完成任务，`achieve` 成就/装备提示（+50 XP），`boss` 首领警报横幅，`defeat` 首领击败（+100 XP），`warn` 警告提示。
-  - **首领（BOSS）= 本章最典型的坑 / 失败模式**（边界突发、竞态、热点、脑裂、重复扣款……）。先演示它造成的破坏，再用正确方案击败它。场景 `mood: 'boss'` 会切换压迫感配乐，配合 `K.fx.mood(0xff2244, 0.5)` 把天空染红。
+  - **首领（BOSS）= 本章最典型的坑 / 失败模式**（边界突发、竞态、热点、脑裂、重复扣款……）。先演示它造成的破坏，再用正确方案击败它。场景 `mood: 'boss'` 配合 `K.fx.mood(0xff2244, 0.5)` 把天空染红。
   - 末场景 `clear: true`：通关结算，三颗星 = 本章三个关键词（`meta.stars`，在 build 里把每颗星的 `at` 对到旁白念到该词的时刻）。
   - 字幕 = 底部对话框（名牌「领航员」+ 小精灵头像 + 打字机效果），播放器自动处理。
 
@@ -71,7 +71,7 @@ scenes.token.cues = (K, s) => [[s.t0, 'pass', 0.5]];  // 音效节拍：[场景�
 - **纯函数是铁律**：渲染时多个页面交错渲染不同帧，`update` 必须把每个会动的对象的位置、可见性、颜色在**每一帧**都重新设一遍；不能依赖上一帧的状态；不能用 `Math.random()` / `Date.now()`，随机用 `rnd(i)`。
 - **对旁白节拍用 `K.say('短语')`**，不要手写秒数。它按字数和标点估算，误差约 ±0.5 秒；关键动作可以提前 0.2–0.5 秒。事件的 `at` 也可以写短语：`['场景id', '短语', 偏移]`；`'vEnd'` 表示旁白结束。
 - **文字**：世界里的标签用 `label()`（3D 锚点、2D 清晰绘制，不受景深影响）；说明性文字放 HUD 卡片 `H.card / H.panel / H.txt / H.statBar`。字号：卡片正文 ≥ 22px，标签 `size ≥ 0.55`。
-- 可用音效：whoosh stage chime objective achieve coin clink pass deny pop tick drop reset rain impact boss defeat fanfare star firework rise jump shield ff packet rewind lock select。事件和场景切换的音效由播放器自动加。
+- 可用音效：whoosh stage chime objective achieve coin clink pass deny pop tick drop reset rain impact boss defeat fanfare star firework rise jump shield ff packet rewind lock select。事件和场景切换的音效由播放器自动加。混音（`tools/audio_lesson.py`）只挑重要的、隔得够开的响，音色统一成柔和的木质音，做法见 `../架构课/GUIDE.md`「配乐与提示音」。只改声音时跑 `tools/remix.sh chNN`，不用重渲；`make --game-audio` 可换回原来的游戏配乐（`tools/audio.py`）。
 
 ## 版面（HUD 安全区）
 
