@@ -82,6 +82,9 @@ import { clamp, lerp, P, eOut, eIO, eBack, pulse, rnd, hop, keys } from '../../�
 - `peek` 的 `--out` 是相对本课目录的路径（如 `build/peek-a.jpg`），不要传绝对路径。
 - `scenes.js` 有语法错误时，`peek` 会干等 120 秒才超时，而且不说原因：每次大改后先跑 `node --check chNN/scenes.js`。
 - 同一课不要同时跑两个 `peek`：它们共用 `build/stills/`，静帧会互相覆盖。
+- 三颗星的标题不会自动缩字，`stars[].word` 控制在 8 个汉字以内，否则溢出卡片；旁白可以说完整版。
+- `P(t, Infinity, Infinity)` 得到 NaN，对象会直接消失且不报错：「永不发生」的时刻用一个很大的有限数（如 `1e6`）。
+- 旁白每次合成的语速会有几秒出入，按 4 分钟左右写稿，别贴着 4.5 分钟上限。
 - 成就、警告提示固定出现在右侧 y 200–300，首领击败横幅会盖住画面中上部约 2 秒：这些时刻别在那里放关键标签或卡片。
 
 需要直接调用时，等价于在 `../闯关动画/` 下执行 `node tools/make.mjs ../架构课/ch12`。
