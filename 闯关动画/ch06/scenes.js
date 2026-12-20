@@ -747,7 +747,7 @@ export const scenes = {
       // 磁盘与 SSTable 栈（1 最旧 → 3 最新），每层前面一排布隆位
       const disk = mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.6, 48), mat(0x2b2a5a, { rough: 0.35, clearcoat: 0.8 })); disk.position.set(6.6, Y + 0.3, -1); K.root.add(disk);
       const diskL = place(K.root, label('磁盘', { size: 0.55, color: '#dcdaff', bg: null }), 6.6, Y + 0.2, 2.9);
-      const BITS = [[1, 1, 0, 1, 0, 0, 0, 1], [0, 1, 0, 1, 1, 0, 1, 0], [1, 1, 0, 0, 1, 0, 1, 1]]; // [SST1, SST2, SST3]（示意）
+      const BITS = [[1, 1, 0, 0, 1, 0, 1, 1], [0, 1, 0, 1, 1, 0, 1, 0], [1, 1, 0, 1, 0, 0, 0, 1]]; // [SST1, SST2, SST3]（示意）
       const Q = [1, 6]; // 查询 key 的两个哈希位（示意）
       const sst = [0, 1, 2].map((i) => {
         const g = slab(4.4, 2.4, [PAL.indigo, VIOLET, PAL.pink][i], 0.6); place(K.root, g, 6.6, Y + 0.6 + i * 0.95, -1);

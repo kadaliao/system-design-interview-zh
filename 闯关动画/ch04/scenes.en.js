@@ -583,7 +583,7 @@ export const scenes = {
         const inFrame = x > nowX - 12; c.g.position.set(x, y, 0); c.show(eBack(P(lt, s.t2 - 0.4 + i * 0.08, s.t2 + 0.1 + i * 0.08)));
         c.glow(lt > s.tR && (spread > 0 ? inFrame : i < 4) ? 1 : 0.35);
       });
-      s.curr.forEach((c, i) => { c.g.position.set(6, Y + 0.55 + i * 0.95, 0); c.show(eBack(P(lt, s.t2 + 0.5 + i * 0.08, s.t2 + 1.0 + i * 0.08))); c.glow(1); });
+      s.curr.forEach((c, i) => { c.g.position.set(1.7, Y + 0.55 + i * 0.95, 0); c.show(eBack(P(lt, s.t2 + 0.5 + i * 0.08, s.t2 + 1.0 + i * 0.08))); c.glow(1); });
       s.sl.forEach((g) => g.userData.glow(0.6));
     },
     hud(s, lt, d, H, K) {
