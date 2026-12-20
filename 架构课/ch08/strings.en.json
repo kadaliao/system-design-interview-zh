@@ -91,6 +91,7 @@
 "2 + 2 − 3 = 1：至少重合一台": "2 + 2 − 3 = 1: they share one",
 "调参 · W 和 R 取几": "Tuning · Choosing W and R",
 "读快，写怕坏": "Fast reads, fragile writes",
+"四种搭配": "Four choices",
 "写快，读怕坏": "Fast writes, fragile reads",
 "坏一台，读写都能走": "One down: both still work",
 "最快，可能碰不上": "Fastest, may not meet",

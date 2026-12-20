@@ -299,10 +299,10 @@ export const scenes = {
           nm: tag(R, `W = ${w}  R = ${r}`, 'name', 0.72, x, Y + 5.2, -1.8, MONO), vd: tag(R, v, st, 0.6, x, Y + 6.7, -1.8),
           lw: tag(R, '', 'name', 0.6, x - 1.9, Y + 0.3, 3.5), lr: tag(R, '', 'name', 0.6, x + 1.9, Y + 0.3, 3.5) };
       });
-      return { T, S, PX };
+      return { T, S, PX, CFG, tall: K.U.PORTRAIT };
     },
     update(s, lt, d, K) {
-      const T = s.T, X = s.PX;
+      const T = s.T, X = s.PX, all = K.U.PORTRAIT ? inn(lt, T.no - 0.1, 0.4) : 0; // 竖屏：四台并排时只留短标签，结论放进信息卡
       const cam = camK(lt, [[0, [X[0] + 3, 11, 19], [X[0] + 4, 3.6, -0.5]], [T.c[1] - 0.4, [X[0] + 4, 11, 19], [X[0] + 4.5, 3.6, -0.5]], [T.c[1] + 0.8, [X[1], 11, 19], [X[1], 3.6, -0.5]], [T.c[2] - 0.3, [X[1] + 0.5, 11, 19], [X[1] + 0.3, 3.6, -0.5]], [T.c[2] + 0.8, [X[2], 11, 19], [X[2], 3.6, -0.5]], [T.c[3] - 0.3, [X[2] + 0.4, 11, 19], [X[2] + 0.4, 3.6, -0.5]], [T.c[3] + 0.8, [X[3] - 3, 11, 19], [X[3] - 4, 3.6, -0.5]], [T.no - 0.2, [X[3] - 3, 11, 19], [X[3] - 4, 3.6, -0.5]], [T.no + 1.4, [0, 16, 28], [0, 4.2, -0.5]], [d + 1, [0, 16, 27.5], [0, 4.2, -0.5]]]);
       K.cam.set(cam[0], cam[1], 40); K.fx.dof(0.5, 0.34, 1.6);
       s.S.forEach((o, i) => {
@@ -319,7 +319,7 @@ export const scenes = {
           if (lt >= t0) cnt[kind] = [got, need, bad, 1];
         }
         for (; qi < 8; qi++) { o.q[qi].g.visible = false; o.a[qi].g.visible = false; }
-        const put = (l, b, kind, zh, col) => { const [g, n, bad, started] = cnt[kind], ok = started && g >= n; l.set(started ? `${zh} ${g}/${n}${ok ? ' ✓' : bad ? ' ✕' : ''}` : `${zh}: wait for ${n}`); restyle(l, ok ? 'ok' : bad ? 'bad' : 'name'); if (i === 3 && kind === 'r' && ok) { l.set('Old value read'); restyle(l, 'warn'); } l.show(on); b.at(b.g.position.x, Y + 0.4 + (ok ? Math.abs(Math.sin(lt * 4)) * 0.25 * (act ? 1 : 0) : 0), 2.0).face(Math.PI).tint(ok ? C.ok : bad ? C.bad : col, act ? 0.4 : 0.25).show(1); };
+        const put = (l, b, kind, zh, col) => { const [g, n, bad, started] = cnt[kind], ok = started && g >= n; l.set(started ? `${zh} ${g}/${n}${ok ? ' ✓' : bad ? ' ✕' : ''}` : `${zh}: wait for ${n}`); restyle(l, ok ? 'ok' : bad ? 'bad' : 'name'); if (i === 3 && kind === 'r' && ok) { l.set('Old value read'); restyle(l, 'warn'); } l.show(on * (1 - all)); b.at(b.g.position.x, Y + 0.4 + (ok ? Math.abs(Math.sin(lt * 4)) * 0.25 * (act ? 1 : 0) : 0), 2.0).face(Math.PI).tint(ok ? C.ok : bad ? C.bad : col, act ? 0.4 : 0.25).show(1); };
         put(o.lw, o.bw, 'w', 'Write', C.wr); put(o.lr, o.br, 'r', 'Read', C.req);
         const val = i === 3;
         o.si.forEach((e, j) => {
@@ -328,8 +328,13 @@ export const scenes = {
           e.wr.show(hitW[j] && !dd ? 1 : 0); e.rr.show(hitR[j] && !dd ? 1 : 0);
         });
         o.boom.play(P(lt, o.dead, o.dead + 0.9));
-        const vis = lt < next + 0.2 || lt > T.no + 0.3 ? 1 : 0; o.nm.show(on * vis); o.vd.show(vis * inn(lt, [T.d0 + 0.8, T.d1 + 0.8, T.d2 + 1.6, T.miss + 0.8][i]));
+        const vis = lt < next + 0.2 || lt > T.no + 0.3 ? 1 : 0; o.nm.set(all > 0.5 ? `W${o.w} R${o.r}` : `W = ${o.w}  R = ${o.r}`); o.nm.show(on * vis); o.vd.show(vis * (1 - all) * inn(lt, [T.d0 + 0.8, T.d1 + 0.8, T.d2 + 1.6, T.miss + 0.8][i]));
       });
+    },
+    hud(s, lt, d, H) {
+      if (!s.tall) return;
+      const C4 = { ok: H.COL.lime, bad: H.COL.red, warn: H.COL.amber };
+      H.card(1340, 400, 520, { title: 'Four choices', lines: s.CFG.map(([w, r, v, st]) => [`W${w} R${r}  ${v}`, C4[st]]), color: H.COL.cyan, a: inn(lt, s.T.no + 0.3) * fadeOut(lt, d), size: 23 });
     },
     cues: (K, s) => [...s.S.flatMap((o) => o.ops.map(([t]) => [t, 'packet', 0.4])), [s.T.d0, 'impact', 0.6], [s.T.d1, 'impact', 0.6], [s.T.d2, 'impact', 0.5], [s.T.d2 + 1.6, 'pass', 0.6], [s.T.miss + 0.8, 'deny', 0.6]],
   },
