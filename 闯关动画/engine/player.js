@@ -42,6 +42,10 @@ const XP = { objective: 150, achieve: 50, boss: 0, defeat: 100 };
 // 之后每帧用同一个缩放平移把 hud() 直接矢量重画进信息区，位置在整场景内保持不动。
 // 场景可用 portrait: { view: { w, cx, cy }, hud: [x0, y0, x1, y1] | 'none' } 覆盖默认取景与信息卡范围。
 const SM = U.PORTRAIT ? Object.assign(document.createElement('canvas'), { width: U.W / 4, height: U.H / 4 }) : null, smx = SM?.getContext('2d', { willReadFrequently: true });
+// 教学模式的竖屏：「↺ 换个做法，再来一遍」这类全屏过场字不跟信息卡走，单独画在画面中央；求范围时也不算它；整幅宽的扫描线在竖屏里会被信息区截成一段，直接不画
+let overText = null;
+const hudP = LES && U.PORTRAIT ? new Proxy({}, { get: (_, k) => (k === 'txt' ? (str, px, py, o = {}) => (String(str).startsWith('↺') ? ((overText = { str, a: o.a ?? 1 }), 0) : hud.txt(str, px, py, o)) : hud[k]) }) : hud;
+if (SM && LES) for (const c of [smx, hud.x]) { const fr = c.fillRect.bind(c); let on = c === smx; c.skipWide = (v) => { on = v; }; c.fillRect = (a, b, w, h) => { if (!(on && w >= U.W)) fr(a, b, w, h); }; }
 const hudBoxes = new Map();
 function hudBox(si) {
   if (hudBoxes.has(si)) return hudBoxes.get(si);
@@ -53,7 +57,7 @@ function hudBox(si) {
     for (let lt = 0; lt < sc.dur; lt += 0.25) {
       smx.setTransform(1, 0, 0, 1, 0, 0); smx.clearRect(0, 0, sw, sh); smx.globalAlpha = 1; smx.setTransform(0.25, 0, 0, 0.25, 0, 0);
       // 采样只为求范围：某个时刻 update/hud 抛错就跳过这一刻（真正渲染到这一帧时照常报错）
-      try { world.fx.reset(); b.def.update?.(b.state, lt, sc.dur, b.K, sc.start + lt); smx.save(); b.def.hud(b.state, lt, sc.dur, hud, b.K); } catch (e) { console.warn('[portrait sample]', sc.id, lt, e.message); } finally { smx.restore(); }
+      try { world.fx.reset(); b.def.update?.(b.state, lt, sc.dur, b.K, sc.start + lt); smx.save(); b.def.hud(b.state, lt, sc.dur, hudP, b.K); } catch (e) { console.warn('[portrait sample]', sc.id, lt, e.message); } finally { smx.restore(); }
       const d = smx.getImageData(0, 0, sw, sh).data;
       for (let yy = 0; yy < sh; yy++) for (let xx = 0, o = yy * sw * 4 + 3; xx < sw; xx++, o += 4) if (d[o] > 40) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
     }
@@ -63,12 +67,13 @@ function hudBox(si) {
   hudBoxes.set(si, box); return box;
 }
 function sceneHudPortrait(si, b, lt, sc) {
-  const box = hudBox(si); if (!box) return;
+  const box = hudBox(si); overText = null; if (!box) return;
   const Z = hud.PL.zone, bw = box.x1 - box.x0, bh = box.y1 - box.y0, k = Math.min(1.4, (Z.x1 - Z.x0) / bw, (Z.y1 - Z.y0) / bh);
   const dw = bw * k, dh = bh * k, dx = (Z.x0 + Z.x1 - dw) / 2, dy = Z.y0 + (Z.y1 - Z.y0 - dh) * 0.3, X = hud.x;
   X.save(); X.translate(dx, dy); X.scale(k, k); X.translate(-box.x0, -box.y0);
   X.beginPath(); X.rect(box.x0, box.y0, bw, bh); X.clip();
-  b.def.hud(b.state, lt, sc.dur, hud, b.K); X.restore();
+  X.skipWide?.(true); b.def.hud(b.state, lt, sc.dur, hudP, b.K); X.skipWide?.(false); X.restore();
+  if (overText?.a > 0.003) { const { str, a } = overText, size = hud.fit(str, 60, U.OW - 100, 800); hud.txt(str, U.OW / 2, 1060, { size, weight: 800, align: 'center', color: '#bfe8ff', a, glow: 24 }); }
 }
 function hudState(t, si) {
   let xp = 0, last = -99, gain = 0;

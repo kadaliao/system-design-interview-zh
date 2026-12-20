@@ -77,7 +77,7 @@ export const scenes = {
 
   // ───────── 问题：为什么要限流（ch04 why） ─────────
   why: {
-    mood: 'action', stage: '问题 · 请求太多',
+    mood: 'action', stage: '问题 · 请求太多', portrait: { view: { w: 1180 } },
     build(K) {
       const c = city(K.root);
       const N = 26, bits = crowd(K.root, N);
@@ -132,7 +132,7 @@ export const scenes = {
 
   // ───────── 任务一：闸门修在哪（ch04 where） ─────────
   where: {
-    mood: 'calm', stage: '第一个问题 · 闸门修在哪',
+    mood: 'calm', stage: '第一个问题 · 闸门修在哪', portrait: { view: { w: 1180 } },
     build(K) {
       const c = city(K.root, { gateOn: false, far: false });
       place(K.root, island({ r: 5.5, seed: 11, top: 0x3b4f72, deco: false }), -17, -0.6, 21);
@@ -201,7 +201,7 @@ export const scenes = {
 
   // ───────── 装备一：令牌桶（ch04 token） ─────────
   token: {
-    mood: 'action', stage: '算法一 · 令牌桶',
+    mood: 'action', stage: '算法一 · 令牌桶', portrait: { view: { w: 1180 } },
     build(K) {
       place(K.root, island({ r: 13, seed: 6, tiles: true }), 0, 0, 0);
       const tk = place(K.root, tank({ r: 1.3, h: 3.4, color: PAL.amber }), -3.5, Y, 0);
@@ -295,7 +295,7 @@ export const scenes = {
 
   // ───────── 装备二：漏桶（ch04 leaky） ─────────
   leaky: {
-    mood: 'action', stage: '算法二 · 漏桶',
+    mood: 'action', stage: '算法二 · 漏桶', portrait: { view: { w: 1120 } },
     build(K) {
       place(K.root, island({ r: 13, seed: 8, tiles: true }), 0, 0, 0);
       for (let k = 0; k < 11; k++) { const pl = mesh(new RoundedBoxGeometry(1.0, 0.35, 3.6, 2, 0.1), mat(0x6b4a52, { rough: 0.8 })); pl.position.set(-13.4 - k * 1.15, Y - 0.2, 2); K.root.add(pl); }
@@ -388,7 +388,7 @@ export const scenes = {
 
   // ───────── 装备三 + 首领：固定窗口与窗口边界（ch04 fixed 的讲法 + boundary 的场景） ─────────
   boundary: {
-    mood: 'action', stage: '算法三 · 固定窗口计数',
+    mood: 'action', stage: '算法三 · 固定窗口计数', portrait: { view: { w: 1180 } },
     build(K) {
       place(K.root, island({ r: 15, seed: 13, top: 0x4a2f4e }), 0, 0, 0);
       const tw = place(K.root, tower({ h: 9.5, w: 4.4, d: 4, color: 0x3b3f82, seed: 71 }), 0, Y, -9);
@@ -471,7 +471,7 @@ export const scenes = {
 
   // ───────── 反击：滑动窗口日志（ch04 log） ─────────
   log: {
-    mood: 'action', stage: '算法四 · 滑动窗口日志',
+    mood: 'action', stage: '算法四 · 滑动窗口日志', portrait: { view: { w: 1180 } },
     build(K) {
       // 时间之路：x = 秒 / 5（以 12:00:00 为 0）
       const road = new THREE.Group(); K.root.add(road);
@@ -529,7 +529,7 @@ export const scenes = {
 
   // ───────── 装备五：滑动窗口计数（ch04 counter） ─────────
   counter: {
-    mood: 'calm', stage: '算法五 · 滑动窗口计数',
+    mood: 'calm', stage: '算法五 · 滑动窗口计数', portrait: { view: { w: 1100 } },
     build(K) {
       place(K.root, island({ r: 15, seed: 17, tiles: true }), 0, 0, 0);
       const sl = [winSlab(11.4, 5, PAL.indigo), winSlab(11.4, 5, PAL.cyan)]; place(K.root, sl[0], -6, Y, 0); place(K.root, sl[1], 6, Y, 0);
@@ -638,7 +638,7 @@ export const scenes = {
 
   // ───────── 首领：多台网关超发（ch04 race） ─────────
   race: {
-    mood: 'action', stage: '问题 · 多台网关',
+    mood: 'action', stage: '问题 · 多台网关', portrait: { hud: [1330, 410, 1870, 640] },
     build(K) {
       const c = city(K.root, { gateOn: false, far: false, seed: 5 });
       const g1 = place(K.root, gate({ w: 4.2, h: 4.2, color: PAL.indigo }), -5.5, Y, 8.5), g2 = place(K.root, gate({ w: 4.2, h: 4.2, color: PAL.indigo }), 5.5, Y, 8.5);
@@ -719,7 +719,7 @@ export const scenes = {
 
   // ───────── 新做：被限流的客户端怎样退避 ─────────
   backoff: {
-    mood: 'action', stage: '做法 · 退避与抖动',
+    mood: 'action', stage: '做法 · 退避与抖动', portrait: { view: { w: 1120 } },
     build(K) {
       const c = city(K.root, { seed: 4 });
       const N = 14, bits = crowd(K.root, N, C.req, 1.05), tags = bits.map(() => tag429(K.root));

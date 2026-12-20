@@ -191,7 +191,7 @@ export const scenes = {
 
   // ───────── 新做：为什么复制 ─────────
   why: {
-    mood: 'calm', stage: '问题 · 一台数据库',
+    mood: 'calm', stage: '问题 · 一台数据库', portrait: { view: { w: 1160 } },
     build(K) {
       const w = dbWorld(K);
       const q = crowd(K.root, 12);
@@ -250,7 +250,7 @@ export const scenes = {
 
   // ───────── 主从复制（ch01 replica 改） ─────────
   master: {
-    mood: 'action', stage: '做法 · 主从复制',
+    mood: 'action', stage: '做法 · 主从复制', portrait: { view: { w: 1120 } },
     build(K) {
       const w = dbWorld(K, { seed: 14 });
       const reads = crowd(K.root, 16), writes = crowd(K.root, 6, C.wr);
@@ -303,7 +303,7 @@ export const scenes = {
 
   // ───────── 首领：复制延迟（ch01 lag 前半） ─────────
   lag: {
-    mood: 'action', stage: '问题 · 复制延迟',
+    mood: 'action', stage: '问题 · 复制延迟', portrait: { view: { w: 1200 } },
     build(K) { return lagWorld(K, true); },
     update(s, lt, d, K) {
       const T = s.T;
@@ -335,7 +335,7 @@ export const scenes = {
 
   // ───────── 反击：读己之写（ch01 lag 后半） ─────────
   ryw: {
-    mood: 'action', stage: '解法 · 读己之写',
+    mood: 'action', stage: '解法 · 读己之写', portrait: { view: { w: 1180 } },
     build(K) { return lagWorld(K, false); },
     update(s, lt, d, K) {
       const T = s.T;
@@ -460,7 +460,7 @@ export const scenes = {
 
   // ───────── 首领：Leader 宕机（ch19 acks 前半：ACK=0 / 1） ─────────
   acks: {
-    mood: 'action', stage: '问题 · Leader 宕机',
+    mood: 'action', stage: '问题 · Leader 宕机', portrait: { view: { w: 1100 } },
     build(K) {
       const w = ackWorld(K);
       const msg = [0, 1].map(() => place(K.root, bit({ color: C.msg, scale: 0.9 })));
@@ -504,7 +504,7 @@ export const scenes = {
 
   // ───────── 反击：ACK=all（ch19 acks 后半） ─────────
   all: {
-    mood: 'action', stage: '解法 · ACK = all',
+    mood: 'action', stage: '解法 · ACK = all', portrait: { view: { w: 1100 }, hud: [1320, 350, 1870, 814] },
     build(K) {
       const w = ackWorld(K);
       const msg = place(K.root, bit({ color: C.msg, scale: 0.9 }));
@@ -554,7 +554,7 @@ export const scenes = {
 
   // ───────── 新做：主库宕机，提升哪个从库 ─────────
   failover: {
-    mood: 'action', stage: '切换 · 提升哪个从库',
+    mood: 'action', stage: '切换 · 提升哪个从库', portrait: { view: { w: 1180 } },
     build(K) {
       const R = K.root;
       place(R, island({ r: 15, seed: 17, tiles: true }), 0, 0, 0);
@@ -641,7 +641,7 @@ export const scenes = {
 
   // ───────── 新做：代价与边界 ─────────
   cost: {
-    mood: 'calm', stage: '代价 · 复制的边界',
+    mood: 'calm', stage: '代价 · 复制的边界', portrait: { view: { w: 1200 } },
     build(K) {
       const R = K.root;
       place(R, island({ r: 16, seed: 23, tiles: true }), 0, 0, 0);

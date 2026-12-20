@@ -1,0 +1,46 @@
+[
+ {
+  "id": "title",
+  "text": "Lesson four: async and message queues. After an order is placed, we still have to send a text, send an email, and update the search index. The goal of this lesson: keep slow, failure-prone downstream services from holding up the main flow."
+ },
+ {
+  "id": "sync",
+  "text": "Start with the problem. When you place an order, the order service writes it down, then calls SMS, email and the search index one after another. Only when all of them return does it reply to the user. So the user waits for the total time of everything downstream. Yet SMS and search don't decide whether the order is valid. These are synchronous calls: upstream and downstream are tied together."
+ },
+ {
+  "id": "chain",
+  "text": "Here comes the trouble: one downstream service takes everything down. The SMS provider has an outage and never answers. Every order request is stuck waiting for it. They keep piling up, until the order service is dragged down, and placing an order fails too. Only the text messages broke, yet ordering stopped completely."
+ },
+ {
+  "id": "decouple",
+  "text": "The fix is a message queue. The order service writes the order, puts a message in the queue, walks away, and replies to the user right away. Downstream workers process messages at their own pace. Each side scales on its own, and neither slows the other. If the consumers stop, the queue keeps accepting. Once they recover, they pick up where they left off."
+ },
+ {
+  "id": "peak",
+  "text": "A queue also absorbs peaks. When a rush of messages pours in, they wait in line, and consumers work through them at their own pace. But the backlog doesn't vanish by itself. Say five thousand arrive every second, and three thousand are processed. After sixty seconds, an extra hundred and twenty thousand are waiting. When the peak is over, it still takes time to clear them."
+ },
+ {
+  "id": "shared",
+  "text": "But we're not done yet. What if the messages for SMS, email and indexing all squeeze into one queue? When the SMS provider goes down, the texts at the front can't be sent, and the email and index updates behind them just sit and wait. One stuck downstream slows down the rest."
+ },
+ {
+  "id": "isolate",
+  "text": "So queue by downstream. SMS, email, indexing: each gets a separate queue, and each has its own workers. Now look at the SMS outage again. Only the SMS queue builds up, while email and indexing carry on as usual. The failure is contained in one queue. When the provider recovers, the delayed texts gradually go out."
+ },
+ {
+  "id": "backlog",
+  "text": "But what if the backlog keeps growing? Take the email queue. The other side's mail server is rate limiting us. Add more workers now, and it only gets worse: more rejections, and an even faster backlog. Find the cause first. If the other side is down or rate limiting, use exponential backoff, with each wait longer than the last. Only if you're short of consumers should you scale out."
+ },
+ {
+  "id": "dup",
+  "text": "Also remember: a message can arrive twice. A consumer finishes the work, but before its acknowledgment reaches the queue, it crashes. So the queue has to deliver it again. That's why consumption must be idempotent: check the event ID, and if it's been processed, skip it. Lesson twelve covers that in detail."
+ },
+ {
+  "id": "cost",
+  "text": "Async has a price too. At first, all the user gets is an accepted status. The text arrives a few seconds late, and it takes a while before search can find the new order. That's latency and eventual consistency. One message crosses several hops, so problems are harder to trace. For critical results, like payment and stock deduction, being in the queue doesn't mean it's done. Give the queue only what can finish later."
+ },
+ {
+  "id": "end",
+  "text": "To sum up. One: if it can wait, put it in a queue. Two: one queue per downstream, so failures don't spread. Three: with a backlog, find the cause first, and back off if the other side is rate limiting. Next lesson: traffic control."
+ }
+]

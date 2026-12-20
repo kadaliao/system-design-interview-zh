@@ -1,0 +1,50 @@
+[
+ {
+  "id": "title",
+  "text": "Lesson five: traffic control. There will always be more requests than you can handle. The goal of this lesson: let in what you can take, and stop the rest."
+ },
+ {
+  "id": "why",
+  "text": "Why limit traffic? A huge wave of requests is rushing in. A rate limiter guards the gate. It blocks attacks on your API. It saves money on paid services. It keeps the servers from being crushed. A stopped request gets a four twenty-nine: too many requests."
+ },
+ {
+  "id": "where",
+  "text": "First, where do you build the gate? Putting it in the client is unreliable. A script can skip the page and call the API directly. Build it on the server side, or in the API gateway. Every request has to pass here. This is the real city gate."
+ },
+ {
+  "id": "token",
+  "text": "Algorithm one: the token bucket. Tokens are added at a fixed rate, until the bucket is full. Each request takes one token; no token, no entry. Say it holds five, and seven arrive at once. Five pass; two are turned away. Capacity sets how big a burst can be. The refill rate sets long-run speed."
+ },
+ {
+  "id": "leaky",
+  "text": "Algorithm two: the leaky bucket. Requests first line up in a first-in, first-out queue, and are then released at a fixed rate. However hard they rush in, the output stays smooth. The cost: when the queue is full, new arrivals are dropped, and the last in line wait long. So limit both queue length and waiting time."
+ },
+ {
+  "id": "boundary",
+  "text": "Algorithm three: the fixed window counter. Time is cut into one-minute windows. Each window has a counter. When it is full, requests are rejected; the next window starts from zero. The problem is at the window boundary. Say the limit is one hundred. A second before twelve oh one, a hundred rush in. At twelve oh one, another hundred rush in. Both windows obey, yet in about one second, two hundred get in. It controls each window, not any sixty seconds."
+ },
+ {
+  "id": "log",
+  "text": "Algorithm four, the sliding window log, fixes this. It records a timestamp for every request. For each new one, it first clears out expired records, then counts what is left. Room? Let it in. That wave at the boundary is firmly stopped. The cost: with every timestamp stored, it uses a lot of memory."
+ },
+ {
+  "id": "counter",
+  "text": "Algorithm five, the sliding window counter, is a compromise. It stores just two numbers: the previous count and the current one. However much of the previous window is still covered, that share counts. It saves memory, and it smooths the boundary too. The cost: it assumes earlier traffic was even, so it's approximate."
+ },
+ {
+  "id": "compare",
+  "text": "How do you choose? First ask what you need to control. To allow short bursts, choose the token bucket. For steady output, choose the leaky bucket. For simple and cheap, choose the fixed window. For a precise rolling limit, choose the sliding log. For smooth and memory-light, choose the sliding window counter."
+ },
+ {
+  "id": "race",
+  "text": "One last problem: several gateways can let in too many. The count lives in Redis. Two gateways read at the same moment: one slot left. Each lets its request through, so one slot is spent twice. The fix is a Lua script with read, check and deduct inside, run as one atomic step. The same slot is judged once. But atomic covers only one Redis instance. A global quota across regions needs central coordination, or preallocated shares."
+ },
+ {
+  "id": "backoff",
+  "text": "Rejected clients have rules too. A crowd of them gets a four twenty-nine together. If they all retry immediately, that's a second wave of congestion. If the server sends Retry-After, wait that long. If not, use exponential backoff, doubling each wait, plus random jitter, to spread everyone out. Lesson twelve covers limits and dead letters."
+ },
+ {
+  "id": "end",
+  "text": "To sum up. One: build the gate where every request must pass. Two: decide what you need to control, then choose the algorithm. Three: the same slot is judged once. Next lesson: replication."
+ }
+]

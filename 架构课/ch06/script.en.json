@@ -1,0 +1,46 @@
+[
+ {
+  "id": "title",
+  "text": "Lesson six: replication. With one database, heavy reads overwhelm it, and if it breaks, the data is gone. The goal of this lesson: keep several copies of the same data, and be clear about which copy counts."
+ },
+ {
+  "id": "why",
+  "text": "One database, and every read crowds in here. Reads far outnumber writes, and the line keeps growing. Worse, if this machine breaks, the data is unavailable, or even lost. Replication means keeping the same data on several machines. Reads are shared among the copies, and if one breaks, the others remain."
+ },
+ {
+  "id": "master",
+  "text": "The most common form: primary-replica replication. Writes go only to the primary. The primary copies its changes to the replicas, and the replicas share the reads. Reads dominate, so there are usually more replicas. If a replica breaks, its reads move to the others. If the primary breaks, a replica is promoted to be the new primary."
+ },
+ {
+  "id": "lag",
+  "text": "That brings a problem: replication lag. You change your nickname from A to B. It's written to the primary, and the version goes from forty-one to forty-two. Copying takes time: the replica is still at forty-one. You refresh right away, hit that replica, and you see A again."
+ },
+ {
+  "id": "ryw",
+  "text": "The fix: read your own writes. Not everyone has to see the new value at once. But after your own write, you never read an older version. The simple way: for a short time after writing, read from the primary. The finer way: the write returns version forty-two, and your reads ask for at least forty-two. If the replica is behind, wait a little, or read from the primary instead."
+ },
+ {
+  "id": "leader",
+  "text": "Now take a message queue. Each partition has several replicas, but only one leader. Producers write only to the leader, and followers pull from it. The committed offset is thirteen, and the leader has two more messages. Replicas two and three keep up, so they stay in the in-sync replica set, the ISR. Replica four is too far behind: removed for now. A message is committed only when every ISR replica has it."
+ },
+ {
+  "id": "acks",
+  "text": "Another problem: the leader crashes. When does a write count as successful? The ACK setting decides. ACK zero: send and forget. It's fastest, but you won't know if it's lost. ACK one: the leader confirms on receipt, but it crashes before it can replicate. The new leader doesn't have this message. A confirmed message is gone."
+ },
+ {
+  "id": "all",
+  "text": "The fix is ACK all. Wait until every ISR replica is in sync, and only then confirm. If the leader crashes again, the new leader has the message too. The cost: it's the slowest. The three ACK settings trade latency against durability. One condition: the ISR can't shrink to just the leader. So set a minimum number of in-sync replicas, and never elect a lagging replica."
+ },
+ {
+  "id": "failover",
+  "text": "Back to databases. The primary goes down. Which replica do you promote? A replica may not be up to date. Promote one that lags behind, and writes it never received are lost. So before switching, check every replication position, pick the newest, and fill the gaps with a recovery script. When the old primary returns, isolate it from writes. Preventing two primaries is for lesson sixteen."
+ },
+ {
+  "id": "cost",
+  "text": "Replication has costs and limits. Each extra copy costs storage and network. Spread copies across racks. All in the same rack, and one power cut takes everything. Monitoring uptime isn't enough; watch replication lag too. Replication scales reads and fault tolerance. Writes still crowd into the primary. For that, you need partitioning: lesson seven. Leaderless replication, where many nodes accept writes: lesson eight."
+ },
+ {
+  "id": "end",
+  "text": "To sum up. One: replicas always lag, so after a write, read from the primary, or by version. Two: wait for enough replicas before you confirm: it's latency against durability. Three: check positions before a failover, and never promote a lagging replica. Next lesson: partitioning."
+ }
+]

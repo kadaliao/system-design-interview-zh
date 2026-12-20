@@ -179,7 +179,7 @@ export const scenes = {
 
   // ───────── 问题：同步调用（新做） ─────────
   sync: {
-    mood: 'calm', stage: '问题 · 同步调用',
+    mood: 'calm', stage: '问题 · 同步调用', portrait: { view: { w: 1080 } },
     build(K) {
       const w = asyncWorld(K, { seed: 42 });
       const T = { ord: K.say('订单服务写完订单', -0.3), seq: K.say('再依次调用', -0.2), reply: K.say('才回复用户', -0.2), sum: K.say('用户等的', -0.2), not: K.say('并不决定订单是否成立', -0.8), bind: K.say('上下游被绑在了一起', -0.5) };
@@ -241,7 +241,7 @@ export const scenes = {
 
   // ───────── 首领：一个下游拖垮全部（ch10 naive 改写） ─────────
   chain: {
-    mood: 'action', stage: '问题 · 一个下游拖垮全部',
+    mood: 'action', stage: '问题 · 一个下游拖垮全部', portrait: { view: { w: 1120 } },
     build(K) {
       const w = asyncWorld(K, { seed: 44 });
       const T = { boss: K.say('问题来了'), fail: K.say('短信服务商出了故障', -0.3), stuck: K.say('每个下单请求都卡在等它', -0.4), pile: K.say('越堆越多', -0.3), down: K.say('订单服务被拖垮', -0.1), fail2: K.say('连下单本身也失败了', -0.3), only: K.say('只是短信发不出去', -0.3) };
@@ -422,7 +422,7 @@ export const scenes = {
   },
   // ───────── 首领卷土重来：共用一条队列（新做） ─────────
   shared: {
-    mood: 'action', stage: '问题还没完 · 共用一条队列',
+    mood: 'action', stage: '问题还没完 · 共用一条队列', portrait: { view: { w: 1120 } },
     build(K) {
       const w = asyncWorld(K, { seed: 45 });
       const T = { fail: K.say('短信服务商一故障', 0.1), head: K.say('排在前面的短信发不出去', -0.2), wait: K.say('跟着干等', -0.4), all: K.say('一个下游卡住', -0.2) };
@@ -484,7 +484,7 @@ export const scenes = {
 
   // ───────── 击败：按下游分队列（ch10 isolate） ─────────
   isolate: {
-    mood: 'action', stage: '解法 · 按下游分队列',
+    mood: 'action', stage: '解法 · 按下游分队列', portrait: { view: { w: 1080 } },
     build(K) {
       const w = asyncWorld(K, { seed: 45 });
       const T = { split: K.say('短信、邮件、索引', -0.6), own: K.say('各有各的 worker', -0.2), fail: K.say('短信服务商故障', 0), ok: K.say('邮件和索引照常处理', -0.2), jail: K.say('故障被关在', -0.2), rec: K.say('等服务商恢复', 0.3) };
@@ -530,7 +530,7 @@ export const scenes = {
 
   // ───────── 积压先看原因（ch23 backlog） ─────────
   backlog: {
-    mood: 'action', stage: '诊断 · 积压先看原因',
+    mood: 'action', stage: '诊断 · 积压先看原因', portrait: { view: { w: 1060 } },
     build(K) {
       const R = K.root;
       place(R, island({ r: 12, seed: 41, tiles: true }), -8, 0, 0);
@@ -659,7 +659,7 @@ export const scenes = {
 
   // ───────── 取舍：异步的代价与边界（新做） ─────────
   cost: {
-    mood: 'calm', stage: '取舍 · 异步的代价',
+    mood: 'calm', stage: '取舍 · 异步的代价', portrait: { view: { w: 1080 } },
     build(K) {
       const w = asyncWorld(K, { seed: 47 }), R = K.root;
       const T = { acc: K.say('只是已受理', -0.2), sms: K.say('短信晚几秒才到', -0.2), srch: K.say('搜索过一会儿', -0.2), lag: K.say('这是延迟和最终一致', -0.2), hops: K.say('一条消息要跨好几跳', -0.2), hard: K.say('出了问题更难排查', -0.2), pay: K.say('付款、扣库存', -0.4), only: K.say('能稍后完成的', -0.2) };
