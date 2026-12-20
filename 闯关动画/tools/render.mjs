@@ -1,7 +1,7 @@
 // usage: node tools/render.mjs chXX [--lang en] [--portrait] [--from 秒] [--to 秒] [--workers 2] [--encode-only]
 // 逐帧渲染（GPU 无头 Chrome）+ 混入 build/audio/mix.wav → out/chXX-标题.mp4。全局最多 1 个渲染（GPU 独占，目录锁）。
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, readdirSync, unlinkSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readdirSync, unlinkSync, existsSync, readFileSync, rmSync, renameSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { serve } from './serve.mjs';
 import { buildTimeline, FPS } from '../engine/timeline.js';
@@ -31,13 +31,15 @@ if (!a.includes('--encode-only')) {
     await br.close(); srv.close();
   } finally { release(); }
 }
+// 先编码到 build/，成功后再改名到 out/：中途被停不会留下看着像成片的残片
+const tmp = `${B}/encoding${fmt ? `-${fmt}` : ''}${partial ? `-${f0}-${f1}` : ''}.mp4`;
 const args = ['-v', 'error', '-y', '-framerate', String(FPS), '-start_number', String(f0), '-i', `${dir}/%05d.jpg`];
 if (existsSync(`${B}/audio/mix.wav`)) args.push('-ss', String(from), '-t', String(to - from), '-i', `${B}/audio/mix.wav`, '-c:a', 'aac', '-b:a', '192k');
 args.push('-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
-  '-profile:v', 'high', '-r', String(FPS), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-shortest', '-movflags', '+faststart', out);
+  '-profile:v', 'high', '-r', String(FPS), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-shortest', '-movflags', '+faststart', tmp);
 { // 编码限 2 路并行（8 核机器上同时跑太多 x264 会拖慢渲染）
   console.log('waiting for encode slot…'); const rel = await acquire('encode', 2, 3600);
-  try { execFileSync('ffmpeg', args, { stdio: 'inherit' }); } finally { rel(); }
+  try { execFileSync('ffmpeg', args, { stdio: 'inherit' }); renameSync(tmp, out); } finally { rel(); }
 }
 console.log('video:', out);
 // 整片编码成功后删掉中间帧（每章约 2 GB）

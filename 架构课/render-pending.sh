@@ -28,6 +28,10 @@ fi
 echo "▶ 排队渲染 ${#CHS[@]} 章（最多 2 路并行）：${CHS[*]}"
 printf '%s\n' "${CHS[@]}" | xargs -P 2 -I{} bash -c '
   ch="$1"
+  if find "$ch/out" -maxdepth 1 -name "*.mp4" 2>/dev/null | grep -q .; then
+    echo "[$(date +%H:%M:%S)] ○ 跳过 $ch（已有成片）"
+    exit 0
+  fi
   echo "[$(date +%H:%M:%S)] ▶ 开始 $ch"
   ./run.sh make "$ch" > "$ch/build/queue.log" 2>&1
   rc=$?

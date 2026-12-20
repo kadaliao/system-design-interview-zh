@@ -5,7 +5,7 @@ mkdirSync(DIR, { recursive: true });
 const held = new Set();
 const releaseAll = () => { for (const p of held) rmSync(p, { recursive: true, force: true }); held.clear(); };
 process.on('exit', releaseAll);
-for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => process.exit(1));
+for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => { console.error(`收到 ${s}，退出`); process.exit(1); });
 // 残留判定：持锁进程已不在就是残留；进程还活着就一直有效（渲染可能超过一小时）。读不到 pid 时才退回按时间判断。
 function isStale(p, staleSec) {
   let pid = 0; try { pid = +readFileSync(`${p}/pid`, 'utf8'); } catch {}
