@@ -40,16 +40,17 @@ const XP = { objective: 150, achieve: 50, boss: 0, defeat: 100 };
 // ── 竖屏：场景信息卡（设计坐标 1920×1080）整体搬到下方信息区 ──
 // 每个场景先按 0.25 秒采样一遍 hud()，在 1/4 分辨率画布上求出全场景的覆盖范围（并集），
 // 之后每帧用同一个缩放平移把 hud() 直接矢量重画进信息区，位置在整场景内保持不动。
-// 场景可用 portrait: { view: { w, cx, cy }, hud: [x0, y0, x1, y1] | 'none' } 覆盖默认取景与信息卡范围。
+// 场景可用 portrait: { view: { w, cx, cy }, hud: [x0, y0, x1, y1] | (state, lt) => [x0, y0, x1, y1] | 'none' } 覆盖默认取景与信息卡范围。
 const SM = U.PORTRAIT ? Object.assign(document.createElement('canvas'), { width: U.W / 4, height: U.H / 4 }) : null, smx = SM?.getContext('2d', { willReadFrequently: true });
 // 教学模式的竖屏：「↺ 换个做法，再来一遍」这类全屏过场字不跟信息卡走，单独画在画面中央；求范围时也不算它；整幅宽的扫描线在竖屏里会被信息区截成一段，直接不画
 let overText = null;
 const hudP = LES && U.PORTRAIT ? new Proxy({}, { get: (_, k) => (k === 'txt' ? (str, px, py, o = {}) => (String(str).startsWith('↺') ? ((overText = { str, a: o.a ?? 1 }), 0) : hud.txt(str, px, py, o)) : hud[k]) }) : hud;
 if (SM && LES) for (const c of [smx, hud.x]) { const fr = c.fillRect.bind(c); let on = c === smx; c.skipWide = (v) => { on = v; }; c.fillRect = (a, b, w, h) => { if (!(on && w >= U.W)) fr(a, b, w, h); }; }
 const hudBoxes = new Map();
-function hudBox(si) {
-  if (hudBoxes.has(si)) return hudBoxes.get(si);
+function hudBox(si, lt = 0) {
   const b = built[si], sc = TL.scenes[si], ov = b?.def.portrait?.hud; let box = null;
+  if (typeof ov === 'function') { const o = ov(b.state, lt); return { x0: o[0], y0: o[1], x1: o[2], y1: o[3] }; } // 同一张卡先后出现在不同位置：按时刻给范围
+  if (hudBoxes.has(si)) return hudBoxes.get(si);
   if (ov) box = ov === 'none' ? null : { x0: ov[0], y0: ov[1], x1: ov[2], y1: ov[3] };
   else if (b?.def.hud) {
     const sw = SM.width, sh = SM.height; let x0 = sw, y0 = sh, x1 = -1, y1 = -1;
@@ -67,7 +68,7 @@ function hudBox(si) {
   hudBoxes.set(si, box); return box;
 }
 function sceneHudPortrait(si, b, lt, sc) {
-  const box = hudBox(si); overText = null; if (!box) return;
+  const box = hudBox(si, lt); overText = null; if (!box) return;
   const Z = hud.PL.zone, bw = box.x1 - box.x0, bh = box.y1 - box.y0, k = Math.min(1.4, (Z.x1 - Z.x0) / bw, (Z.y1 - Z.y0) / bh);
   const dw = bw * k, dh = bh * k, dx = (Z.x0 + Z.x1 - dw) / 2, dy = Z.y0 + (Z.y1 - Z.y0 - dh) * 0.3, X = hud.x;
   X.save(); X.translate(dx, dy); X.scale(k, k); X.translate(-box.x0, -box.y0);

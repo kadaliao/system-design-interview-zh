@@ -243,7 +243,7 @@ function costCard(H, tagT, title, color, w, r, a) {
 // ───────── 场景 ─────────
 export const scenes = {
   title: {
-    mood: 'title',
+    mood: 'title', portrait: { view: { cx: 300 } },
     build(K) {
       const A = archi(K.root, { n: 9, seed: 3 });
       const tags = A.lines.map(() => place(K.root, idTag()));
@@ -318,7 +318,7 @@ export const scenes = {
 
   // ───────── 写扩散：发帖时就推 ─────────
   push: {
-    mood: 'action', stage: '做法一 · 写扩散',
+    mood: 'action', stage: '做法一 · 写扩散', portrait: { view: { w: 1120 } },
     build(K) {
       place(K.root, island({ r: 18, seed: 41, tiles: true }), 0, 0, 0);
       // 图数据库：作者在中心，8 个好友节点围成一圈
@@ -588,7 +588,7 @@ export const scenes = {
 
   // ───────── 天平：成本放在写还是读 ─────────
   compare: {
-    mood: 'calm', stage: '对比 · 同一次操作',
+    mood: 'calm', stage: '对比 · 同一次操作', portrait: { view: { w: 1200 } },
     build(K) {
       place(K.root, island({ r: 17, seed: 81, tiles: true }), 0, 0, 0);
       const Ls = balance(K.root, -8.5, 0, { color: PAL.amber }), Rs = balance(K.root, 8.5, 0, { color: PAL.cyan });

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "title",
+  "text": "Lesson nineteen: handling large files. One video can easily be hundreds of megabytes. The goal: upload it fast and reliably, never start over, and never show an unfinished file."
+ },
+ {
+  "id": "relay",
+  "text": "The obvious way: hand the file to the API server, which then copies it into object storage. Every byte passes through it. When several large files arrive, they eat all the bandwidth. Even a small login request can't get through. So split it into two paths. The control path takes small requests: auth and metadata. The data path takes bytes, straight to storage."
+ },
+ {
+  "id": "presign",
+  "text": "Object storage can't let just anyone in. The client first asks the API: I want to upload a video. The API checks permissions, and signs a presigned URL. It can only write to this one location, and it expires soon. The client uploads the bytes directly. But whoever holds this URL can use it. So keep it short-lived, and verify size and type afterward."
+ },
+ {
+  "id": "multipart",
+  "text": "Send a big file in one go, and one network glitch means starting over. So cut it up: multipart upload. First, initiate, and get an upload ID. Split the file into parts, and upload in parallel. Each part that succeeds returns a receipt, an ETag. If a part fails, resend only that part. Then submit the part numbers and receipts, and they become one complete file."
+ },
+ {
+  "id": "halfway",
+  "text": "Next problem: half-finished files. Take a cloud drive. A laptop is uploading block by block, and halfway through, the network suddenly drops. But the file name is already listed. A phone downloads it now, and gets a broken file."
+ },
+ {
+  "id": "publish",
+  "text": "The solution: an upload state machine. Finish first, then publish. Metadata marks the new version as pending. Other devices can't see it. A dropped connection is no problem. Just continue with the remaining blocks. Once every block is in, check the list and checksums. Only then does the status become uploaded, published in one step."
+ },
+ {
+  "id": "orphan",
+  "text": "What if the client never comes back? The blocks already uploaded belong to no file. They become orphans, wasting space. So you need a cleanup job. But don't delete a block just because it's unreferenced. It may be part of someone's upload. Mark it first. After a grace period, check again. Confirm no upload is in progress, and only then reclaim it."
+ },
+ {
+  "id": "delta",
+  "text": "Blocks have a second benefit. Compute a hash for each block, as its identity. Say a report changes slightly. The client sends the new block list to the server. The server compares: only block three is missing. So upload just that block, and reuse the rest. That is delta sync."
+ },
+ {
+  "id": "dedup",
+  "text": "A block with the same hash is stored only once. Different files and versions share it. That is deduplication. Deleting needs care too: while anyone still points to a block, keep it. And encryption conflicts with dedup. Encrypt the same content with a different key, and the hashes no longer match. So decide early: hash first, or encrypt first."
+ },
+ {
+  "id": "size",
+  "text": "How big should a block be? Cut large, and there are fewer blocks. But one failure or edit means resending a large block. Cut small, and resending is cheap. But more blocks mean more metadata and requests. A cloud drive, say, uses blocks of up to four megabytes. A ten-gigabyte file is about twenty-five hundred blocks. Don't split small files."
+ },
+ {
+  "id": "conflict",
+  "text": "Last problem: conflicts. A laptop and phone both hold version one, and edit the report at once. If the later one just overwrites, the earlier edit silently disappears. So every commit must state its base version. The first one processed becomes version two. The later one is flagged as a conflict. Keep both copies, and let the user choose: merge or overwrite."
+ },
+ {
+  "id": "end",
+  "text": "To sum up. One: bytes go direct. The API only handles control. Two: number the blocks, and resend only what's missing. Three: finish first, then publish. Next lesson: indexing for queries."
+ }
+]

@@ -54,7 +54,7 @@
 ./overview.py chNN --lang en --portrait        # 英文竖屏
 ```
 
-竖屏和英文版里名牌会自动错开、躲开提示框，落在画幅外的会淡出。竖屏里某个场景主体被裁掉或卡片太小时，在 `scenes.js` 的场景定义里加 `portrait: { view: { w, cx, cy }, hud: [x0, y0, x1, y1] }`（默认 `w: 1300, cx: 540, cy: 660`；`w` 越小取景越宽），它只影响竖屏。改完 `scenes.js` 要重新 `i18n build`。
+竖屏和英文版里名牌会自动错开、躲开提示框，落在画幅外的会淡出。竖屏里某个场景主体被裁掉或卡片太小时，在 `scenes.js` 的场景定义里加 `portrait: { view: { w, cx, cy }, hud: [x0, y0, x1, y1] }`（默认 `w: 1300, cx: 540, cy: 660`；`w` 越小取景越宽），它只影响竖屏。同一张卡先后出现在不同位置时，`hud` 写成 `(s, lt) => [x0, y0, x1, y1]`。「↺ …」过场字由引擎单独居中显示，不用算进范围。改完 `scenes.js` 要重新 `i18n build`。
 
 出片：`./render-pending.sh [-v zh-9x16,en,en-9x16] [chNN …]`，最多 2 课并行，已有成片的版本跳过。
 

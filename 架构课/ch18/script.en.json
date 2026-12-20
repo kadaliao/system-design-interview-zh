@@ -1,0 +1,50 @@
+[
+ {
+  "id": "title",
+  "text": "Lesson eighteen: real-time connections. A friend's message is on the server, but your phone doesn't know. The goal: let the server push messages to you, and lose nothing when you disconnect."
+ },
+ {
+  "id": "ask",
+  "text": "Take chat. In HTTP, the client asks, the server answers. Sending is easy. Receiving is hard. A new message reaches the server, but you haven't asked, so it can't be delivered. Reusing the connection doesn't help. It only saves handshakes."
+ },
+ {
+  "id": "poll",
+  "text": "The obvious approach is polling: ask every so often, any new messages? Usually not. Ask less often, and messages arrive late. Better: long polling. The request is held open until a message arrives, or times out. Fewer wasted trips, but held requests still use resources, and after each reply you ask again."
+ },
+ {
+  "id": "ws",
+  "text": "So switch to WebSocket. The client and server open one persistent connection, and either side can speak anytime. When a new message arrives, the server pushes it straight over. When you send one, it uses the same line. The cost: the server must keep holding that line."
+ },
+ {
+  "id": "state",
+  "text": "Now the connection layer has state. The web servers in lesson one were stateless: any server could take the request. But your long-lived connection is held only by server two. No other machine can touch it. So we add two things. Service discovery recommends a server, by location and capacity. A connection map records who is connected where."
+ },
+ {
+  "id": "drain",
+  "text": "You can't just switch a server off. Server two still holds connections. Shut it down directly, and everyone drops at once. The right way is to drain it first. Mark it, so it takes no new connections. Move the existing ones elsewhere in batches. Once it's empty, shut it down."
+ },
+ {
+  "id": "cross",
+  "text": "Now across servers. Alice is on server one, Bob on server two. Server one doesn't hold his line. One to one is easy: check the connection map, forward to server two. What about one to many? Alice's location changes, and her friends are spread across servers. Use publish-subscribe. Everyone gets a channel. Friends' servers subscribe. Alice publishes once, and every server receives it."
+ },
+ {
+  "id": "lost",
+  "text": "Next: dropped connections. Bob's phone enters an elevator, and the line goes dead. Pub/sub only forwards, never stores. Three messages are pushed, with no one to catch them, and they're gone. When Bob reconnects, they never show up. Phones drop all the time. Heartbeats detect it, as in lesson sixteen. An open channel isn't reliable delivery."
+ },
+ {
+  "id": "sync",
+  "text": "The solution: store first, then push. Write the message to storage, only then push it. If the push fails, it's still there. Each device keeps a cursor: the last message it received. On reconnect, the phone reports its cursor: six. The server sends it seven, eight, and nine. Push and catch-up may overlap, so deduplicate by message ID. The cursor only moves once everything before it is in."
+ },
+ {
+  "id": "shard",
+  "text": "At scale, channels hit a limit too. Nearby friends again: ten million people online, reporting every thirty seconds, each update pushed to forty friends. That's about fourteen million pushes a second. At a hundred thousand per machine, you need one hundred forty. So shard the channels: consistent hashing, from lesson seven, decides where each channel lives. When a channel moves, servers must resubscribe, so scale off-peak."
+ },
+ {
+  "id": "choose",
+  "text": "Always use long-lived connections? Not necessarily. If data changes slowly, and delay is fine, polling is enough. The servers stay stateless. If messages are few, but wanted right away, try long polling. Only when both sides talk constantly, and need low latency, is WebSocket worth it. Then you take on registration, draining, and catch-up."
+ },
+ {
+  "id": "end",
+  "text": "To sum up. One: if polling is enough, skip long-lived connections. Two: a connection is state, so register it and drain it. Three: store first, then push, and catch up by cursor. Next lesson: handling large files."
+ }
+]

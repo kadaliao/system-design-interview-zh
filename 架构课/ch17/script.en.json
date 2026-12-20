@@ -1,0 +1,50 @@
+[
+ {
+  "id": "title",
+  "text": "Lesson seventeen: fan-out. Push, pull, and hybrid. One piece of content has to reach a lot of people. The goal: decide whether to do that work on write, or on read."
+ },
+ {
+  "id": "why",
+  "text": "Take a news feed. You publish a post, and hundreds of friends should see it. One write becomes reads for hundreds of people. That is fan-out. Everyone's feed must be assembled. Build it at write time, or wait until they open the app? You can't skip the work, only choose when."
+ },
+ {
+  "id": "push",
+  "text": "Option one: fan-out on write. You post, and we push. First, fetch the friend list. Filter out anyone muted or blocked. Then put the tasks on a queue. Workers pick them up, and write a post ID into each friend's feed cache. When a reader opens the app, the list is ready. When reads far outnumber writes, that's a good deal."
+ },
+ {
+  "id": "amp",
+  "text": "An ordinary user has a few hundred friends. That's done in no time. But what about a million followers? When this author publishes one post, a million feeds have to be updated. That is write amplification. Worse still, some followers haven't opened the app in ages. Those copies are wasted."
+ },
+ {
+  "id": "backlog",
+  "text": "All those writes wait in the queue. Say the workers handle twenty thousand a second, but thirty thousand arrive. In one minute, six hundred thousand pile up. If you only add API servers, the backlog keeps growing, because they aren't the slow part. Ordinary users further back wait too."
+ },
+ {
+  "id": "pull",
+  "text": "Now the other way: fan-out on read. Publishing just stores the post, and pushes nothing. When you open your feed, the system fetches each friend's latest posts, then merges and sorts them. For inactive users, nothing is computed in advance. Writes are cheap. The cost: every open takes many reads, so reading is slower."
+ },
+ {
+  "id": "compare",
+  "text": "Let's weigh it. A celebrity publishes one post. Push writes a million times. Pull writes just once. Now you open your feed once, following five hundred people. Push reads only your own copy. Pull reads five hundred. One side is always heavy, so check frequency. If reads dominate, work on write. If writes dominate, work on read."
+ },
+ {
+  "id": "hybrid",
+  "text": "The solution is a hybrid, split by follower count. When ordinary users post, push. For authors with a huge following, don't fan out. Store just one copy. When you open your feed, take your own copy first, then pull the latest posts from big accounts, and merge them. A million writes become one again."
+ },
+ {
+  "id": "drain",
+  "text": "Back to the backlog. One way out: add workers, provided the cache can keep up. The other is to change strategy: big accounts stop pushing, and the number of tasks drops. Say arrivals fall to ten thousand a second, against twenty thousand processed. That backlog of six hundred thousand is cleared in one minute. A backlog only shrinks when processing beats arrivals."
+ },
+ {
+  "id": "line",
+  "text": "Where does the line go between push and pull? Draw it low: cheaper writes, but more to merge on each open. Draw it high: faster reads, but more writes. And don't just look at follower count. How active the readers are and how often the author posts also matter. Hybrid has a cost too: two paths to maintain, a more complex merge. If nobody has many followers, plain push is enough."
+ },
+ {
+  "id": "else",
+  "text": "Fan-out isn't only for feeds. In a group chat of a hundred, writing a copy to every member's inbox works. In a group of ten thousand, that doesn't carry over. Store the message body once, and keep an index per conversation. Nearby friends: one location update goes out to about forty. And one event turning into many notifications is fan-out too."
+ },
+ {
+  "id": "end",
+  "text": "To sum up. One: the work never goes away, on write or on read. Two: count the fan-out first, then choose push or pull. Three: push the small, pull the big, and merge on read. Next lesson: real-time connections."
+ }
+]

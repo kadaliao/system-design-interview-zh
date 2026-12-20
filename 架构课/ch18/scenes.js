@@ -198,7 +198,7 @@ function fleet(root, seed = 61) {
 // ───────── 场景 ─────────
 export const scenes = {
   title: {
-    mood: 'title',
+    mood: 'title', portrait: { view: { cx: 420 } },
     build(K) { return { a: archipelago(K.root) }; },
     update(s, lt, d, K) {
       const p = eIO(P(lt, 0, d));
@@ -209,7 +209,7 @@ export const scenes = {
 
   // ───────── 问题：HTTP 只能客户端先开口（新做，布景来自 ch12） ─────────
   ask: {
-    mood: 'calm', stage: '问题 · 服务器不能先开口',
+    mood: 'calm', stage: '问题 · 服务器不能先开口', portrait: { view: { w: 940 } },
     build(K) {
       const w = twoIsles(K.root);
       const gt = place(K.root, gate({ w: 4.4, h: 3.4, color: PAL.cyan }), 7.2, Y, 0.6); gt.g.rotation.y = 1.15;
@@ -255,7 +255,7 @@ export const scenes = {
 
   // ───────── 朴素做法：轮询与长轮询（ch12 poll） ─────────
   poll: {
-    mood: 'calm', stage: '朴素做法 · 不停地问',
+    mood: 'calm', stage: '朴素做法 · 不停地问', portrait: { view: { w: 940 } },
     build(K) {
       const w = twoIsles(K.root);
       const m = place(K.root, bit({ color: C.msg, scale: 1.5 })), ask = tag(K.root, '有新消息吗？', 'info', 0.6), empty = tag(K.root, '没有', 'info', 0.62);
@@ -318,7 +318,7 @@ export const scenes = {
 
   // ───────── 装备：WebSocket（ch12 ws，改成一条线双向走） ─────────
   ws: {
-    mood: 'action', stage: '做法 · WebSocket',
+    mood: 'action', stage: '做法 · WebSocket', portrait: { view: { w: 940 } },
     build(K) {
       const w = twoIsles(K.root, { withBridge: false });
       const cb = beam([[-14.2, Y + 2.6, -0.1], [-1.5, Y + 5.4, 0.8], [11.6, Y + 4.0, -1.4]], { color: PAL.cyan, r: 0.1, k: 0.8 }); K.root.add(cb.g);
@@ -360,7 +360,7 @@ export const scenes = {
 
   // ───────── 代价：连接层有了状态（新做） ─────────
   state: {
-    mood: 'calm', stage: '代价 · 连接层有了状态',
+    mood: 'calm', stage: '代价 · 连接层有了状态', portrait: { view: { w: 1180 } },
     build(K) {
       const R = K.root, w = fleet(R);
       const cb = DEV.map((_, i) => cable(R, i, OWN[i]));
@@ -409,7 +409,7 @@ export const scenes = {
 
   // ───────── 下线：先排空连接（新做） ─────────
   drain: {
-    mood: 'action', stage: '下线 · 先排空，再关机',
+    mood: 'action', stage: '下线 · 先排空，再关机', portrait: { view: { w: 1060 } },
     build(K) {
       const R = K.root, w = fleet(R);
       const cb = DEV.map((_, i) => cable(R, i, OWN[i])), NEW = { 1: 0, 2: 0, 3: 2 };
@@ -454,7 +454,7 @@ export const scenes = {
 
   // ───────── 跨机器投递：查表转发 / 发布订阅（新做，频道信标来自 ch17） ─────────
   cross: {
-    mood: 'action', stage: '跨机器 · 发布订阅',
+    mood: 'action', stage: '跨机器 · 发布订阅', portrait: { view: { w: 1020 } },
     build(K) {
       const R = K.root, w = fleet(R), cb = DEV.map((_, i) => cable(R, i, OWN[i]));
       const tb = place(R, silo({ r: 1.2, h: 2.4, color: PAL.pink }), -3.8, Y, 3.4), tbl = tag(R, '连接表：乙 → 二号', 'ext', 0.58, -3.8, Y + 3.7, 3.4);
@@ -508,7 +508,7 @@ export const scenes = {
 
   // ───────── 首领：断线（新做） ─────────
   lost: {
-    mood: 'action', stage: '问题 · 断线',
+    mood: 'action', stage: '问题 · 断线', portrait: { view: { w: 1080 } },
     build(K) {
       const R = K.root, w = fleet(R), cb = DEV.map((_, i) => (i === 3 ? cable(R, 3, 1, PAL.cyan, true) : cable(R, i, OWN[i])));
       const CUT = 0.56, el = place(R, elevator(), DEV[3][0], Y - 0.6, DEV[3][1] - 0.1), sig = tag(R, '电梯里 · 没信号', 'bad', 0.62, DEV[3][0], Y + 5.4, DEV[3][1]);
@@ -609,7 +609,7 @@ export const scenes = {
 
   // ───────── 规模：频道分片（ch17 scale / shard / move） ─────────
   shard: {
-    mood: 'action', stage: '规模 · 频道分片',
+    mood: 'action', stage: '规模 · 频道分片', portrait: { view: { w: 1120 } },
     build(K) {
       const R = K.root, RR = 8.4, N = 10;
       place(R, island({ r: 15.5, seed: 81, tiles: true }), 0, 0, 0);

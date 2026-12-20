@@ -243,7 +243,7 @@ function ride(bm, a, b, u, dy = 0.75) {
 // ───────── 场景 ─────────
 export const scenes = {
   title: {
-    mood: 'title',
+    mood: 'title', portrait: { view: { cx: 440 } },
     build(K) {
       const w = archi(K.root);
       const rk = place(K.root, rack(4, 2), -3.2, Y, -3.5);
@@ -269,7 +269,7 @@ export const scenes = {
 
   // ───────── 问题：API 搬字节 → 两条路（ch14 arch 的想法，重新布景） ─────────
   relay: {
-    mood: 'action', stage: '问题 · 谁来搬字节',
+    mood: 'action', stage: '问题 · 谁来搬字节', portrait: { view: { w: 1040 } },
     build(K) {
       const R = K.root, w = port(R, { seed: 40 });
       const files = [0, 1, 2, 3].map(() => place(R, bigFile()));
@@ -326,7 +326,7 @@ export const scenes = {
 
   // ───────── 预签名地址（票据来自 ch14 chunks） ─────────
   presign: {
-    mood: 'action', stage: '预签名地址 · 限时门票',
+    mood: 'action', stage: '预签名地址 · 限时门票', portrait: { view: { w: 1000 }, hud: (s, lt) => (lt > s.T.who - 0.6 ? [60, 620, 580, 830] : [1320, 330, 1840, 560]) },
     build(K) {
       const R = K.root, w = port(R, { seed: 40 });
       const gt = place(R, gate({ w: 4.4, h: 3.8, color: PAL.amber }), 11.6, Y, 6.2); gt.g.rotation.y = 0.95;
@@ -393,7 +393,7 @@ export const scenes = {
 
   // ───────── 朴素：一口气传 → 分段上传（ch24 multipart，换到上传港） ─────────
   multipart: {
-    portrait: { view: { w: 1100, cx: 540, cy: 680 } },
+    portrait: { view: { w: 1000, cx: 540, cy: 680 } },
     mood: 'action', stage: '切块 · 分段上传',
     build(K) {
       const R = K.root, w = port(R, { seed: 40, api: false });
@@ -475,7 +475,7 @@ export const scenes = {
 
   // ───────── 首领：半截文件（ch15） ─────────
   halfway: {
-    mood: 'action', stage: '问题 · 半截文件',
+    mood: 'action', stage: '问题 · 半截文件', portrait: { view: { w: 1160 } },
     build(K) {
       const w = archi(K.root);
       const rk = place(K.root, rack(3, 2), -2.5, Y, -3.5);
@@ -537,7 +537,7 @@ export const scenes = {
 
   // ───────── 反击：上传状态机（ch15） ─────────
   publish: {
-    mood: 'action', stage: '解法 · 上传状态机',
+    mood: 'action', stage: '解法 · 上传状态机', portrait: { view: { w: 1120 } },
     build(K) {
       const w = archi(K.root);
       const rk = place(K.root, rack(3, 2), -2.5, Y, -3.5);
@@ -599,7 +599,7 @@ export const scenes = {
 
   // ───────── 孤儿块与宽限期（新做） ─────────
   orphan: {
-    mood: 'calm', stage: '收尾 · 孤儿块怎么清',
+    mood: 'calm', stage: '收尾 · 孤儿块怎么清', portrait: { view: { w: 1200 } },
     build(K) {
       const R = K.root;
       place(R, island({ r: 13, seed: 52, tiles: true }), 0, 0, 0);
@@ -662,7 +662,7 @@ export const scenes = {
 
   // ───────── 增量同步（ch15） ─────────
   delta: {
-    mood: 'action', stage: '切块的第二个好处 · 增量同步',
+    mood: 'action', stage: '切块的第二个好处 · 增量同步', portrait: { view: { w: 1120 } },
     build(K) {
       const w = archi(K.root, { B: false });
       const rk = place(K.root, rack(4, 2), -3.2, Y, -3.5);
@@ -734,7 +734,7 @@ export const scenes = {
 
   // ───────── 去重（ch15）+ 加密（新做） ─────────
   dedup: {
-    mood: 'calm', stage: '同样的块，只存一份',
+    mood: 'calm', stage: '同样的块，只存一份', portrait: { view: { w: 1200 } },
     build(K) {
       place(K.root, island({ r: 12, seed: 31, tiles: true }), 0, 0, 0);
       const rk = place(K.root, rack(5, 1, { sx: 2.2, sy: 1.8, roof: false }), 0, Y, -1);
@@ -804,7 +804,7 @@ export const scenes = {
 
   // ───────── 取舍：一块切多大（新做） ─────────
   size: {
-    mood: 'calm', stage: '取舍 · 一块切多大',
+    mood: 'calm', stage: '取舍 · 一块切多大', portrait: { view: { w: 1080 } },
     build(K) {
       const R = K.root; place(R, island({ r: 15, seed: 61, tiles: true }), 0, 0, 0);
       const LEN = 14, X0 = -13, ZB = -3.4, ZS = 2.6, NB = 4, NS = 28;
@@ -854,7 +854,7 @@ export const scenes = {
 
   // ───────── 冲突：两份都留下（ch15） ─────────
   conflict: {
-    mood: 'action', stage: '两台设备同时改',
+    mood: 'action', stage: '两台设备同时改', portrait: { view: { w: 1040 }, hud: [1370, 550, 1870, 780] },
     build(K) {
       const w = archi(K.root);
       const ped = new THREE.Group(); place(K.root, ped, 0, Y, 1);
