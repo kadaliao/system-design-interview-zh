@@ -77,6 +77,11 @@ import { clamp, lerp, P, eOut, eIO, eBack, pulse, rnd, hop, keys } from '../../�
 ./run.sh render ch12 --portrait              # 竖屏版 → chNN/out/9x16/
 ```
 
+注意：
+
+- `peek` 的 `--out` 是相对本课目录的路径（如 `build/peek-a.jpg`），不要传绝对路径。
+- 成就、警告提示固定出现在右侧 y 200–300，首领击败横幅会盖住画面中上部约 2 秒：这些时刻别在那里放关键标签或卡片。
+
 需要直接调用时，等价于在 `../闯关动画/` 下执行 `node tools/make.mjs ../架构课/ch12`。
 
 ## 边界
