@@ -1,0 +1,14 @@
+{
+ "title": 15.037,
+ "single": 21.906,
+ "vertical": 21.338,
+ "horizontal": 17.849,
+ "failover": 15.284,
+ "stateless": 18.435,
+ "sticky": 20.231,
+ "layers": 21.999,
+ "naive": 18.752,
+ "split": 16.336,
+ "limits": 23.063,
+ "end": 11.73
+}
