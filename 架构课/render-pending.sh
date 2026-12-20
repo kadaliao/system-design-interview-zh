@@ -1,42 +1,34 @@
 #!/bin/bash
-# 排队渲染：最多 2 个章节并行，其余排队；已有成片的章节自动跳过。
+# 排队渲染：最多 2 课并行，同一课的几个版本依次做；已有成片的版本自动跳过。
 # 用法：
-#   ./render-pending.sh            # 渲染本目录下所有未出片的 chNN
-#   ./render-pending.sh ch13 ch18  # 只渲染指定章节
-# 每章日志写到 <chNN>/build/queue.log，整批日志写到本目录 render-pending.log（由调用方重定向）。
+#   ./render-pending.sh                      # 所有课、所有版本里还没出片的
+#   ./render-pending.sh ch13 ch18            # 只做指定的课
+#   ./render-pending.sh -v zh-9x16,en ch13   # 只做指定版本：zh、zh-9x16、en、en-9x16（默认全部）
+# 旁白和混音横竖屏共用：先跑一遍 tts / dump / cues / audio（有缓存），再渲染。
+# 日志写到 <chNN>/build/queue-<版本>.log。
 set -u
 cd "$(dirname "$0")" || exit 1
-
-declare -a CHS
-if [ "$#" -gt 0 ]; then
-  CHS=("$@")
-else
-  for d in ch*/; do
-    d="${d%/}"
-    [ -d "$d" ] || continue
-    # 已有成片则跳过
-    if find "$d/out" -maxdepth 1 -name '*.mp4' 2>/dev/null | grep -q .; then continue; fi
-    CHS+=("$d")
+VARS=zh,zh-9x16,en,en-9x16
+[ "${1:-}" = "-v" ] && { VARS=$2; shift 2; }
+[ "$#" -gt 0 ] || set -- ch*/
+export VARS
+one() {
+  ch=${1%/}; fail=0
+  for v in ${VARS//,/ }; do
+    lang=${v%%-*}; pt=; out="$ch/out"; L=()
+    [ "$lang" = zh ] || { out="$out/$lang"; L=(--lang "$lang"); [ -f "$ch/scenes.$lang.js" ] || { echo "○ 跳过 $ch $v（没有 scenes.$lang.js）"; continue; }; }
+    case $v in *-9x16) pt=--portrait; out="$out/9x16";; esac
+    if find "$out" -maxdepth 1 -name "$ch-*.mp4" 2>/dev/null | grep -q .; then echo "○ 跳过 $ch $v（已有成片）"; continue; fi
+    t=$(date +%s); mkdir -p "$ch/build"
+    { ./run.sh tts "$ch" "${L[@]}" && ./run.sh dump "$ch" "${L[@]}" && ./run.sh cues "$ch" "${L[@]}" &&
+      (cd ../闯关动画 && nice -n 19 .venv/bin/python tools/audio.py "../架构课/$ch" "$lang") &&
+      ./run.sh render "$ch" "${L[@]}" $pt; } > "$ch/build/queue-$v.log" 2>&1
+    rc=$?; [ $rc = 0 ] || fail=1
+    bad=$(grep -cE 'say missing|pageerror|context lost' "$ch/build/queue-$v.log")
+    echo "[$(date +%H:%M:%S)] ■ $ch $v exit=$rc 问题行=$bad 用时 $(( $(date +%s) - t ))s"
   done
-fi
-
-if [ "${#CHS[@]}" -eq 0 ]; then
-  echo "没有待渲染的章节。"
-  exit 0
-fi
-
-echo "▶ 排队渲染 ${#CHS[@]} 章（最多 2 路并行）：${CHS[*]}"
-printf '%s\n' "${CHS[@]}" | xargs -P 2 -I{} bash -c '
-  ch="$1"
-  if find "$ch/out" -maxdepth 1 -name "*.mp4" 2>/dev/null | grep -q .; then
-    echo "[$(date +%H:%M:%S)] ○ 跳过 $ch（已有成片）"
-    exit 0
-  fi
-  echo "[$(date +%H:%M:%S)] ▶ 开始 $ch"
-  ./run.sh make "$ch" > "$ch/build/queue.log" 2>&1
-  rc=$?
-  echo "[$(date +%H:%M:%S)] ■ $ch 结束 (exit=$rc)"
-  exit $rc
-' _ {}
-rc=$?
-echo "=== 全部结束 (exit=$rc) ==="
+  return $fail
+}
+export -f one
+printf '%s\n' "$@" | xargs -P 2 -I{} /bin/bash -c 'one "$1"' _ {}
+echo "=== 全部结束 (exit=$?) ==="

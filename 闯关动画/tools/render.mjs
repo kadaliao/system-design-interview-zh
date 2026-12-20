@@ -12,7 +12,7 @@ const lang = takeLang(a), fmt = takeFmt(a), PA = chapterPaths(ch, lang, fmt), B 
 const TL = buildTimeline(JSON.parse(readFileSync(PA.script, 'utf8')), JSON.parse(readFileSync(PA.durations, 'utf8')));
 const from = +opt('--from', 0), to = Math.min(TL.total, +opt('--to', TL.total)), workers = +opt('--workers', 2), partial = from > 0 || to < TL.total;
 const title = metaOf(PA.scenes, readFileSync).title || chName(ch);
-const out = `${PA.out}/${partial ? `preview-${from}-${to}` : `${chName(ch)}-${title}`}.mp4`;
+const out = `${PA.out}/${partial ? `preview-${from}-${to}` : `${chName(ch)}-${title.replace(/\s*[:/]\s*/g, ' - ')}`}.mp4`;
 const dir = `${B}/frames${fmt ? `-${fmt}` : ''}`; mkdirSync(dir, { recursive: true });
 const f0 = Math.round(from * FPS), f1 = Math.round(to * FPS);
 if (!a.includes('--encode-only')) {

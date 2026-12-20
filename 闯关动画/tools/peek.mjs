@@ -2,6 +2,7 @@
 // 一次打开播放器，按「场景:场景内秒」取帧并拼成总览图（负数秒 = 从场景结尾倒数）
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { serve } from './serve.mjs';
 import { acquire } from './lock.mjs';
@@ -12,7 +13,8 @@ const take = (k, d) => { const i = a.indexOf(k); return i >= 0 ? a.splice(i, 2)[
 const out = `${PA.base}/${take('--out', lang === 'zh' ? 'build/peek.jpg' : 'build/en/peek.jpg')}`, cols = +take('--cols', 2);
 const TL = buildTimeline(JSON.parse(readFileSync(PA.script, 'utf8')), JSON.parse(readFileSync(PA.durations, 'utf8')));
 const ts = a.flatMap((spec) => { const [id, ls] = spec.split(':'); const sc = TL.scenes.find((s) => s.id === id); if (!sc) throw new Error('no scene ' + id); return ls.split(',').map(Number).map((t) => sc.start + (t < 0 ? sc.dur + t : t)); });
-const D = `${PA.build}/stills`; mkdirSync(D, { recursive: true });
+const D = `${PA.build}/stills/${basename(out, '.jpg')}`; // 按输出名分目录：同一章并行取帧互不覆盖
+ mkdirSync(D, { recursive: true });
 const relGpu = await acquire('peek', 2, 600); // 全机最多 2 个取帧浏览器
 const srv = await serve(); const { br, pages: [pg] } = await openPlayer(chromium, srv.address().port, ch, lang, 1, fmt);
 const files = [];

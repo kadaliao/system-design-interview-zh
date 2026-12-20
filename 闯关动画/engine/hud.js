@@ -183,7 +183,7 @@ export function dialog(sc, lt) {
 }
 
 /** 竖屏对话框：宽 1000，最多两行，固定高度 */
-function wrap2(s, size, maxW) {
+export function wrap2(s, size, maxW) {
   if (measure(s, size, 600) <= maxW) return [s];
   const toks = LANG === 'zh' ? [...s] : s.split(/(\s+)/), tot = measure(s, size, 600);
   let best = null;
@@ -380,9 +380,8 @@ export function bannerRect(title, lt) {
   if (PORTRAIT) { const w = Math.min(Math.max(measure(title, fit(title, 40, OW - 200, 800), 800) + 120, 360), OW); return { x0: OW / 2 - w / 2, x1: OW / 2 + w / 2, y0: PL.bannerY - 10, y1: PL.bannerY + 106, a }; }
   const w = Math.max(measure(title, 40, 800) + 120, 360); return { x0: W / 2 - w / 2, x1: W / 2 + w / 2, y0: 110, y1: 226, a };
 }
-export function nameplate(L, sx, sy) {
-  const a = L.a; if (a <= 0.01) return;
-  const s = (0.6 + 0.4 * eBack(a)) * (PORTRAIT ? 1.2 : 1);
+/** 名牌避让常驻界面之后的中心与半宽半高 */
+export function plateBox(L, sx, sy) {
   const isMono = L.font.includes('Mono') || L.font.includes('Menlo');
   font(L.px, L.weight, isMono ? MONO : SANS); const w = x.measureText(L.text).width;
   const ph = L.bg ? L.px * 0.42 : 0, pw = L.bg ? L.px * 0.55 : 0, h = L.px * 1.25 + ph, K = PORTRAIT ? 1.2 : 1, hw = (w / 2 + pw + 6) * K, hh = (h / 2 + 6) * K;
@@ -392,8 +391,32 @@ export function nameplate(L, sx, sy) {
   if (!PORTRAIT && sy - hh < 175 && sx + hw > 1620) sx = 1620 - hw;
   if (!PORTRAIT && sy + hh > 905) sy = 905 - hh;
   if (PORTRAIT) sx = clamp(sx, hw + 8, OW - hw - 8);
-  let ba = 1; const B = avoid.banner;
-  if (B && sx + hw > B.x0 && sx - hw < B.x1 && sy + hh > B.y0 && sy - hh < B.y1) ba = 1 - B.a;
+  return { sx, sy, hw, hh };
+}
+/** 名牌互相错开（教学模式的竖屏和英文版用）。items: [{ L, sx, sy, hw, hh }]，原地改 sy、加 fade。
+ *  位移随水平重叠量和不透明度连续变化，名牌互相穿过时是滑动而不是跳变；竖屏里落在横屏画幅之外的名牌淡出。 */
+export function declutter(items, raw, toasts = []) {
+  const ss = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+  items.forEach((p, i) => { p.fade = PORTRAIT ? 1 - ss((Math.max(-raw[i][0], raw[i][0] - OW) - 70) / 110) : 1; });
+  for (let it = 0; it < 8; it++) {
+    const d = items.map(() => 0);
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      const A = items[i], B = items[j], ox = A.hw + B.hw - 8 - Math.abs(A.sx - B.sx), oy = A.hh + B.hh - 8 - Math.abs(A.sy - B.sy);
+      if (ox <= 0 || oy <= 0) continue;
+      const dir = clamp((raw[j][1] - raw[i][1] + (A.L.g.id < B.L.g.id ? 14 : -14)) / 12, -1, 1), k = ss(ox / 30) * ss(Math.min(A.L.a * A.fade, B.L.a * B.fade) * 1.4);
+      d[i] -= dir * oy * k * 0.5; d[j] += dir * oy * k * 0.5;
+    }
+    items.forEach((p, i) => { p.sy += d[i]; if (PORTRAIT) p.sy = clamp(p.sy, PL.chromeBottom + p.hh, PL.dlgY - 12 - p.hh); else p.sy = plateBox(p.L, p.sx, p.sy).sy; });
+  }
+  for (const p of items) for (const T of toasts) if (p.sx + p.hw > T.x0 && p.sx - p.hw < T.x1 && p.sy + p.hh > T.y0 && p.sy - p.hh < T.y1) p.fade *= 1 - T.a;
+}
+export function nameplate(L, sx, sy, pos = null) {
+  const a = L.a; if (a <= 0.01) return;
+  const s = (0.6 + 0.4 * eBack(a)) * (PORTRAIT ? 1.2 : 1), box = pos || plateBox(L, sx, sy), { hw, hh } = box; ({ sx, sy } = box);
+  const isMono = L.font.includes('Mono') || L.font.includes('Menlo');
+  font(L.px, L.weight, isMono ? MONO : SANS); const w = x.measureText(L.text).width, ph = L.bg ? L.px * 0.42 : 0, pw = L.bg ? L.px * 0.55 : 0, h = L.px * 1.25 + ph;
+  let ba = pos?.fade ?? 1; const B = avoid.banner;
+  if (B && sx + hw > B.x0 && sx - hw < B.x1 && sy + hh > B.y0 && sy - hh < B.y1) ba *= 1 - B.a;
   x.save(); x.globalAlpha = Math.min(1, a * 1.2) * ba; x.translate(sx, sy); x.scale(s, s);
   font(L.px, L.weight, isMono ? MONO : SANS);
   if (L.bg) {

@@ -23,9 +23,10 @@ export async function openPlayer(chromium, port, ch, lang, n = 1, fmt = '') {
   const pages = [];
   for (let i = 0; i < n; i++) {
     const pg = await br.newPage({ viewport: fmt === '9x16' ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 } });
-    pg.on('pageerror', (e) => console.error('[pageerror]', e.message)); pg.on('console', (m) => m.type() === 'error' && console.error('[console]', m.text()));
+    let fail; const broken = new Promise((_, rej) => { fail = rej; }); broken.catch(() => {});
+    pg.on('pageerror', (e) => { console.error('[pageerror]', e.message); fail(e); }); pg.on('console', (m) => m.type() === 'error' && console.error('[console]', m.text()));
     await pg.goto(`http://127.0.0.1:${port}/${encodeURIComponent(basename(ROOT))}/${process.env.QUEST_ENGINE || 'engine'}/index.html?ch=${encodeURIComponent(ch)}&lang=${lang}${fmt ? `&fmt=${fmt}` : ''}`);
-    await pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+    await Promise.race([pg.waitForFunction(() => window.__ready === true, null, { timeout: 120000 }), broken]); // 加载时出错就立刻失败
     pages.push(pg);
   }
   return { br, pages };

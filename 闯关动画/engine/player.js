@@ -100,7 +100,10 @@ window.renderFrame = (n) => {
   hud.avoid.banner = !first && b?.def.stage && !bossOpen ? hud.bannerRect(b.def.stage, lt) : null;
   if (LES) for (const e of EV) if (e.type === 'problem' || e.type === 'solved') hud.avoid.banner = LES.calloutRect(e.text, t, e.T, { dur: e.dur ?? 3 }) || hud.avoid.banner;
   if (ca > 0) { UI.topLeft(meta, st, ca); UI.topRight(st, ca); }
-  X.save(); X.globalAlpha = fade; for (const [, L, sx, sy] of plates) hud.nameplate(L, sx, sy); X.restore();
+  // 教学模式的竖屏和英文版：名牌互相错开（中文横屏是定稿，保持原样）
+  const tidy = LES && (U.PORTRAIT || lang !== 'zh') ? plates.map(([, L, sx, sy]) => ({ L, ...hud.plateBox(L, sx, sy) })) : null;
+  if (tidy) hud.declutter(tidy, plates.map(([, , sx, sy]) => [sx, sy]), EV.filter((e) => e.type === 'point' || e.type === 'warn').map((e) => LES.toastRect(e.text, t, e.T, { dur: e.dur ?? 3.2 })).filter(Boolean));
+  X.save(); X.globalAlpha = fade; plates.forEach(([, L, sx, sy], i) => hud.nameplate(L, sx, sy, tidy?.[i])); X.restore();
   // 场景开头就有首领横幅时，横幅本身就是标题，不再叠一条场景标题
   if (!first && b?.def.stage && !bossOpen) UI.stageBanner(si, b.def.stage, lt);
   if (first) UI.titleCard(lt, sc.dur, meta);
