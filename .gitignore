@@ -11,3 +11,7 @@ iOS/SystemDesignQuest/Resources/Content/videos/*/*.sdqv
 
 # 架构之城：单独部署时放压缩视频的目录
 架构之城/media/
+
+# 架构之城：部署时拼出来的文件和本机密码
+架构之城/.deploy/
+架构之城/deploy/local.env
