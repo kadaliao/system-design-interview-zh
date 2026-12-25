@@ -8,3 +8,6 @@ iOS/build/
 
 # 加密后的付费视频（约 260 MB）不入库：用 动画讲解/lib/encrypt-videos.mjs 在本机生成，主密钥在 ~/.sdq/content.key
 iOS/SystemDesignQuest/Resources/Content/videos/*/*.sdqv
+
+# 架构之城：单独部署时放压缩视频的目录
+架构之城/media/
