@@ -1,23 +1,4 @@
 .DS_Store
 __pycache__/
 *.pyc
-xcuserdata/
-*.xcuserstate
-DerivedData/
-iOS/build/
-
-# 加密后的付费视频（约 260 MB）不入库：用 动画讲解/lib/encrypt-videos.mjs 在本机生成，主密钥在 ~/.sdq/content.key
-iOS/SystemDesignQuest/Resources/Content/videos/*/*.sdqv
-
-# 架构之城：单独部署时放压缩视频的目录
-架构之城/media/
-
-# 架构之城：部署时拼出来的文件和本机密码
-架构之城/.deploy/
-架构之城/deploy/local.env
-
-# 架构之城：片子音轨（架构之城/tools/audio.mjs 从成片音轨转出来）、App 打包缓存和生成的工程
-架构之城/audio/
-架构之城/.app-cache/
-架构之城/apple/ArchCity.xcodeproj/
-架构之城/apple/App/Info.plist
+.claude/settings.local.json
